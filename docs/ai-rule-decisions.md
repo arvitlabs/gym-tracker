@@ -1,6 +1,6 @@
 # Gym Tracker decisions on shared AI rules
 
-Use this log when a central rule leaves a choice open or Gym Tracker adapts it. Rule paths below are relative to the central ai-rules repository identified in [AGENTS.md](../AGENTS.md). The [application decisions](epic-3-decisions.md) cover product behavior.
+Use this log when a central rule leaves a choice open or Gym Tracker adapts it. Rule paths below are relative to the central ai-rules repository identified in [AGENTS.md](../AGENTS.md). The [application decisions](app-plan/epic-3/epic-3-decisions.md) cover product behavior.
 
 | Central rule and guidance | Gym Tracker decision and reason | Implementation status |
 | --- | --- | --- |

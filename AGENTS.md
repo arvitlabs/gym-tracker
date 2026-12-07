@@ -33,7 +33,7 @@ The rule files include generic recommendations and open choices. Before implemen
 
 ## UI references and components
 
-- Before implementing a screen, consult the corresponding screen in `docs/prototype/phase1-prototype.html` and related product decisions. Match the prototype while applying the app's shared header, mobile typography and accessibility instructions.
+- Before implementing a screen, consult the corresponding screen in `docs/app-plan/epic-2/prototype/phase1-prototype.html` and related product decisions. Match the prototype while applying the app's shared header, mobile typography and accessibility instructions.
 - Prefer existing shadcn/ui or Material UI components for controls and interactions. If a needed component is unavailable, tell the user before building a new individual component.
 
 ## Mobile-first interface and typography
