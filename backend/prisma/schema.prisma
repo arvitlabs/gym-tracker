@@ -168,13 +168,14 @@ model PlanTemplate {
 
 // One shared workout per scheduled weekday, regardless of the number of focus groups.
 model PlanTemplateDay {
-  id         String                @id @default(uuid()) @db.Uuid
-  templateId String                @db.Uuid
-  template   PlanTemplate          @relation(fields: [templateId], references: [id], onDelete: Restrict)
-  position   Int
-  weekday    Weekday?
-  groups     PlanTemplateGroup[]
-  sections   PlanTemplateSection[]
+  id           String                @id @default(uuid()) @db.Uuid
+  templateId   String                @db.Uuid
+  template     PlanTemplate          @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  position     Int
+  weekday      Weekday?
+  personalDays PlanDay[]
+  groups       PlanTemplateGroup[]
+  sections     PlanTemplateSection[]
 
   @@unique([templateId, position])
   @@unique([templateId, weekday])
@@ -394,14 +395,17 @@ model PlanDaySwapRequest {
 }
 
 model PlanDay {
-  id       String        @id @default(uuid()) @db.Uuid
-  planId   String        @db.Uuid
-  plan     Plan          @relation(fields: [planId], references: [id], onDelete: Restrict)
-  position Int
-  focus    String
-  weekday  Weekday?
-  sections PlanSection[]
-  workouts Workout[]
+  id            String           @id @default(uuid()) @db.Uuid
+  planId        String           @db.Uuid
+  plan          Plan             @relation(fields: [planId], references: [id], onDelete: Restrict)
+  // Older saved days use their original copied sections. New schedules reference a published day.
+  templateDayId String?          @db.Uuid
+  templateDay   PlanTemplateDay? @relation(fields: [templateDayId], references: [id], onDelete: Restrict)
+  position      Int
+  focus         String
+  weekday       Weekday?
+  sections      PlanSection[]
+  workouts      Workout[]
 
   @@unique([id, planId])
   @@unique([planId, position])

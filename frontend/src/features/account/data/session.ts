@@ -146,3 +146,17 @@ export async function recoveryRequest(
   });
   if (!response.ok) await throwApiError(response);
 }
+
+export async function sessionRequest(path: string, input?: object) {
+  if (!(await current()))
+    throw new AccountApiError('Please sign in again.', 401);
+  const response = await fetch(apiBaseUrl + path, {
+    ...authOptions,
+    method: input ? 'POST' : 'GET',
+    headers: { ...authOptions.headers, Authorization: 'Bearer ' + access },
+    body: input ? JSON.stringify(input) : undefined,
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) await throwApiError(response);
+  return (await response.json()).data;
+}
