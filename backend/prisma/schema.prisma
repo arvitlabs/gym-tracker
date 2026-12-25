@@ -1,8 +1,8 @@
 generator client {
-  provider = "prisma-client"
-  moduleFormat = "cjs"
+  provider            = "prisma-client"
+  moduleFormat        = "cjs"
   importFileExtension = ""
-  output   = "../src/generated/prisma"
+  output              = "../src/generated/prisma"
 }
 
 datasource db {
@@ -78,6 +78,7 @@ model User {
   refreshTokens   RefreshToken[]
   plans           Plan[]
   progressions    UserExerciseProgress[]
+  trackStates     UserTrackState[]
   workouts        Workout[]
 }
 
@@ -119,25 +120,33 @@ model RefreshToken {
 }
 
 model Exercise {
-  id                String                 @id @default(uuid()) @db.Uuid
-  slug              String                 @unique
-  name              String
-  loggingMethod     LoggingMethod
-  muscles           String[]
-  experience        Experience
-  locations         Location[]
-  instructions      String[]
-  commonMistakes    String[]
-  mediaUrl          String?
-  mediaType         String?
-  progressionChain  Json?
-  recommendedSets   Int?
-  recommendedReps   Int?
-  isActive          Boolean                @default(true)
-  templateExercises PlanTemplateExercise[]
-  planExercises     PlanExercise[]
-  progressions      UserExerciseProgress[]
-  workoutExercises  WorkoutExercise[]
+  id               String                 @id @default(uuid()) @db.Uuid
+  slug             String                 @unique
+  name             String
+  loggingMethod    LoggingMethod
+  muscles          String[]
+  experience       Experience?
+  locations        Location[]
+  instructions     String[]
+  commonMistakes   String[]
+  mediaUrl         String?
+  mediaType        String?
+  progressionChain Json?
+  recommendedSets  Int?
+  recommendedReps  Int?
+  isActive         Boolean                @default(true)
+  kind             ExerciseKind?
+  targetType       TargetType?
+  equipment        Equipment[]            @default([])
+  source           String?
+  muscleWikiUrl    String?
+  muscleWikiReview Json?
+  muscleParts      ExerciseMusclePart[]
+  stages           TrackStage[]
+  templateItems    PlanItem[]
+  planExercises    PlanExercise[]
+  progressions     UserExerciseProgress[]
+  workoutExercises WorkoutExercise[]
 }
 
 // Publish a new version when template content changes.
@@ -145,7 +154,10 @@ model PlanTemplate {
   id           String            @id @default(uuid()) @db.Uuid
   key          String
   version      Int
-  experience   Experience
+  experience   Experience?
+  name         String?
+  rules        Json?
+  isPublished  Boolean           @default(false)
   location     Location
   trainingDays Int
   days         PlanTemplateDay[]
@@ -154,39 +166,199 @@ model PlanTemplate {
   @@unique([key, version])
 }
 
+// One shared workout per scheduled weekday, regardless of the number of focus groups.
 model PlanTemplateDay {
   id         String                @id @default(uuid()) @db.Uuid
   templateId String                @db.Uuid
   template   PlanTemplate          @relation(fields: [templateId], references: [id], onDelete: Restrict)
   position   Int
-  focus      String
   weekday    Weekday?
+  groups     PlanTemplateGroup[]
   sections   PlanTemplateSection[]
 
   @@unique([templateId, position])
   @@unique([templateId, weekday])
 }
 
-model PlanTemplateSection {
-  id        String                 @id @default(uuid()) @db.Uuid
-  dayId     String                 @db.Uuid
-  day       PlanTemplateDay        @relation(fields: [dayId], references: [id], onDelete: Restrict)
-  name      String
-  position  Int
-  exercises PlanTemplateExercise[]
+// Each row represents a separately ordered focus within the day.
+model PlanTemplateGroup {
+  id       String          @id @default(uuid()) @db.Uuid
+  dayId    String          @db.Uuid
+  day      PlanTemplateDay @relation(fields: [dayId], references: [id], onDelete: Restrict)
+  position Int
+  focus    String
+  items    PlanItem[]
 
   @@unique([dayId, position])
+  @@unique([dayId, focus])
+  @@unique([id, dayId])
 }
 
-model PlanTemplateExercise {
-  id         String              @id @default(uuid()) @db.Uuid
-  sectionId  String              @db.Uuid
-  section    PlanTemplateSection @relation(fields: [sectionId], references: [id], onDelete: Restrict)
-  exerciseId String              @db.Uuid
-  exercise   Exercise            @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
-  position   Int
+model PlanTemplateSection {
+  id       String          @id @default(uuid()) @db.Uuid
+  dayId    String          @db.Uuid
+  day      PlanTemplateDay @relation(fields: [dayId], references: [id], onDelete: Restrict)
+  name     String
+  position Int
+  items    PlanItem[]
+
+  @@unique([dayId, position])
+  @@unique([dayId, name])
+  @@unique([id, dayId])
+}
+
+enum ExerciseKind {
+  STRENGTH
+  WARMUP
+  CARDIO
+  STRETCH
+  MOBILITY
+}
+
+enum TargetType {
+  REPS
+  WEIGHT_REPS
+  BREATHS
+  TIME_PER_SIDE
+  REPS_PER_SIDE
+  TIME
+}
+
+enum Equipment {
+  BIKE
+  STEP
+  CABLE
+  BENCH
+  FOAM_ROLLER
+  MACHINE
+  DUMBBELL
+  BARBELL
+  BAND
+  BALL
+}
+
+enum MuscleRole {
+  PRIMARY
+  SECONDARY
+}
+
+model Muscle {
+  id       String       @id @default(uuid()) @db.Uuid
+  code     String       @unique
+  name     String
+  position Int          @unique
+  parts    MusclePart[]
+}
+
+model MusclePart {
+  id          String               @id @default(uuid()) @db.Uuid
+  code        String               @unique
+  muscleId    String               @db.Uuid
+  muscle      Muscle               @relation(fields: [muscleId], references: [id], onDelete: Restrict)
+  name        String
+  description String
+  exercises   ExerciseMusclePart[]
+  tracks      Track[]
+  items       PlanItem[]
+
+  @@index([muscleId])
+}
+
+model ExerciseMusclePart {
+  exerciseId   String     @db.Uuid
+  exercise     Exercise   @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  musclePartId String     @db.Uuid
+  musclePart   MusclePart @relation(fields: [musclePartId], references: [id], onDelete: Restrict)
+  role         MuscleRole
+
+  @@id([exerciseId, musclePartId])
+  @@index([musclePartId, role])
+}
+
+model Track {
+  id           String       @id @default(uuid()) @db.Uuid
+  code         String       @unique
+  musclePartId String       @db.Uuid
+  musclePart   MusclePart   @relation(fields: [musclePartId], references: [id], onDelete: Restrict)
+  location     Location
+  stages       TrackStage[]
+
+  @@unique([musclePartId, location])
+}
+
+model TrackStage {
+  id               String            @id @default(uuid()) @db.Uuid
+  code             String            @unique
+  trackId          String            @db.Uuid
+  track            Track             @relation(fields: [trackId], references: [id], onDelete: Restrict)
+  position         Int
+  exerciseId       String            @db.Uuid
+  exercise         Exercise          @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  sets             Int
+  repMin           Int?
+  repMax           Int?
+  timeSec          Int?
+  restSec          Int
+  effortNote       String
+  moveOnRule       Json?
+  notes            String?
+  currentFor       UserTrackState[]
+  workoutExercises WorkoutExercise[]
+
+  @@unique([trackId, position])
+  @@index([exerciseId])
+}
+
+// Progress belongs to a user and a location-specific track, independently of experience.
+model UserTrackState {
+  userId          String     @db.Uuid
+  user            User       @relation(fields: [userId], references: [id], onDelete: Restrict)
+  trackId         String     @db.Uuid
+  stagePosition   Int        @default(1)
+  stage           TrackStage @relation(fields: [trackId, stagePosition], references: [trackId, position], onDelete: Restrict, onUpdate: Restrict)
+  workingWeightKg Decimal?   @db.Decimal(7, 2)
+  updatedAt       DateTime   @updatedAt @db.Timestamptz(3)
+
+  @@id([userId, trackId])
+  @@index([trackId, stagePosition])
+}
+
+model Flag {
+  id          String     @id @default(uuid()) @db.Uuid
+  code        String     @unique
+  group       String
+  label       String
+  description String
+  items       PlanItem[]
+}
+
+enum PlanItemType {
+  SLOT
+  FIXED
+  CUE
+}
+
+model PlanItem {
+  id           String              @id @default(uuid()) @db.Uuid
+  sectionId    String              @db.Uuid
+  dayId        String              @db.Uuid
+  section      PlanTemplateSection @relation(fields: [sectionId, dayId], references: [id, dayId], onDelete: Restrict, onUpdate: Restrict)
+  // Null for shared warm-ups, cues, conditional work and cool-downs.
+  groupId      String?             @db.Uuid
+  group        PlanTemplateGroup?  @relation(fields: [groupId, dayId], references: [id, dayId], onDelete: Restrict, onUpdate: Restrict)
+  position     Int
+  type         PlanItemType
+  musclePartId String?             @db.Uuid
+  musclePart   MusclePart?         @relation(fields: [musclePartId], references: [id], onDelete: Restrict)
+  exerciseId   String?             @db.Uuid
+  exercise     Exercise?           @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  dose         Json?
+  cueText      String?
+  showIfFlagId String?             @db.Uuid
+  showIfFlag   Flag?               @relation(fields: [showIfFlagId], references: [id], onDelete: Restrict)
 
   @@unique([sectionId, position])
+  @@index([groupId, dayId])
 }
 
 model Plan {
@@ -330,6 +502,8 @@ model WorkoutExercise {
   // Stage IDs survive reordering. Target values are frozen separately for history.
   stageId         String?        @db.Uuid
   stage           ExerciseStage? @relation(fields: [stageId], references: [id], onDelete: Restrict)
+  trackStageId    String?        @db.Uuid
+  trackStage      TrackStage?    @relation(fields: [trackStageId], references: [id], onDelete: Restrict)
   // Initial targets; sets retain the targets applicable when logged.
   targetSnapshot  Json
   doneAt          DateTime?      @db.Timestamptz(3)

@@ -1,8 +1,10 @@
-# Application data
+# Current application data
 
-- [Current data model v1, December 7](model/v1-2026-12-07/Gym-Tracker-Data-Model-v1.md). The updated supplied revision is current. Its earlier revision is in the adjacent archive folder.
-- [Seed candidates v1, December 7](seeds/v1-2026-12-07/README.md). Shared gym library content and the referencing five-day plan are separate sets.
-- [Earlier five-day content plan](plans/v1-2026-10-30/beginner-5-day-plan-v1.md). Historical input to the new slot template.
-- [Exercise research library](../library/README.md). Reusable names, source mappings, instructions, and media research.
+- [Current model](model/v1-2026-12-07/Gym-Tracker-Data-Model-v1.md) defines muscle parts, tracks, stages, slots, and user state.
+- [Current seed candidates — revision 2, December 25](seeds/v1-r2-2026-12-25/README.md) contain the shared gym library and five-day slot template. JSON holds structured content and Markdown explains it.
+- [Exercise research library](../library/README.md) supports movement identity, source attribution, and media research.
+- [Outdated data](outdated/README.md) preserves earlier content and model revisions by date.
 
-The content checklist now has supplied seed candidates for review. Schema compatibility, content choices, and migration/import behavior still need validation.
+One template serves each day count. Main slots resolve through a muscle part and location's track to the user's current stage. Experience initializes track stages. Warm-up and cool-down items can reference fixed exercises.
+
+Review remaining content and model questions before implementing the seed importer or database migration.

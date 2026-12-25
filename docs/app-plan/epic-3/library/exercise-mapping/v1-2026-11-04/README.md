@@ -1,18 +1,9 @@
-# Exercise content reference
+# Exercise mapping reference checkpoint
 
-December 7 model review
+November 4, 2026
 
-## Useful for the new model
+This shared library preserves the original exercise content, MuscleWiki names and links, matching rationale, draft instructions, and media research.
 
-- [Original library](exercise-library-final-v1.md) supplies exercise content to recut into muscle parts and track stages.
-- [MuscleWiki mappings](exercise-name-mapping.json) preserve names, source links, draft instructions, and unresolved movement matches. Existing beginner/intermediate placements describe the old library. They need conversion into track stages.
-- [Mapping review](exercise-mapping-batch-01-review.md) explains the matches and exceptions across all ten batches.
-- [Media research](exercise-media-sources.md) preserves provider and reuse research. Recheck it before selecting media.
+The completed batch plan and queue, broad discovery inventory, name list, and older identity proposal are in [outdated research](../../outdated/mapping-history/pre-2026-12-07/).
 
-These files are content preparation references. The December model still needs Muscle, MusclePart, Track, Stage, Flag, and the five-day slot template data.
-
-## Archived preparation
-
-[archive](archive) contains the earlier broad discovery inventory, its name list, the old identity proposal, and the completed mapping plan and queue. The 876-entry inventory came from free-exercise-db before MuscleWiki became the naming reference. The old plan and queue record completed work against the previous library structure.
-
-The archived UUID/slug proposal needs reconciliation with the December data model's readable content IDs. Keep the archived source material available when reviewing earlier decisions.
+For proposed application content use the [December 25 seeds](../../../data/seeds/v1-r2-2026-12-25/README.md). Beginner/intermediate labels here describe source material. Track starting stages govern the new model.

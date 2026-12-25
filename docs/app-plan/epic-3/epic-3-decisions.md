@@ -9,9 +9,22 @@ Use the [new spec](../epic-1/Gym-Tracker-Spec-v3.md) and [data model](data/model
 - One template per day count, starting with the five-day gym plan.
 - Main plan items reference muscle parts. Track and current stage resolve the actual exercise.
 - Gym and home tracks hold separate user stage and working-weight state.
-- Experience initializes track stages. Location defaults from profile and can change per day before Start.
-- Flags filter conditional fixed items. Resolve equipment compatibility and deduplicate daily exercises.
+- Every new track starts at Stage 1 regardless of experience. Users can add weight within the current stage or manually move to the next stage. Preserve existing progress when loading a plan again.
+- Location defaults from profile and can change per day before Start.
+- Release 1 uses shared warm-ups and cool-downs. Keep conditional items in the template and exclude them from the workout until personalization is enabled.
 - Rest days contain walking only. Final phase boundaries follow content and schema preparation.
+
+## Starting stage — December 25, 2026 · GT-02.05
+
+This decision supersedes the experience-based starting stages in the v3 spec, December model and revision 2 seed files. Use Stage 1 for each new user track, including intermediate users. Ignore the seed's experience-specific starting positions during import. Fixed exercises and text cues have no stage.
+
+## Later release · OPEN — Decide how to personalize workouts
+
+Before implementing posture, pain, mobility or breathing personalization, agree on the data model and record the decision here. Keep the current `Flag` and optional item links for now. Release 1 uses items without a flag in all three sections.
+
+- Decide whether targeting a training focus and matching a user's profile need separate tables. Review `WorkoutFocus` and `ProfileTag` as possible names.
+- Decide how onboarding answers and user-selected goals affect visibility, including multiple matches and repeated exercises.
+- Walk through a shared warm-up, a targeted warm-up, a conditional main item and a cool-down before changing the schema or enabling personalization.
 
 ## Resolve during schema review
 
@@ -22,6 +35,10 @@ Use the [new spec](../epic-1/Gym-Tracker-Spec-v3.md) and [data model](data/model
 - Confirm whether in-progress sessions sync, and how abandonment/auto-close works. The older implementation decisions upload finalized sessions only.
 - Define fixed-item equipment substitutions, deduplication precedence, and supported dose fields.
 - Confirm template versioning and whether user plans copy content or reference immutable versions.
-- Decide flags, home support, body-weight logs, and best lifts activation in the revised phase split.
+- Decide home support, body-weight logs, and best lifts activation in the revised phase split.
 
 Keep existing infrastructure and account-isolation practices under review alongside the new product behavior.
+
+## Exercise demonstration links — December 25, 2026
+
+Each seed exercise retains an optional MuscleWiki page URL and separate matching notes. The user accepted keeping 43 unresolved references pending for now. Store null for a pending URL and display “Link pending” when the UI is implemented. Candidate references remain available for later review.

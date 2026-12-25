@@ -6,7 +6,7 @@ The [new data model](data/model/v1-2026-12-07/Gym-Tracker-Data-Model-v1.md) is t
 
 ## Content preparation first
 
-Follow the data model's six-item checklist, beginning with Muscle and MusclePart. Recut the [five-day plan](data/plans/v1-2026-10-30/beginner-5-day-plan-v1.md) into slots so each gym track has a defined target to fill. Existing mappings supply exercise names and source references.
+The [December 25 seed candidates](data/seeds/v1-r2-2026-12-25/README.md) already contain muscles, muscle parts, exercises, tracks, stages, flags, and the five-day slot template. Review content choices and unresolved model compatibility before finalizing the schema. The [research library](library/README.md) supports movement matching.
 
 ## New review order
 
