@@ -1,0 +1,3227 @@
+{
+  "version": "gym-library-seed-v1",
+  "date": "2026-12-07",
+  "muscles": [
+    {
+      "id": "CHEST",
+      "name": "Chest",
+      "order": 1
+    },
+    {
+      "id": "BACK",
+      "name": "Back",
+      "order": 2
+    },
+    {
+      "id": "LEGS",
+      "name": "Legs",
+      "order": 3
+    },
+    {
+      "id": "SHOULDERS",
+      "name": "Shoulders",
+      "order": 4
+    },
+    {
+      "id": "ARMS",
+      "name": "Arms",
+      "order": 5
+    },
+    {
+      "id": "ABS",
+      "name": "Abs & core",
+      "order": 6
+    }
+  ],
+  "muscleParts": [
+    {
+      "id": "CHEST_UPPER",
+      "muscleId": "CHEST",
+      "name": "Upper chest",
+      "description": "Clavicular head, just below the collarbone. Best trained with incline pressing (bench 1–2 notches up, up to 30–45°).",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    },
+    {
+      "id": "CHEST_MID",
+      "muscleId": "CHEST",
+      "name": "Mid chest",
+      "description": "Sternal head, the largest part. Best trained with flat pressing.",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    },
+    {
+      "id": "CHEST_LOWER_OUTER",
+      "muscleId": "CHEST",
+      "name": "Lower / outer chest",
+      "description": "Lower and outer fibres. Best trained with flys that load the deep stretch.",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    },
+    {
+      "id": "BACK_LATS_UPPER",
+      "muscleId": "BACK",
+      "name": "Lats — width",
+      "description": "Upper and mid lats that make the back wide. Wide vertical pulls, then high-to-low rows with the elbow sweeping to the hip.",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    },
+    {
+      "id": "BACK_MID",
+      "muscleId": "BACK",
+      "name": "Mid back — thickness",
+      "description": "Mid traps, rhomboids and teres. Horizontal rows with the shoulder blades opening fully and squeezing together.",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    },
+    {
+      "id": "BACK_LATS_LOWER",
+      "muscleId": "BACK",
+      "name": "Lats — lower",
+      "description": "Lower lat fibres. Narrow or neutral-grip pulls driving the elbows down toward the hips.",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    },
+    {
+      "id": "LEGS_QUADS",
+      "muscleId": "LEGS",
+      "name": "Quads — squat pattern",
+      "description": "Front of the thigh (plus glutes and adductors). Leg press, goblet squat, barbell squat.",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    },
+    {
+      "id": "LEGS_HAM_KNEE",
+      "muscleId": "LEGS",
+      "name": "Hamstrings — knee flexion",
+      "description": "Hamstrings trained by bending the knee. Seated leg curl grows them more than lying (hip flexed = longer muscle).",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    },
+    {
+      "id": "LEGS_HAM_HINGE",
+      "muscleId": "LEGS",
+      "name": "Hamstrings — hip hinge",
+      "description": "Hamstrings and glutes trained by hinging at the hip (Romanian deadlift).",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    },
+    {
+      "id": "LEGS_GLUTES",
+      "muscleId": "LEGS",
+      "name": "Glutes",
+      "description": "Gluteus maximus, trained hardest in the squeezed (hips extended) position by hip thrusts.",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    },
+    {
+      "id": "LEGS_CALVES",
+      "muscleId": "LEGS",
+      "name": "Calves",
+      "description": "Gastrocnemius and soleus. Standing (straight-knee) calf raises grow the calves far more than seated.",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    },
+    {
+      "id": "SHOULDERS_FRONT",
+      "muscleId": "SHOULDERS",
+      "name": "Front delts",
+      "description": "Front of the shoulder. Overhead pressing.",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    },
+    {
+      "id": "SHOULDERS_SIDE",
+      "muscleId": "SHOULDERS",
+      "name": "Side delts",
+      "description": "Side of the shoulder; gives width. Lateral raises.",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    },
+    {
+      "id": "SHOULDERS_REAR",
+      "muscleId": "SHOULDERS",
+      "name": "Rear delts",
+      "description": "Back of the shoulder; helps posture. Reverse flys.",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    },
+    {
+      "id": "ARMS_BICEPS",
+      "muscleId": "ARMS",
+      "name": "Biceps",
+      "description": "Front of the upper arm. Curls, ideally with the arm behind the body for a deeper stretch.",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    },
+    {
+      "id": "ARMS_BRACHIALIS",
+      "muscleId": "ARMS",
+      "name": "Brachialis & forearm",
+      "description": "Muscle under the biceps plus the forearm. Neutral-grip (hammer) curls; easier on the elbows.",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    },
+    {
+      "id": "ARMS_TRICEPS",
+      "muscleId": "ARMS",
+      "name": "Triceps — outer heads",
+      "description": "Lateral and medial heads (the horseshoe). Pushdowns.",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    },
+    {
+      "id": "ARMS_TRICEPS_LONG",
+      "muscleId": "ARMS",
+      "name": "Triceps — long head",
+      "description": "Biggest triceps head; crosses the shoulder, so overhead work stretches and grows it most.",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    },
+    {
+      "id": "ABS_UPPER",
+      "muscleId": "ABS",
+      "name": "Upper abs",
+      "description": "Rectus abdominis, trained by curling the ribcage toward the pelvis (crunch pattern).",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    },
+    {
+      "id": "ABS_LOWER",
+      "muscleId": "ABS",
+      "name": "Lower abs",
+      "description": "Rectus abdominis, trained by curling the pelvis toward the ribcage (reverse crunch pattern).",
+      "homeFallback": null,
+      "fallbackExerciseId": null
+    }
+  ],
+  "exercises": [
+    {
+      "id": "INCLINE_MACHINE_PRESS",
+      "name": "Incline machine press",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "MACHINE"
+      ],
+      "primaryMusclePartIds": [
+        "CHEST_UPPER"
+      ],
+      "secondaryMusclePartIds": [
+        "SHOULDERS_FRONT",
+        "ARMS_TRICEPS"
+      ],
+      "howTo": [
+        "Set the seat so the handles start level with your upper chest, just below the collarbone.",
+        "Back and shoulder blades flat against the pad, shoulders down.",
+        "Press up and slightly in without locking the elbows hard.",
+        "Lower slowly until you feel a stretch across the upper chest."
+      ],
+      "mistakes": [
+        "Seat too low, so the handles start above the shoulders and it turns into a shoulder press.",
+        "Shoulders shrugging up or rolling forward.",
+        "Bouncing out of the bottom."
+      ],
+      "source": "Research addition (incline pressing targets the clavicular head; machines grow muscle as well as free weights). No incline machine? Use a Smith-machine incline press or a light low-incline dumbbell press.",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "MACHINE_CHEST_PRESS",
+      "name": "Machine chest press",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "MACHINE"
+      ],
+      "primaryMusclePartIds": [
+        "CHEST_MID"
+      ],
+      "secondaryMusclePartIds": [
+        "SHOULDERS_FRONT",
+        "ARMS_TRICEPS"
+      ],
+      "howTo": [
+        "Set the seat so the handles line up with mid-chest.",
+        "Shoulder blades back and down.",
+        "Press without locking the elbows hard.",
+        "Return slowly until you feel a chest stretch."
+      ],
+      "mistakes": [
+        "Shoulders rolling forward at the end of the press.",
+        "Rushing the lowering."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "FLAT_DB_PRESS",
+      "name": "Flat dumbbell press",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "DUMBBELL",
+        "BENCH"
+      ],
+      "primaryMusclePartIds": [
+        "CHEST_MID"
+      ],
+      "secondaryMusclePartIds": [
+        "SHOULDERS_FRONT",
+        "ARMS_TRICEPS"
+      ],
+      "howTo": [
+        "Lie flat, feet planted, shoulder blades squeezed together.",
+        "Lower the dumbbells to chest level with elbows at about 45°.",
+        "Press up until the arms are straight."
+      ],
+      "mistakes": [
+        "Bouncing at the bottom.",
+        "Flaring the elbows to 90°."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "BARBELL_BENCH_PRESS",
+      "name": "Barbell bench press",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "BARBELL",
+        "BENCH"
+      ],
+      "primaryMusclePartIds": [
+        "CHEST_MID"
+      ],
+      "secondaryMusclePartIds": [
+        "SHOULDERS_FRONT",
+        "ARMS_TRICEPS"
+      ],
+      "howTo": [
+        "Shoulder blades pinned back, feet driving into the floor.",
+        "Lower the bar to the lower chest.",
+        "Press up and slightly back.",
+        "Use a spotter or safety bars."
+      ],
+      "mistakes": [
+        "Bouncing the bar off the chest.",
+        "Hips lifting off the bench.",
+        "Training heavy without safeties."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "INCLINE_DB_PRESS",
+      "name": "Incline dumbbell press",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "DUMBBELL",
+        "BENCH"
+      ],
+      "primaryMusclePartIds": [
+        "CHEST_UPPER"
+      ],
+      "secondaryMusclePartIds": [
+        "SHOULDERS_FRONT",
+        "ARMS_TRICEPS"
+      ],
+      "howTo": [
+        "Set the bench 1–2 notches up (up to 30–45° if your ribcage is steep).",
+        "Use a lighter weight than on flat and go for a deep stretch at the bottom.",
+        "Elbows at about 45°; press up and slightly in."
+      ],
+      "mistakes": [
+        "Bench too steep, so the front shoulders take over.",
+        "Cutting the stretch short."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "PEC_DECK",
+      "name": "Pec deck / machine fly",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "MACHINE"
+      ],
+      "primaryMusclePartIds": [
+        "CHEST_LOWER_OUTER"
+      ],
+      "secondaryMusclePartIds": [
+        "CHEST_MID"
+      ],
+      "howTo": [
+        "Arms slightly bent, handles at chest height.",
+        "Bring the hands together while the chest stays up.",
+        "Open slowly into a stretch."
+      ],
+      "mistakes": [
+        "Shoulders rolling forward.",
+        "Letting the weight slam back."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "SEATED_CABLE_FLY",
+      "name": "Seated cable fly",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "CABLE",
+        "BENCH"
+      ],
+      "primaryMusclePartIds": [
+        "CHEST_LOWER_OUTER"
+      ],
+      "secondaryMusclePartIds": [
+        "CHEST_MID"
+      ],
+      "howTo": [
+        "Cables at shoulder height; sit with a pad or foam roller behind your back for a deeper stretch.",
+        "Squeeze the biceps toward the sides of the chest.",
+        "Stop the set when the shoulders start rolling forward."
+      ],
+      "mistakes": [
+        "Turning it into a press.",
+        "Shoulders taking over at the end of the set."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "LAT_PULLDOWN_WIDE",
+      "name": "Lat pulldown, wide grip",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "CABLE"
+      ],
+      "primaryMusclePartIds": [
+        "BACK_LATS_UPPER"
+      ],
+      "secondaryMusclePartIds": [
+        "BACK_MID",
+        "ARMS_BICEPS"
+      ],
+      "howTo": [
+        "Thighs locked under the pad, lean back slightly.",
+        "Pull the bar to the upper chest by driving the elbows down toward the hips.",
+        "Let the arms go fully straight at the top."
+      ],
+      "mistakes": [
+        "Yanking with body weight.",
+        "Pulling behind the neck."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "ONE_ARM_DB_ROW",
+      "name": "One-arm dumbbell row (high-to-low)",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "DUMBBELL",
+        "BENCH"
+      ],
+      "primaryMusclePartIds": [
+        "BACK_LATS_UPPER"
+      ],
+      "secondaryMusclePartIds": [
+        "BACK_MID",
+        "ARMS_BICEPS"
+      ],
+      "howTo": [
+        "Support one hand and knee on a bench (ideally angled slightly down).",
+        "Keep the elbow tight to your side and sweep it in an arc toward the hip.",
+        "Forearm stays vertical."
+      ],
+      "mistakes": [
+        "Twisting the torso to move the weight.",
+        "Curling the weight with the biceps."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "SEATED_CABLE_ROW",
+      "name": "Seated cable row",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "CABLE"
+      ],
+      "primaryMusclePartIds": [
+        "BACK_MID"
+      ],
+      "secondaryMusclePartIds": [
+        "BACK_LATS_UPPER",
+        "ARMS_BICEPS"
+      ],
+      "howTo": [
+        "Chest up, slight knee bend.",
+        "Pull the handle to the stomach, squeezing the shoulder blades together.",
+        "Let the shoulder blades open fully on the way back."
+      ],
+      "mistakes": [
+        "Rocking the torso.",
+        "Shrugging the shoulders up."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "CHEST_SUPPORTED_ROW_30",
+      "name": "Chest-supported row (bench about 30°)",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "DUMBBELL",
+        "BENCH"
+      ],
+      "primaryMusclePartIds": [
+        "BACK_MID"
+      ],
+      "secondaryMusclePartIds": [
+        "SHOULDERS_REAR",
+        "ARMS_BICEPS"
+      ],
+      "howTo": [
+        "Lie chest-down on a bench set 2–3 notches up (about 30°).",
+        "Pull the elbows back at about 45° (arrow shape).",
+        "Let the shoulder blades open fully, then squeeze them together."
+      ],
+      "mistakes": [
+        "Only the arms move while the shoulder blades stay still.",
+        "Using too much weight."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "LAT_PULLDOWN_CLOSE_NEUTRAL",
+      "name": "Lat pulldown, close / neutral grip",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "CABLE"
+      ],
+      "primaryMusclePartIds": [
+        "BACK_LATS_LOWER"
+      ],
+      "secondaryMusclePartIds": [
+        "ARMS_BICEPS"
+      ],
+      "howTo": [
+        "Use a close or neutral (palms facing) grip.",
+        "Pull the elbows down toward the hips, chest up.",
+        "Arms fully straight at the top."
+      ],
+      "mistakes": [
+        "Pulling the bar toward the chest with the biceps.",
+        "Leaning back too far."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "NEUTRAL_PULLDOWN_LEAN",
+      "name": "Neutral-grip pulldown, leaning back",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "CABLE"
+      ],
+      "primaryMusclePartIds": [
+        "BACK_LATS_LOWER"
+      ],
+      "secondaryMusclePartIds": [
+        "ARMS_BICEPS"
+      ],
+      "howTo": [
+        "Lean back about 10–15°.",
+        "Keep the elbows in front of you and drive them toward the hips.",
+        "Think 'shove the shoulders down', not 'pull with the arms'."
+      ],
+      "mistakes": [
+        "Pulling the grip to the chest.",
+        "Shoulders creeping up toward the ears."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "CHEST_SUPPORTED_ROW_60",
+      "name": "Chest-supported row (bench about 60°)",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "DUMBBELL",
+        "BENCH"
+      ],
+      "primaryMusclePartIds": [
+        "BACK_MID"
+      ],
+      "secondaryMusclePartIds": [
+        "SHOULDERS_REAR"
+      ],
+      "howTo": [
+        "Bench about 2–3 notches down from upright.",
+        "Elbows flared; row up and back while shrugging slightly."
+      ],
+      "mistakes": [
+        "Turning it into an upright row."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "LEG_PRESS",
+      "name": "Leg press",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "MACHINE"
+      ],
+      "primaryMusclePartIds": [
+        "LEGS_QUADS"
+      ],
+      "secondaryMusclePartIds": [
+        "LEGS_GLUTES"
+      ],
+      "howTo": [
+        "Feet shoulder-width, mid-platform.",
+        "Lower until the knees are at about 90° or deeper, as long as the lower back stays on the pad.",
+        "Push through the whole foot."
+      ],
+      "mistakes": [
+        "Locking the knees out hard.",
+        "Hips lifting off the seat."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "GOBLET_SQUAT",
+      "name": "Goblet squat",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "DUMBBELL"
+      ],
+      "primaryMusclePartIds": [
+        "LEGS_QUADS"
+      ],
+      "secondaryMusclePartIds": [
+        "LEGS_GLUTES"
+      ],
+      "howTo": [
+        "Hold a dumbbell at the chest.",
+        "Sit down between the knees, chest up, heels down.",
+        "Go to at least thighs parallel, then drive up through the whole foot."
+      ],
+      "mistakes": [
+        "Heels lifting (tight ankles — elevate the heels).",
+        "Knees caving in."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "BARBELL_SQUAT",
+      "name": "Barbell back squat",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "BARBELL"
+      ],
+      "primaryMusclePartIds": [
+        "LEGS_QUADS"
+      ],
+      "secondaryMusclePartIds": [
+        "LEGS_GLUTES",
+        "LEGS_HAM_HINGE"
+      ],
+      "howTo": [
+        "Bar on the upper back, brace the core.",
+        "Sit down to at least parallel with the knees tracking over the toes.",
+        "Elevate the heels if depth is hard.",
+        "Use a rack with safety bars."
+      ],
+      "mistakes": [
+        "Knees caving in.",
+        "Losing the brace and rounding at the bottom."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "SEATED_LEG_CURL",
+      "name": "Seated leg curl",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "MACHINE"
+      ],
+      "primaryMusclePartIds": [
+        "LEGS_HAM_KNEE"
+      ],
+      "secondaryMusclePartIds": [],
+      "howTo": [
+        "Lock the thigh pad down, pad just above the heels.",
+        "Lean slightly forward from the hips for a deeper hamstring stretch.",
+        "Curl fully, then lower slowly to almost straight."
+      ],
+      "mistakes": [
+        "Hips sliding forward off the seat.",
+        "Short range at the top (stretched) end."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "DB_RDL",
+      "name": "Dumbbell Romanian deadlift",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "DUMBBELL"
+      ],
+      "primaryMusclePartIds": [
+        "LEGS_HAM_HINGE"
+      ],
+      "secondaryMusclePartIds": [
+        "LEGS_GLUTES"
+      ],
+      "howTo": [
+        "Dumbbells in front of the thighs, soft knees.",
+        "Push the hips back while the dumbbells slide down the legs, back flat, until you feel a hamstring stretch (about mid-shin).",
+        "Stand up by driving the hips forward."
+      ],
+      "mistakes": [
+        "Rounding the back.",
+        "Turning it into a squat."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "BARBELL_RDL",
+      "name": "Barbell Romanian deadlift",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "BARBELL"
+      ],
+      "primaryMusclePartIds": [
+        "LEGS_HAM_HINGE"
+      ],
+      "secondaryMusclePartIds": [
+        "LEGS_GLUTES"
+      ],
+      "howTo": [
+        "Same hinge as the dumbbell version.",
+        "Bar stays touching the legs.",
+        "Stop when the hamstrings are fully stretched."
+      ],
+      "mistakes": [
+        "Rounding the back.",
+        "Bar drifting away from the legs."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "HIP_THRUST",
+      "name": "Hip thrust (dumbbell or machine)",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "DUMBBELL",
+        "BENCH"
+      ],
+      "primaryMusclePartIds": [
+        "LEGS_GLUTES"
+      ],
+      "secondaryMusclePartIds": [
+        "LEGS_HAM_HINGE"
+      ],
+      "howTo": [
+        "Upper back on a bench, dumbbell on the hips (or use a hip-thrust machine).",
+        "Feet placed so the shins are vertical at the top.",
+        "Chin tucked; drive the hips up and squeeze the glutes for 1 s."
+      ],
+      "mistakes": [
+        "Arching the lower back at the top (belly button highest point).",
+        "Feet too close (quads take over) or too far (hamstrings take over)."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "BARBELL_HIP_THRUST",
+      "name": "Barbell hip thrust",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "BARBELL",
+        "BENCH"
+      ],
+      "primaryMusclePartIds": [
+        "LEGS_GLUTES"
+      ],
+      "secondaryMusclePartIds": [
+        "LEGS_HAM_HINGE"
+      ],
+      "howTo": [
+        "Same setup as the hip thrust, with a padded barbell across the hips.",
+        "Straight line from head to knees at the top; squeeze 1 s."
+      ],
+      "mistakes": [
+        "Arching the lower back.",
+        "Bar rolling toward the stomach."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "STANDING_CALF_RAISE",
+      "name": "Standing calf raise (machine)",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "MACHINE"
+      ],
+      "primaryMusclePartIds": [
+        "LEGS_CALVES"
+      ],
+      "secondaryMusclePartIds": [],
+      "howTo": [
+        "Knees straight (standing beats seated for growth).",
+        "Pause 1–2 s in the bottom stretch, rise as high as possible, lower slowly."
+      ],
+      "mistakes": [
+        "Bouncing.",
+        "Short range."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "LEG_EXTENSION",
+      "name": "Leg extension",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "MACHINE"
+      ],
+      "primaryMusclePartIds": [
+        "LEGS_QUADS"
+      ],
+      "secondaryMusclePartIds": [],
+      "howTo": [
+        "Lean back if the machine allows (more stretch on the front of the thigh).",
+        "Extend to full lockout, lower slowly."
+      ],
+      "mistakes": [
+        "Swinging the weight."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "WALKING_LUNGE",
+      "name": "Walking lunge",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "DUMBBELL"
+      ],
+      "primaryMusclePartIds": [
+        "LEGS_QUADS"
+      ],
+      "secondaryMusclePartIds": [
+        "LEGS_GLUTES"
+      ],
+      "howTo": [
+        "Long step; back knee almost touches the floor.",
+        "Slight forward lean for more glutes."
+      ],
+      "mistakes": [
+        "Short steps.",
+        "Front knee caving in."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "GLUTE_STEP_DOWN",
+      "name": "Glute-dominant step-down",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "DUMBBELL",
+        "BENCH"
+      ],
+      "primaryMusclePartIds": [
+        "LEGS_GLUTES"
+      ],
+      "secondaryMusclePartIds": [
+        "LEGS_QUADS"
+      ],
+      "howTo": [
+        "Stand on a bench at a height where the front thigh is parallel at the bottom.",
+        "Hold the weight in the opposite hand; lower the free leg slowly.",
+        "Keep the knee from drifting far forward."
+      ],
+      "mistakes": [
+        "Pushing off the floor with the lower leg."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "MACHINE_SHOULDER_PRESS",
+      "name": "Machine shoulder press",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "MACHINE"
+      ],
+      "primaryMusclePartIds": [
+        "SHOULDERS_FRONT"
+      ],
+      "secondaryMusclePartIds": [
+        "SHOULDERS_SIDE",
+        "ARMS_TRICEPS"
+      ],
+      "howTo": [
+        "Handles start at about chin level, back against the pad.",
+        "Press overhead without arching the back."
+      ],
+      "mistakes": [
+        "Arching the lower back.",
+        "Half reps at the bottom."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "SEATED_DB_SHOULDER_PRESS",
+      "name": "Seated dumbbell shoulder press",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "DUMBBELL",
+        "BENCH"
+      ],
+      "primaryMusclePartIds": [
+        "SHOULDERS_FRONT"
+      ],
+      "secondaryMusclePartIds": [
+        "SHOULDERS_SIDE",
+        "ARMS_TRICEPS"
+      ],
+      "howTo": [
+        "Bench 1–2 notches below upright.",
+        "Elbows flare slightly as you press; tuck them on the way down."
+      ],
+      "mistakes": [
+        "Arching the back.",
+        "Dumbbells drifting forward."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "DB_LATERAL_RAISE",
+      "name": "Dumbbell lateral raise",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "DUMBBELL"
+      ],
+      "primaryMusclePartIds": [
+        "SHOULDERS_SIDE"
+      ],
+      "secondaryMusclePartIds": [],
+      "howTo": [
+        "Slight elbow bend.",
+        "Raise the arms out to the sides up to shoulder height, leading with the elbows.",
+        "Lower slowly."
+      ],
+      "mistakes": [
+        "Swinging.",
+        "Shrugging.",
+        "Going too heavy."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "CABLE_LATERAL_RAISE",
+      "name": "Cable lateral raise",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "CABLE"
+      ],
+      "primaryMusclePartIds": [
+        "SHOULDERS_SIDE"
+      ],
+      "secondaryMusclePartIds": [],
+      "howTo": [
+        "Cable set slightly above the floor; the arm starts behind the body.",
+        "Raise out to shoulder height and lower slowly.",
+        "Add weight once all sets reach 15."
+      ],
+      "mistakes": [
+        "Turning the body to cheat the weight up."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "REVERSE_PEC_DECK",
+      "name": "Reverse pec deck",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "MACHINE"
+      ],
+      "primaryMusclePartIds": [
+        "SHOULDERS_REAR"
+      ],
+      "secondaryMusclePartIds": [
+        "BACK_MID"
+      ],
+      "howTo": [
+        "Face the pad, arms straight ahead.",
+        "Sweep the arms back and out to shoulder level."
+      ],
+      "mistakes": [
+        "Squeezing the shoulder blades hard — let the rear shoulders do the work."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "REVERSE_CABLE_FLY",
+      "name": "Reverse cable fly",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "CABLE"
+      ],
+      "primaryMusclePartIds": [
+        "SHOULDERS_REAR"
+      ],
+      "secondaryMusclePartIds": [
+        "BACK_MID"
+      ],
+      "howTo": [
+        "Cables slightly above shoulder height.",
+        "Cross the arms to grab the opposite handles; let the arms cross at the start for a deeper stretch.",
+        "Sweep out wide."
+      ],
+      "mistakes": [
+        "Bending the elbows into a row."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "DB_CURL",
+      "name": "Dumbbell curl",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "DUMBBELL"
+      ],
+      "primaryMusclePartIds": [
+        "ARMS_BICEPS"
+      ],
+      "secondaryMusclePartIds": [
+        "ARMS_BRACHIALIS"
+      ],
+      "howTo": [
+        "Elbows pinned to the sides.",
+        "Curl up while turning the palms up; lower fully."
+      ],
+      "mistakes": [
+        "Swinging the body.",
+        "Elbows drifting forward."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "LYING_INCLINE_DB_CURL",
+      "name": "Lying incline dumbbell curl",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "DUMBBELL",
+        "BENCH"
+      ],
+      "primaryMusclePartIds": [
+        "ARMS_BICEPS"
+      ],
+      "secondaryMusclePartIds": [],
+      "howTo": [
+        "Lie back on an incline bench so the arms hang behind the body.",
+        "Curl without the elbows moving forward; the bottom (stretch) is the hardest part."
+      ],
+      "mistakes": [
+        "Elbows swinging forward.",
+        "Cutting the bottom range short."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "BEHIND_BODY_CABLE_CURL",
+      "name": "Behind-the-body cable curl",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "CABLE"
+      ],
+      "primaryMusclePartIds": [
+        "ARMS_BICEPS"
+      ],
+      "secondaryMusclePartIds": [],
+      "howTo": [
+        "Face away from a low cable so the arm starts behind the body.",
+        "Curl without letting the elbow drift forward."
+      ],
+      "mistakes": [
+        "Leaning forward to shorten the stretch."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "REVERSE_PREACHER_CURL",
+      "name": "Reverse preacher curl",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "DUMBBELL",
+        "BENCH"
+      ],
+      "primaryMusclePartIds": [
+        "ARMS_BICEPS"
+      ],
+      "secondaryMusclePartIds": [],
+      "howTo": [
+        "Arm over the back of an incline bench so the upper arm is behind the body.",
+        "Curl slowly through full range."
+      ],
+      "mistakes": [
+        "Partial reps."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "HAMMER_CURL",
+      "name": "Hammer curl",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "DUMBBELL"
+      ],
+      "primaryMusclePartIds": [
+        "ARMS_BRACHIALIS"
+      ],
+      "secondaryMusclePartIds": [
+        "ARMS_BICEPS"
+      ],
+      "howTo": [
+        "Palms facing each other, elbows pinned.",
+        "Curl up and lower fully."
+      ],
+      "mistakes": [
+        "Swinging.",
+        "Bent wrists."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "CABLE_PUSHDOWN",
+      "name": "Cable pushdown",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "CABLE"
+      ],
+      "primaryMusclePartIds": [
+        "ARMS_TRICEPS"
+      ],
+      "secondaryMusclePartIds": [],
+      "howTo": [
+        "Elbows pinned at the sides.",
+        "Push down to straight arms.",
+        "Let the forearms come up to about 90° on the return."
+      ],
+      "mistakes": [
+        "Elbows drifting forward.",
+        "Leaning over the weight."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "OVERHEAD_DB_EXTENSION",
+      "name": "Overhead dumbbell extension",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "DUMBBELL"
+      ],
+      "primaryMusclePartIds": [
+        "ARMS_TRICEPS_LONG"
+      ],
+      "secondaryMusclePartIds": [
+        "ARMS_TRICEPS"
+      ],
+      "howTo": [
+        "Hold one dumbbell overhead with both hands.",
+        "Lower it behind the head with the elbows pointing up, then extend."
+      ],
+      "mistakes": [
+        "Elbows flaring wide.",
+        "Arching the back."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "OVERHEAD_CABLE_EXTENSION",
+      "name": "Overhead cable / rope extension",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "CABLE"
+      ],
+      "primaryMusclePartIds": [
+        "ARMS_TRICEPS_LONG"
+      ],
+      "secondaryMusclePartIds": [
+        "ARMS_TRICEPS"
+      ],
+      "howTo": [
+        "Face away from the cable, elbows overhead.",
+        "Extend fully and let the hands go deep behind the head for the stretch.",
+        "Pick the angle that's pain-free for your elbows."
+      ],
+      "mistakes": [
+        "Elbow pain — change the angle or handle.",
+        "Short range."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "CRUNCH",
+      "name": "Crunch",
+      "kind": "STRENGTH",
+      "targetType": "REPS",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [
+        "ABS_UPPER"
+      ],
+      "secondaryMusclePartIds": [],
+      "howTo": [
+        "Curl the ribcage toward the pelvis ('C' shape) until the shoulder blades just leave the floor.",
+        "Lower slowly."
+      ],
+      "mistakes": [
+        "Pulling on the neck.",
+        "Sitting all the way up (hip flexors take over)."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "ROPE_CABLE_CRUNCH",
+      "name": "Rope cable crunch",
+      "kind": "STRENGTH",
+      "targetType": "WEIGHT_REPS",
+      "equipment": [
+        "CABLE"
+      ],
+      "primaryMusclePartIds": [
+        "ABS_UPPER"
+      ],
+      "secondaryMusclePartIds": [],
+      "howTo": [
+        "Kneel facing the cable, rope by the ears, hips locked at 90°.",
+        "Fold the chest toward the pelvis by rounding the spine.",
+        "Add weight at 3×12."
+      ],
+      "mistakes": [
+        "Hips swinging back to the heels.",
+        "Pulling with the arms."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "REVERSE_CRUNCH",
+      "name": "Reverse crunch (knees tucked)",
+      "kind": "STRENGTH",
+      "targetType": "REPS",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [
+        "ABS_LOWER"
+      ],
+      "secondaryMusclePartIds": [],
+      "howTo": [
+        "On your back, knees tucked toward the chest.",
+        "Curl the hips up off the floor toward the chest ('C' shape).",
+        "Lower slowly."
+      ],
+      "mistakes": [
+        "Swinging the legs.",
+        "Keeping the back flat (hip flexors do the work)."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "REVERSE_CRUNCH_EXTENDED",
+      "name": "Reverse crunch (legs straighter)",
+      "kind": "STRENGTH",
+      "targetType": "REPS",
+      "equipment": [
+        "NONE",
+        "BENCH"
+      ],
+      "primaryMusclePartIds": [
+        "ABS_LOWER"
+      ],
+      "secondaryMusclePartIds": [],
+      "howTo": [
+        "Same movement on a bench; straighten the legs more over time to make it harder."
+      ],
+      "mistakes": [
+        "Swinging."
+      ],
+      "source": "Exercise Library (Final v1)",
+      "inTrack": true,
+      "mediaUrl": null
+    },
+    {
+      "id": "ARM_CIRCLES",
+      "name": "Arm circles / scapular reaches",
+      "kind": "WARMUP",
+      "targetType": "REPS",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Shoulders",
+      "howTo": [
+        "Arms out in front; move the shoulder blades forward as you reach forward and back as you pull back."
+      ],
+      "mistakes": [
+        "Arching the lower back."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "ARM_SWINGS",
+      "name": "Arm swings",
+      "kind": "WARMUP",
+      "targetType": "REPS",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Shoulders",
+      "howTo": [
+        "Swing the arms through a big range; let the shoulder blades move up, forward, down and back."
+      ],
+      "mistakes": [
+        "Small, stiff swings."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "TORSO_ROTATIONS",
+      "name": "Torso rotations",
+      "kind": "WARMUP",
+      "targetType": "REPS_PER_SIDE",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Upper and lower back",
+      "howTo": [
+        "Rotate through the upper and lower back, not just the hips."
+      ],
+      "mistakes": [
+        "Turning only from the hips."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "WRIST_CIRCLES",
+      "name": "Wrist circles",
+      "kind": "WARMUP",
+      "targetType": "REPS",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Wrists",
+      "howTo": [
+        "Palms together, circle the wrists in both directions."
+      ],
+      "mistakes": [],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "SHOULDER_DISLOCATES",
+      "name": "Shoulder dislocates (band or stick)",
+      "kind": "MOBILITY",
+      "targetType": "REPS",
+      "equipment": [
+        "BAND"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Chest, shoulders",
+      "howTo": [
+        "Very wide overhand grip on a band, broomstick or bed sheet, arms straight.",
+        "Bring it from the front, overhead, to behind the back and return.",
+        "Narrow the grip over time."
+      ],
+      "mistakes": [
+        "Bending the elbows.",
+        "Arching the lower back."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "BAND_PULL_APARTS",
+      "name": "Band pull-aparts",
+      "kind": "WARMUP",
+      "targetType": "REPS",
+      "equipment": [
+        "BAND"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Rear shoulders, upper back",
+      "howTo": [
+        "Arms straight in front; pull the band apart to the chest with a reverse-fly motion."
+      ],
+      "mistakes": [
+        "Shrugging.",
+        "Arching the lower back."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "SIDE_LYING_ER",
+      "name": "Side-lying external rotation (light)",
+      "kind": "WARMUP",
+      "targetType": "REPS_PER_SIDE",
+      "equipment": [
+        "DUMBBELL"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Rotator cuff",
+      "howTo": [
+        "Lie on your side, top elbow pinned to the waist at 90°, light dumbbell.",
+        "Rotate the forearm up toward the ceiling and lower slowly."
+      ],
+      "mistakes": [
+        "Elbow drifting away from the side.",
+        "Going heavy."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "FULL_CAN",
+      "name": "Full can raise",
+      "kind": "WARMUP",
+      "targetType": "REPS",
+      "equipment": [
+        "DUMBBELL"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Rotator cuff (supraspinatus)",
+      "howTo": [
+        "Standing, light dumbbells, thumbs up.",
+        "Raise the arms to shoulder height about 30° forward of the sides, traps down."
+      ],
+      "mistakes": [
+        "Shrugging.",
+        "Going above shoulder height."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "ER_PRESS",
+      "name": "External rotation press",
+      "kind": "WARMUP",
+      "targetType": "REPS",
+      "equipment": [
+        "DUMBBELL"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Rotator cuff",
+      "howTo": [
+        "Elbows at shoulder height, forearms up (90/90), light dumbbells.",
+        "Press overhead, then reverse back to 90/90."
+      ],
+      "mistakes": [
+        "Elbows dropping below shoulder height."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "FOAM_ROLLER_THORACIC_EXT",
+      "name": "Foam roller thoracic extension",
+      "kind": "MOBILITY",
+      "targetType": "BREATHS",
+      "equipment": [
+        "FOAM_ROLLER"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Mid / upper back",
+      "howTo": [
+        "Roller across the mid-back, hips up, roll up and down.",
+        "Sit down, hands behind the head, extend back over the roller as you exhale.",
+        "Move the roller lower and repeat."
+      ],
+      "mistakes": [
+        "Arching from the lower back instead of the upper back."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "WALL_SLIDES",
+      "name": "Wall slides",
+      "kind": "MOBILITY",
+      "targetType": "REPS",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Lower traps, upper back",
+      "howTo": [
+        "Heels, butt, upper back, arms and hands on the wall.",
+        "Brace the abs to flatten the lower back, pull the shoulders down.",
+        "Slide the arms up and down without losing contact. Too hard? Step the feet further from the wall."
+      ],
+      "mistakes": [
+        "Lower back leaving the wall.",
+        "Shrugging."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "CAT_COW",
+      "name": "Cat-cow",
+      "kind": "MOBILITY",
+      "targetType": "TIME",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Spine",
+      "howTo": [
+        "On all fours: round the back up and tuck the head while breathing in, reverse while breathing out."
+      ],
+      "mistakes": [
+        "Rushing."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "EASY_CYCLING",
+      "name": "Easy cycling",
+      "kind": "CARDIO",
+      "targetType": "TIME",
+      "equipment": [
+        "BIKE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Legs (warm-up / cool-down)",
+      "howTo": [
+        "Easy pace, about 50–60% of max heart rate (you can talk)."
+      ],
+      "mistakes": [
+        "Going hard — it should be easy."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "LEG_SWINGS_FRONT_BACK",
+      "name": "Leg swings, front–back",
+      "kind": "WARMUP",
+      "targetType": "REPS_PER_SIDE",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Hips, hamstrings",
+      "howTo": [
+        "Hold a support, core tight, swing one leg front and back as far as it goes."
+      ],
+      "mistakes": [
+        "Arching the back."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "LEG_SWINGS_SIDE",
+      "name": "Leg swings, side to side",
+      "kind": "WARMUP",
+      "targetType": "REPS_PER_SIDE",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Hips, adductors",
+      "howTo": [
+        "Hold a support, swing one leg across the body and out to the side."
+      ],
+      "mistakes": [],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "DEEP_SQUAT_HOLD",
+      "name": "Deep squat hold",
+      "kind": "WARMUP",
+      "targetType": "TIME",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Hips, ankles",
+      "howTo": [
+        "Squat deep with hands on the feet and chest up; hold a support if needed."
+      ],
+      "mistakes": [
+        "Heels lifting."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "SPIDERMAN_LUNGE",
+      "name": "Spiderman lunge",
+      "kind": "WARMUP",
+      "targetType": "REPS_PER_SIDE",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Hips, hip flexors",
+      "howTo": [
+        "From a push-up position, bring one foot beside the hand, push the hips forward, hold 1 s."
+      ],
+      "mistakes": [
+        "Hips staying high."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "KNEE_TO_WALL_ANKLE",
+      "name": "Knee-to-wall ankle rocks",
+      "kind": "WARMUP",
+      "targetType": "REPS_PER_SIDE",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Ankles",
+      "howTo": [
+        "Face a wall, one foot forward; rock the knee toward the wall with the heel down.",
+        "Further from the wall = harder."
+      ],
+      "mistakes": [
+        "Heel lifting.",
+        "Knee caving in."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "PELVIC_TILT_LYING",
+      "name": "Pelvic tilt drill (lying)",
+      "kind": "MOBILITY",
+      "targetType": "REPS",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Pelvis control",
+      "howTo": [
+        "On your back, knees up: flatten the lower back into the floor (posterior tilt), then release."
+      ],
+      "mistakes": [
+        "Lifting the hips off the floor."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "PELVIC_TILT_STANDING",
+      "name": "Pelvic tilt drill (standing)",
+      "kind": "MOBILITY",
+      "targetType": "REPS",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Pelvis control",
+      "howTo": [
+        "Standing, brace the abs and squeeze the glutes to tuck the pelvis, then release."
+      ],
+      "mistakes": [
+        "Bending the knees to fake it."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "YWT_RAISES",
+      "name": "Y-W-T raises",
+      "kind": "MOBILITY",
+      "targetType": "REPS",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Lower traps, rear shoulders",
+      "howTo": [
+        "Face down, lift the arms in a Y, then W, then T shape; hands don't touch the floor during the set."
+      ],
+      "mistakes": [
+        "Lifting with the lower back."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "RKC_PLANK",
+      "name": "RKC plank",
+      "kind": "MOBILITY",
+      "targetType": "TIME",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Abs, glutes",
+      "howTo": [
+        "Plank with hands interlocked, feet slightly wide.",
+        "Draw the belly button in and squeeze the glutes hard (posterior tilt). Hold only while the form holds."
+      ],
+      "mistakes": [
+        "Lower back sagging.",
+        "Holding the breath."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "BIRD_DOG",
+      "name": "Bird dog",
+      "kind": "MOBILITY",
+      "targetType": "REPS_PER_SIDE",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Back stability",
+      "howTo": [
+        "On all fours, back flat; extend the opposite arm and leg until level with the body, hold 2–3 s.",
+        "Return slowly without the hips rotating."
+      ],
+      "mistakes": [
+        "Hips rotating.",
+        "Lower back arching."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "WALL_PEC_STRETCH",
+      "name": "Wall pec stretch",
+      "kind": "STRETCH",
+      "targetType": "REPS_PER_SIDE",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Chest",
+      "howTo": [
+        "Elbow at 90° against a wall or door frame, core braced.",
+        "Lunge forward gently until you feel a chest stretch; slide the arm up and down."
+      ],
+      "mistakes": [
+        "Forcing the stretch."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "THORACIC_EXT_BENCH",
+      "name": "Thoracic extension on a bench (prayer stretch)",
+      "kind": "STRETCH",
+      "targetType": "REPS",
+      "equipment": [
+        "BENCH"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Mid back, lats",
+      "howTo": [
+        "Elbows on a bench or couch, hands together.",
+        "Sit the hips back to the heels while dropping the chest; pause 2 s and breathe."
+      ],
+      "mistakes": [
+        "Bending the lower back instead of the upper back."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "COBRA",
+      "name": "Cobra stretch",
+      "kind": "STRETCH",
+      "targetType": "BREATHS",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Abs, front of the body",
+      "howTo": [
+        "Lie face down, press the chest up with the hips on the floor; glutes squeezed."
+      ],
+      "mistakes": [
+        "Cranking the lower back."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "PRONE_Y_RAISE",
+      "name": "Prone Y raise",
+      "kind": "MOBILITY",
+      "targetType": "REPS",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Lower traps",
+      "howTo": [
+        "Face down (floor, couch or incline bench), arms in a wide Y, thumbs up.",
+        "Pull the shoulders down and raise the arms to head height; hold 1–2 s."
+      ],
+      "mistakes": [
+        "Arching the lower back.",
+        "Poking the head forward."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "SCM_STRETCH",
+      "name": "SCM neck stretch",
+      "kind": "STRETCH",
+      "targetType": "TIME_PER_SIDE",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Front of the neck",
+      "howTo": [
+        "Sit or stand tall. To stretch the left side: left hand on the upper chest, turn the head right, then tilt it back."
+      ],
+      "mistakes": [
+        "Jerky movements."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "SCALENE_STRETCH",
+      "name": "Scalene stretch",
+      "kind": "STRETCH",
+      "targetType": "TIME_PER_SIDE",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Side / front of the neck",
+      "howTo": [
+        "To stretch the left side: left hand on the chest, right ear to right shoulder, turn the head left, chin up."
+      ],
+      "mistakes": [
+        "Forcing the range."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "CHIN_TUCKS",
+      "name": "Chin tucks",
+      "kind": "MOBILITY",
+      "targetType": "REPS",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Deep neck flexors",
+      "howTo": [
+        "Lying, sitting or against a wall: tuck the chin straight back into a 'double chin', hold 1–2 s."
+      ],
+      "mistakes": [
+        "Tilting the head down instead of back."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "SUBOCCIPITAL_RELEASE",
+      "name": "Suboccipital ball release",
+      "kind": "STRETCH",
+      "targetType": "BREATHS",
+      "equipment": [
+        "BALL"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Base of the skull",
+      "howTo": [
+        "Lie on your back with a tennis or lacrosse ball under one side of the base of the skull; nod slowly."
+      ],
+      "mistakes": [
+        "Too much pressure."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "CHILDS_POSE",
+      "name": "Child's pose (lat stretch)",
+      "kind": "STRETCH",
+      "targetType": "BREATHS",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Lower back, lats",
+      "howTo": [
+        "Knees wide, toes together, sit back with the arms reaching forward."
+      ],
+      "mistakes": [],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "THREAD_THE_NEEDLE",
+      "name": "Thread the needle",
+      "kind": "STRETCH",
+      "targetType": "BREATHS",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Upper back, rear shoulders",
+      "howTo": [
+        "On all fours, slide one arm under the body, shoulder to the floor; reach the other arm forward."
+      ],
+      "mistakes": [],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "DOWNWARD_DOG",
+      "name": "Downward dog",
+      "kind": "STRETCH",
+      "targetType": "BREATHS",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Calves, hamstrings, back",
+      "howTo": [
+        "Hips high, press the floor away; keep the back flat and bend the knees if needed."
+      ],
+      "mistakes": [
+        "Rounding the back to get the heels down."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "KNEELING_HIP_FLEXOR",
+      "name": "Kneeling hip flexor stretch",
+      "kind": "STRETCH",
+      "targetType": "TIME_PER_SIDE",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Hip flexors",
+      "howTo": [
+        "Half-kneeling, both knees at 90°. Brace the abs and tuck the pelvis; shift forward gently while keeping the tuck."
+      ],
+      "mistakes": [
+        "Arching the lower back instead of tucking."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "HALF_SPLIT",
+      "name": "Half-split hamstring stretch",
+      "kind": "STRETCH",
+      "targetType": "BREATHS",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Hamstrings",
+      "howTo": [
+        "From a lunge, sit the hips back over the back knee, front leg straight with the toes up, hips square."
+      ],
+      "mistakes": [
+        "Rounding hard through the back."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "PIGEON",
+      "name": "Pigeon stretch",
+      "kind": "STRETCH",
+      "targetType": "TIME_PER_SIDE",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Hips, glutes",
+      "howTo": [
+        "Front shin across the body, back leg straight behind; sink the hips down."
+      ],
+      "mistakes": [
+        "Knee pain — back off."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "NINETY_NINETY",
+      "name": "90/90 drill",
+      "kind": "MOBILITY",
+      "targetType": "REPS_PER_SIDE",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Hip rotation",
+      "howTo": [
+        "Sit with both knees bent at 90° (one in front, one to the side), torso tall; rotate the knees to switch sides."
+      ],
+      "mistakes": [
+        "Leaning back heavily on the hands."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "COUCH_STRETCH",
+      "name": "Couch stretch",
+      "kind": "STRETCH",
+      "targetType": "BREATHS",
+      "equipment": [
+        "BENCH"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Front of the thigh (rectus femoris)",
+      "howTo": [
+        "Back foot up on a bench or couch, front foot forward; brace and tuck the pelvis."
+      ],
+      "mistakes": [
+        "Arching the lower back."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "NECK_SIDE_STRETCH",
+      "name": "Neck side stretch",
+      "kind": "STRETCH",
+      "targetType": "BREATHS",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Neck, upper traps",
+      "howTo": [
+        "Hold one wrist behind the back, tilt the head to the opposite side; look up and down to shift the stretch."
+      ],
+      "mistakes": [
+        "Pulling hard on the head."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "QUADRUPED_REACH",
+      "name": "Quadruped reach (thoracic rotation)",
+      "kind": "MOBILITY",
+      "targetType": "REPS_PER_SIDE",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Mid back rotation",
+      "howTo": [
+        "On all fours, pillow between the knees, one hand behind the head.",
+        "Rotate the elbow down (inhale), then open toward the ceiling (exhale)."
+      ],
+      "mistakes": [
+        "Rotating from the hips."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "REVERSE_PALM_FOREARM",
+      "name": "Reverse-palm forearm / biceps stretch",
+      "kind": "STRETCH",
+      "targetType": "BREATHS",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Forearms, biceps",
+      "howTo": [
+        "On all fours with palms flipped (fingers toward the knees), sit back gently."
+      ],
+      "mistakes": [
+        "Forcing it with tight forearms."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "CHILDS_POSE_TRICEPS",
+      "name": "Child's pose triceps stretch",
+      "kind": "STRETCH",
+      "targetType": "BREATHS",
+      "equipment": [
+        "NONE"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Triceps, lats",
+      "howTo": [
+        "Elbows on the floor (or blocks), hands behind the head, sit back."
+      ],
+      "mistakes": [],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    },
+    {
+      "id": "WRIST_EXTENSIONS",
+      "name": "Wrist extensions (light)",
+      "kind": "MOBILITY",
+      "targetType": "REPS",
+      "equipment": [
+        "DUMBBELL"
+      ],
+      "primaryMusclePartIds": [],
+      "secondaryMusclePartIds": [],
+      "area": "Forearm extensors (elbow care)",
+      "howTo": [
+        "Forearm on a bench or thigh, palm down, light dumbbell; lift the back of the hand up and lower slowly."
+      ],
+      "mistakes": [
+        "Going heavy."
+      ],
+      "source": "Mobility & Injury Prevention (Final v1)",
+      "inTrack": false,
+      "mediaUrl": null
+    }
+  ],
+  "tracks": [
+    {
+      "id": "CHEST_UPPER_GYM",
+      "musclePartId": "CHEST_UPPER",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 2
+    },
+    {
+      "id": "CHEST_MID_GYM",
+      "musclePartId": "CHEST_MID",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 3
+    },
+    {
+      "id": "CHEST_LOWER_OUTER_GYM",
+      "musclePartId": "CHEST_LOWER_OUTER",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 2
+    },
+    {
+      "id": "BACK_LATS_UPPER_GYM",
+      "musclePartId": "BACK_LATS_UPPER",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 2
+    },
+    {
+      "id": "BACK_MID_GYM",
+      "musclePartId": "BACK_MID",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 2
+    },
+    {
+      "id": "BACK_LATS_LOWER_GYM",
+      "musclePartId": "BACK_LATS_LOWER",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 2
+    },
+    {
+      "id": "LEGS_QUADS_GYM",
+      "musclePartId": "LEGS_QUADS",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 3
+    },
+    {
+      "id": "LEGS_HAM_KNEE_GYM",
+      "musclePartId": "LEGS_HAM_KNEE",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 2
+    },
+    {
+      "id": "LEGS_HAM_HINGE_GYM",
+      "musclePartId": "LEGS_HAM_HINGE",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 2
+    },
+    {
+      "id": "LEGS_GLUTES_GYM",
+      "musclePartId": "LEGS_GLUTES",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 2
+    },
+    {
+      "id": "LEGS_CALVES_GYM",
+      "musclePartId": "LEGS_CALVES",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 2
+    },
+    {
+      "id": "SHOULDERS_FRONT_GYM",
+      "musclePartId": "SHOULDERS_FRONT",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 2
+    },
+    {
+      "id": "SHOULDERS_SIDE_GYM",
+      "musclePartId": "SHOULDERS_SIDE",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 2
+    },
+    {
+      "id": "SHOULDERS_REAR_GYM",
+      "musclePartId": "SHOULDERS_REAR",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 2
+    },
+    {
+      "id": "ARMS_BICEPS_GYM",
+      "musclePartId": "ARMS_BICEPS",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 2
+    },
+    {
+      "id": "ARMS_BRACHIALIS_GYM",
+      "musclePartId": "ARMS_BRACHIALIS",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 2
+    },
+    {
+      "id": "ARMS_TRICEPS_GYM",
+      "musclePartId": "ARMS_TRICEPS",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 2
+    },
+    {
+      "id": "ARMS_TRICEPS_LONG_GYM",
+      "musclePartId": "ARMS_TRICEPS_LONG",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 2
+    },
+    {
+      "id": "ABS_UPPER_GYM",
+      "musclePartId": "ABS_UPPER",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 2
+    },
+    {
+      "id": "ABS_LOWER_GYM",
+      "musclePartId": "ABS_LOWER",
+      "location": "GYM",
+      "beginnerStartStage": 1,
+      "intermediateStartStage": 2
+    }
+  ],
+  "stages": [
+    {
+      "id": "CHEST_UPPER_GYM_S1",
+      "trackId": "CHEST_UPPER_GYM",
+      "order": 1,
+      "exerciseId": "INCLINE_MACHINE_PRESS",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 120,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 6
+      },
+      "notes": null
+    },
+    {
+      "id": "CHEST_UPPER_GYM_S2",
+      "trackId": "CHEST_UPPER_GYM",
+      "order": 2,
+      "exerciseId": "INCLINE_DB_PRESS",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 120,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 6
+      },
+      "notes": "Low incline, lighter weight, full stretch."
+    },
+    {
+      "id": "CHEST_UPPER_GYM_S3",
+      "trackId": "CHEST_UPPER_GYM",
+      "order": 3,
+      "exerciseId": "INCLINE_DB_PRESS",
+      "sets": 3,
+      "repMin": 8,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 150,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": "Last set only: after the last full rep, add 3–5 half reps in the stretched position."
+    },
+    {
+      "id": "CHEST_MID_GYM_S1",
+      "trackId": "CHEST_MID_GYM",
+      "order": 1,
+      "exerciseId": "MACHINE_CHEST_PRESS",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 120,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 6
+      },
+      "notes": null
+    },
+    {
+      "id": "CHEST_MID_GYM_S2",
+      "trackId": "CHEST_MID_GYM",
+      "order": 2,
+      "exerciseId": "FLAT_DB_PRESS",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 120,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 6
+      },
+      "notes": null
+    },
+    {
+      "id": "CHEST_MID_GYM_S3",
+      "trackId": "CHEST_MID_GYM",
+      "order": 3,
+      "exerciseId": "BARBELL_BENCH_PRESS",
+      "sets": 3,
+      "repMin": 4,
+      "repMax": 6,
+      "timeSec": null,
+      "restSec": 180,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": "Heavy; never to failure without a spotter or safeties."
+    },
+    {
+      "id": "CHEST_LOWER_OUTER_GYM_S1",
+      "trackId": "CHEST_LOWER_OUTER_GYM",
+      "order": 1,
+      "exerciseId": "PEC_DECK",
+      "sets": 2,
+      "repMin": 12,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 90,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 4
+      },
+      "notes": null
+    },
+    {
+      "id": "CHEST_LOWER_OUTER_GYM_S2",
+      "trackId": "CHEST_LOWER_OUTER_GYM",
+      "order": 2,
+      "exerciseId": "SEATED_CABLE_FLY",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 90,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 4
+      },
+      "notes": null
+    },
+    {
+      "id": "CHEST_LOWER_OUTER_GYM_S3",
+      "trackId": "CHEST_LOWER_OUTER_GYM",
+      "order": 3,
+      "exerciseId": "SEATED_CABLE_FLY",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 90,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": "Pad behind the back for a deeper stretch. Last set only: after the last full rep, add 3–5 half reps in the stretched position."
+    },
+    {
+      "id": "BACK_LATS_UPPER_GYM_S1",
+      "trackId": "BACK_LATS_UPPER_GYM",
+      "order": 1,
+      "exerciseId": "LAT_PULLDOWN_WIDE",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 120,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 6
+      },
+      "notes": null
+    },
+    {
+      "id": "BACK_LATS_UPPER_GYM_S2",
+      "trackId": "BACK_LATS_UPPER_GYM",
+      "order": 2,
+      "exerciseId": "ONE_ARM_DB_ROW",
+      "sets": 3,
+      "repMin": 8,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 120,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": "Last set only: after the last full rep, add 3–5 half reps in the stretched position."
+    },
+    {
+      "id": "BACK_MID_GYM_S1",
+      "trackId": "BACK_MID_GYM",
+      "order": 1,
+      "exerciseId": "SEATED_CABLE_ROW",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 120,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 6
+      },
+      "notes": null
+    },
+    {
+      "id": "BACK_MID_GYM_S2",
+      "trackId": "BACK_MID_GYM",
+      "order": 2,
+      "exerciseId": "CHEST_SUPPORTED_ROW_30",
+      "sets": 3,
+      "repMin": 8,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 120,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": "Last set: after failure, add shoulder-blade-only squeezes."
+    },
+    {
+      "id": "BACK_LATS_LOWER_GYM_S1",
+      "trackId": "BACK_LATS_LOWER_GYM",
+      "order": 1,
+      "exerciseId": "LAT_PULLDOWN_CLOSE_NEUTRAL",
+      "sets": 2,
+      "repMin": 10,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 120,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 6
+      },
+      "notes": null
+    },
+    {
+      "id": "BACK_LATS_LOWER_GYM_S2",
+      "trackId": "BACK_LATS_LOWER_GYM",
+      "order": 2,
+      "exerciseId": "NEUTRAL_PULLDOWN_LEAN",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 120,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": "Last set only: after the last full rep, add 3–5 half reps in the stretched position."
+    },
+    {
+      "id": "LEGS_QUADS_GYM_S1",
+      "trackId": "LEGS_QUADS_GYM",
+      "order": 1,
+      "exerciseId": "LEG_PRESS",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 120,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 6
+      },
+      "notes": null
+    },
+    {
+      "id": "LEGS_QUADS_GYM_S2",
+      "trackId": "LEGS_QUADS_GYM",
+      "order": 2,
+      "exerciseId": "GOBLET_SQUAT",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 120,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 6
+      },
+      "notes": "Teaches the squat pattern before the barbell."
+    },
+    {
+      "id": "LEGS_QUADS_GYM_S3",
+      "trackId": "LEGS_QUADS_GYM",
+      "order": 3,
+      "exerciseId": "BARBELL_SQUAT",
+      "sets": 3,
+      "repMin": 6,
+      "repMax": 8,
+      "timeSec": null,
+      "restSec": 180,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": "Never to failure; use safety bars."
+    },
+    {
+      "id": "LEGS_HAM_KNEE_GYM_S1",
+      "trackId": "LEGS_HAM_KNEE_GYM",
+      "order": 1,
+      "exerciseId": "SEATED_LEG_CURL",
+      "sets": 3,
+      "repMin": 12,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 90,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 4
+      },
+      "notes": null
+    },
+    {
+      "id": "LEGS_HAM_KNEE_GYM_S2",
+      "trackId": "LEGS_HAM_KNEE_GYM",
+      "order": 2,
+      "exerciseId": "SEATED_LEG_CURL",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 90,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": "Last set only: after the last full rep, add 3–5 half reps in the stretched position."
+    },
+    {
+      "id": "LEGS_HAM_HINGE_GYM_S1",
+      "trackId": "LEGS_HAM_HINGE_GYM",
+      "order": 1,
+      "exerciseId": "DB_RDL",
+      "sets": 2,
+      "repMin": 10,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 120,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 6
+      },
+      "notes": null
+    },
+    {
+      "id": "LEGS_HAM_HINGE_GYM_S2",
+      "trackId": "LEGS_HAM_HINGE_GYM",
+      "order": 2,
+      "exerciseId": "BARBELL_RDL",
+      "sets": 3,
+      "repMin": 6,
+      "repMax": 8,
+      "timeSec": null,
+      "restSec": 180,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": "Never to failure."
+    },
+    {
+      "id": "LEGS_GLUTES_GYM_S1",
+      "trackId": "LEGS_GLUTES_GYM",
+      "order": 1,
+      "exerciseId": "HIP_THRUST",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 90,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 6
+      },
+      "notes": null
+    },
+    {
+      "id": "LEGS_GLUTES_GYM_S2",
+      "trackId": "LEGS_GLUTES_GYM",
+      "order": 2,
+      "exerciseId": "BARBELL_HIP_THRUST",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 120,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": null
+    },
+    {
+      "id": "LEGS_CALVES_GYM_S1",
+      "trackId": "LEGS_CALVES_GYM",
+      "order": 1,
+      "exerciseId": "STANDING_CALF_RAISE",
+      "sets": 3,
+      "repMin": 12,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 60,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 4
+      },
+      "notes": null
+    },
+    {
+      "id": "LEGS_CALVES_GYM_S2",
+      "trackId": "LEGS_CALVES_GYM",
+      "order": 2,
+      "exerciseId": "STANDING_CALF_RAISE",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 60,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": "Heavier, with a 2 s pause in the bottom stretch."
+    },
+    {
+      "id": "SHOULDERS_FRONT_GYM_S1",
+      "trackId": "SHOULDERS_FRONT_GYM",
+      "order": 1,
+      "exerciseId": "MACHINE_SHOULDER_PRESS",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 120,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 6
+      },
+      "notes": null
+    },
+    {
+      "id": "SHOULDERS_FRONT_GYM_S2",
+      "trackId": "SHOULDERS_FRONT_GYM",
+      "order": 2,
+      "exerciseId": "SEATED_DB_SHOULDER_PRESS",
+      "sets": 3,
+      "repMin": 8,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 120,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": null
+    },
+    {
+      "id": "SHOULDERS_SIDE_GYM_S1",
+      "trackId": "SHOULDERS_SIDE_GYM",
+      "order": 1,
+      "exerciseId": "DB_LATERAL_RAISE",
+      "sets": 3,
+      "repMin": 12,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 60,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 4
+      },
+      "notes": null
+    },
+    {
+      "id": "SHOULDERS_SIDE_GYM_S2",
+      "trackId": "SHOULDERS_SIDE_GYM",
+      "order": 2,
+      "exerciseId": "CABLE_LATERAL_RAISE",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 20,
+      "timeSec": null,
+      "restSec": 60,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": "Add weight once all sets reach 15."
+    },
+    {
+      "id": "SHOULDERS_REAR_GYM_S1",
+      "trackId": "SHOULDERS_REAR_GYM",
+      "order": 1,
+      "exerciseId": "REVERSE_PEC_DECK",
+      "sets": 3,
+      "repMin": 12,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 60,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 4
+      },
+      "notes": null
+    },
+    {
+      "id": "SHOULDERS_REAR_GYM_S2",
+      "trackId": "SHOULDERS_REAR_GYM",
+      "order": 2,
+      "exerciseId": "REVERSE_CABLE_FLY",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 60,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": null
+    },
+    {
+      "id": "ARMS_BICEPS_GYM_S1",
+      "trackId": "ARMS_BICEPS_GYM",
+      "order": 1,
+      "exerciseId": "DB_CURL",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 90,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 4
+      },
+      "notes": null
+    },
+    {
+      "id": "ARMS_BICEPS_GYM_S2",
+      "trackId": "ARMS_BICEPS_GYM",
+      "order": 2,
+      "exerciseId": "LYING_INCLINE_DB_CURL",
+      "sets": 3,
+      "repMin": 8,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 90,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 4
+      },
+      "notes": null
+    },
+    {
+      "id": "ARMS_BICEPS_GYM_S3",
+      "trackId": "ARMS_BICEPS_GYM",
+      "order": 3,
+      "exerciseId": "BEHIND_BODY_CABLE_CURL",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 90,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": "Last set only: after the last full rep, add 3–5 half reps in the stretched position."
+    },
+    {
+      "id": "ARMS_BRACHIALIS_GYM_S1",
+      "trackId": "ARMS_BRACHIALIS_GYM",
+      "order": 1,
+      "exerciseId": "HAMMER_CURL",
+      "sets": 2,
+      "repMin": 12,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 60,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 4
+      },
+      "notes": null
+    },
+    {
+      "id": "ARMS_BRACHIALIS_GYM_S2",
+      "trackId": "ARMS_BRACHIALIS_GYM",
+      "order": 2,
+      "exerciseId": "HAMMER_CURL",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 60,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": null
+    },
+    {
+      "id": "ARMS_TRICEPS_GYM_S1",
+      "trackId": "ARMS_TRICEPS_GYM",
+      "order": 1,
+      "exerciseId": "CABLE_PUSHDOWN",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 90,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 4
+      },
+      "notes": null
+    },
+    {
+      "id": "ARMS_TRICEPS_GYM_S2",
+      "trackId": "ARMS_TRICEPS_GYM",
+      "order": 2,
+      "exerciseId": "CABLE_PUSHDOWN",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 90,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": null
+    },
+    {
+      "id": "ARMS_TRICEPS_LONG_GYM_S1",
+      "trackId": "ARMS_TRICEPS_LONG_GYM",
+      "order": 1,
+      "exerciseId": "OVERHEAD_DB_EXTENSION",
+      "sets": 2,
+      "repMin": 12,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 60,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 4
+      },
+      "notes": null
+    },
+    {
+      "id": "ARMS_TRICEPS_LONG_GYM_S2",
+      "trackId": "ARMS_TRICEPS_LONG_GYM",
+      "order": 2,
+      "exerciseId": "OVERHEAD_CABLE_EXTENSION",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 90,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": null
+    },
+    {
+      "id": "ABS_UPPER_GYM_S1",
+      "trackId": "ABS_UPPER_GYM",
+      "order": 1,
+      "exerciseId": "CRUNCH",
+      "sets": 3,
+      "repMin": 12,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 60,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 4
+      },
+      "notes": null
+    },
+    {
+      "id": "ABS_UPPER_GYM_S2",
+      "trackId": "ABS_UPPER_GYM",
+      "order": 2,
+      "exerciseId": "ROPE_CABLE_CRUNCH",
+      "sets": 3,
+      "repMin": 8,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 60,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": "Add weight at 3×12."
+    },
+    {
+      "id": "ABS_LOWER_GYM_S1",
+      "trackId": "ABS_LOWER_GYM",
+      "order": 1,
+      "exerciseId": "REVERSE_CRUNCH",
+      "sets": 3,
+      "repMin": 10,
+      "repMax": 15,
+      "timeSec": null,
+      "restSec": 60,
+      "effortNote": "Stop with 2–3 good reps left",
+      "moveOnRule": {
+        "type": "TOP_OF_RANGE",
+        "allSets": true,
+        "consecutiveSessions": 2,
+        "minWeeksAtStage": 4
+      },
+      "notes": null
+    },
+    {
+      "id": "ABS_LOWER_GYM_S2",
+      "trackId": "ABS_LOWER_GYM",
+      "order": 2,
+      "exerciseId": "REVERSE_CRUNCH_EXTENDED",
+      "sets": 3,
+      "repMin": 6,
+      "repMax": 12,
+      "timeSec": null,
+      "restSec": 60,
+      "effortNote": "Stop with 0–2 reps left",
+      "moveOnRule": null,
+      "notes": null
+    }
+  ],
+  "flags": [
+    {
+      "id": "FORWARD_HEAD",
+      "group": "POSTURE",
+      "label": "Forward head",
+      "description": "Head sits in front of the shoulders; neck tension."
+    },
+    {
+      "id": "ROUNDED_SHOULDERS",
+      "group": "POSTURE",
+      "label": "Rounded shoulders",
+      "description": "Shoulders roll forward; upper back rounds."
+    },
+    {
+      "id": "LOWER_BACK_ARCH",
+      "group": "POSTURE",
+      "label": "Lower-back arch",
+      "description": "Pelvis tipped forward (anterior pelvic tilt); lower-back tightness."
+    }
+  ]
+}

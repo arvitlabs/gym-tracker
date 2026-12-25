@@ -1,0 +1,1458 @@
+{
+  "version": "plan-5day-seed-v1",
+  "date": "2026-12-07",
+  "dependsOn": "gym-library-seed-v1",
+  "planTemplates": [
+    {
+      "id": "PLAN_5DAY",
+      "name": "5-day split",
+      "daysPerWeek": 5,
+      "rules": {
+        "easeIn": {
+          "weeks": 2,
+          "setsPerExercise": 2,
+          "effort": "Stop with 3–4 reps left"
+        },
+        "defaultEffort": "Beginner stages: stop with 2–3 reps left; later stages: 0–2",
+        "tempo": "Lift with control, lower in 2–3 s",
+        "weightProgression": "Double progression: when every set reaches the top of the rep range for 2 sessions in a row, add the smallest weight step and go back to the bottom of the range (the 2-for-2 rule).",
+        "restDays": "Walking only",
+        "dedupe": "If the same exercise appears twice in the same section for a user, show it once."
+      }
+    }
+  ],
+  "planDays": [
+    {
+      "id": "PLAN_5DAY_D1",
+      "templateId": "PLAN_5DAY",
+      "order": 1,
+      "title": "Chest + Abs",
+      "defaultWeekday": 1
+    },
+    {
+      "id": "PLAN_5DAY_D2",
+      "templateId": "PLAN_5DAY",
+      "order": 2,
+      "title": "Back",
+      "defaultWeekday": 2
+    },
+    {
+      "id": "PLAN_5DAY_D3",
+      "templateId": "PLAN_5DAY",
+      "order": 3,
+      "title": "Legs",
+      "defaultWeekday": 3
+    },
+    {
+      "id": "PLAN_5DAY_D4",
+      "templateId": "PLAN_5DAY",
+      "order": 4,
+      "title": "Shoulders + Abs",
+      "defaultWeekday": 4
+    },
+    {
+      "id": "PLAN_5DAY_D5",
+      "templateId": "PLAN_5DAY",
+      "order": 5,
+      "title": "Arms",
+      "defaultWeekday": 5
+    }
+  ],
+  "sections": [
+    {
+      "id": "PLAN_5DAY_D1_WARMUP",
+      "planDayId": "PLAN_5DAY_D1",
+      "type": "WARMUP",
+      "order": 1
+    },
+    {
+      "id": "PLAN_5DAY_D1_MAIN",
+      "planDayId": "PLAN_5DAY_D1",
+      "type": "MAIN",
+      "order": 2
+    },
+    {
+      "id": "PLAN_5DAY_D1_COOLDOWN",
+      "planDayId": "PLAN_5DAY_D1",
+      "type": "COOLDOWN",
+      "order": 3
+    },
+    {
+      "id": "PLAN_5DAY_D2_WARMUP",
+      "planDayId": "PLAN_5DAY_D2",
+      "type": "WARMUP",
+      "order": 1
+    },
+    {
+      "id": "PLAN_5DAY_D2_MAIN",
+      "planDayId": "PLAN_5DAY_D2",
+      "type": "MAIN",
+      "order": 2
+    },
+    {
+      "id": "PLAN_5DAY_D2_COOLDOWN",
+      "planDayId": "PLAN_5DAY_D2",
+      "type": "COOLDOWN",
+      "order": 3
+    },
+    {
+      "id": "PLAN_5DAY_D3_WARMUP",
+      "planDayId": "PLAN_5DAY_D3",
+      "type": "WARMUP",
+      "order": 1
+    },
+    {
+      "id": "PLAN_5DAY_D3_MAIN",
+      "planDayId": "PLAN_5DAY_D3",
+      "type": "MAIN",
+      "order": 2
+    },
+    {
+      "id": "PLAN_5DAY_D3_COOLDOWN",
+      "planDayId": "PLAN_5DAY_D3",
+      "type": "COOLDOWN",
+      "order": 3
+    },
+    {
+      "id": "PLAN_5DAY_D4_WARMUP",
+      "planDayId": "PLAN_5DAY_D4",
+      "type": "WARMUP",
+      "order": 1
+    },
+    {
+      "id": "PLAN_5DAY_D4_MAIN",
+      "planDayId": "PLAN_5DAY_D4",
+      "type": "MAIN",
+      "order": 2
+    },
+    {
+      "id": "PLAN_5DAY_D4_COOLDOWN",
+      "planDayId": "PLAN_5DAY_D4",
+      "type": "COOLDOWN",
+      "order": 3
+    },
+    {
+      "id": "PLAN_5DAY_D5_WARMUP",
+      "planDayId": "PLAN_5DAY_D5",
+      "type": "WARMUP",
+      "order": 1
+    },
+    {
+      "id": "PLAN_5DAY_D5_MAIN",
+      "planDayId": "PLAN_5DAY_D5",
+      "type": "MAIN",
+      "order": 2
+    },
+    {
+      "id": "PLAN_5DAY_D5_COOLDOWN",
+      "planDayId": "PLAN_5DAY_D5",
+      "type": "COOLDOWN",
+      "order": 3
+    }
+  ],
+  "planItems": [
+    {
+      "id": "PLAN_5DAY_D1_WARMUP_01",
+      "sectionId": "PLAN_5DAY_D1_WARMUP",
+      "order": 1,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "ARM_CIRCLES",
+      "dose": {
+        "reps": 10
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D1_WARMUP_02",
+      "sectionId": "PLAN_5DAY_D1_WARMUP",
+      "order": 2,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "SHOULDER_DISLOCATES",
+      "dose": {
+        "reps": 10
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D1_WARMUP_03",
+      "sectionId": "PLAN_5DAY_D1_WARMUP",
+      "order": 3,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "BAND_PULL_APARTS",
+      "dose": {
+        "reps": 15
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D1_WARMUP_04",
+      "sectionId": "PLAN_5DAY_D1_WARMUP",
+      "order": 4,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "SIDE_LYING_ER",
+      "dose": {
+        "repMin": 12,
+        "repMax": 15,
+        "perSide": true,
+        "note": "light"
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D1_WARMUP_05",
+      "sectionId": "PLAN_5DAY_D1_WARMUP",
+      "order": 5,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "FOAM_ROLLER_THORACIC_EXT",
+      "dose": {
+        "positions": 3,
+        "breaths": 3
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D1_WARMUP_06",
+      "sectionId": "PLAN_5DAY_D1_WARMUP",
+      "order": 6,
+      "itemType": "CUE",
+      "musclePartId": null,
+      "exerciseId": null,
+      "dose": null,
+      "cueText": "Ramp-up sets on the first main exercise: light ×10, then medium ×5.",
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D1_MAIN_01",
+      "sectionId": "PLAN_5DAY_D1_MAIN",
+      "order": 1,
+      "itemType": "SLOT",
+      "musclePartId": "CHEST_UPPER",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D1_MAIN_02",
+      "sectionId": "PLAN_5DAY_D1_MAIN",
+      "order": 2,
+      "itemType": "SLOT",
+      "musclePartId": "CHEST_MID",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D1_MAIN_03",
+      "sectionId": "PLAN_5DAY_D1_MAIN",
+      "order": 3,
+      "itemType": "SLOT",
+      "musclePartId": "CHEST_LOWER_OUTER",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D1_MAIN_04",
+      "sectionId": "PLAN_5DAY_D1_MAIN",
+      "order": 4,
+      "itemType": "SLOT",
+      "musclePartId": "ABS_UPPER",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D1_MAIN_05",
+      "sectionId": "PLAN_5DAY_D1_MAIN",
+      "order": 5,
+      "itemType": "SLOT",
+      "musclePartId": "ABS_LOWER",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D1_MAIN_06",
+      "sectionId": "PLAN_5DAY_D1_MAIN",
+      "order": 6,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "RKC_PLANK",
+      "dose": {
+        "sets": 3,
+        "timeMinSec": 10,
+        "timeMaxSec": 30
+      },
+      "cueText": null,
+      "showIfFlagId": "LOWER_BACK_ARCH"
+    },
+    {
+      "id": "PLAN_5DAY_D1_MAIN_07",
+      "sectionId": "PLAN_5DAY_D1_MAIN",
+      "order": 7,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "BIRD_DOG",
+      "dose": {
+        "sets": 2,
+        "repMin": 8,
+        "repMax": 10,
+        "perSide": true,
+        "holdSec": 3
+      },
+      "cueText": null,
+      "showIfFlagId": "LOWER_BACK_ARCH"
+    },
+    {
+      "id": "PLAN_5DAY_D1_MAIN_08",
+      "sectionId": "PLAN_5DAY_D1_MAIN",
+      "order": 8,
+      "itemType": "CUE",
+      "musclePartId": null,
+      "exerciseId": null,
+      "dose": null,
+      "cueText": "Keep your head in line with your spine — don't push the chin forward. Especially on presses.",
+      "showIfFlagId": "FORWARD_HEAD"
+    },
+    {
+      "id": "PLAN_5DAY_D1_COOLDOWN_01",
+      "sectionId": "PLAN_5DAY_D1_COOLDOWN",
+      "order": 1,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "WALL_PEC_STRETCH",
+      "dose": {
+        "repMin": 5,
+        "repMax": 10,
+        "perSide": true,
+        "note": "slides per arm"
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D1_COOLDOWN_02",
+      "sectionId": "PLAN_5DAY_D1_COOLDOWN",
+      "order": 2,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "THORACIC_EXT_BENCH",
+      "dose": {
+        "reps": 10,
+        "holdSec": 2
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D1_COOLDOWN_03",
+      "sectionId": "PLAN_5DAY_D1_COOLDOWN",
+      "order": 3,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "WALL_SLIDES",
+      "dose": {
+        "sets": 2,
+        "repMin": 10,
+        "repMax": 15
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D1_COOLDOWN_04",
+      "sectionId": "PLAN_5DAY_D1_COOLDOWN",
+      "order": 4,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "COBRA",
+      "dose": {
+        "breathsMin": 3,
+        "breathsMax": 5
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D1_COOLDOWN_05",
+      "sectionId": "PLAN_5DAY_D1_COOLDOWN",
+      "order": 5,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "PRONE_Y_RAISE",
+      "dose": {
+        "sets": 2,
+        "reps": 10,
+        "holdSec": 2
+      },
+      "cueText": null,
+      "showIfFlagId": "ROUNDED_SHOULDERS"
+    },
+    {
+      "id": "PLAN_5DAY_D1_COOLDOWN_06",
+      "sectionId": "PLAN_5DAY_D1_COOLDOWN",
+      "order": 6,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "SHOULDER_DISLOCATES",
+      "dose": {
+        "sets": 2,
+        "reps": 10
+      },
+      "cueText": null,
+      "showIfFlagId": "ROUNDED_SHOULDERS"
+    },
+    {
+      "id": "PLAN_5DAY_D1_COOLDOWN_07",
+      "sectionId": "PLAN_5DAY_D1_COOLDOWN",
+      "order": 7,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "SCM_STRETCH",
+      "dose": {
+        "timeMinSec": 30,
+        "timeMaxSec": 60,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": "FORWARD_HEAD"
+    },
+    {
+      "id": "PLAN_5DAY_D1_COOLDOWN_08",
+      "sectionId": "PLAN_5DAY_D1_COOLDOWN",
+      "order": 8,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "SCALENE_STRETCH",
+      "dose": {
+        "timeMinSec": 30,
+        "timeMaxSec": 60,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": "FORWARD_HEAD"
+    },
+    {
+      "id": "PLAN_5DAY_D1_COOLDOWN_09",
+      "sectionId": "PLAN_5DAY_D1_COOLDOWN",
+      "order": 9,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "CHIN_TUCKS",
+      "dose": {
+        "reps": 15,
+        "holdSec": 2,
+        "note": "lying"
+      },
+      "cueText": null,
+      "showIfFlagId": "FORWARD_HEAD"
+    },
+    {
+      "id": "PLAN_5DAY_D2_WARMUP_01",
+      "sectionId": "PLAN_5DAY_D2_WARMUP",
+      "order": 1,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "ARM_SWINGS",
+      "dose": {
+        "reps": 10
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D2_WARMUP_02",
+      "sectionId": "PLAN_5DAY_D2_WARMUP",
+      "order": 2,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "TORSO_ROTATIONS",
+      "dose": {
+        "reps": 10,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D2_WARMUP_03",
+      "sectionId": "PLAN_5DAY_D2_WARMUP",
+      "order": 3,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "CAT_COW",
+      "dose": {
+        "timeSec": 60
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D2_WARMUP_04",
+      "sectionId": "PLAN_5DAY_D2_WARMUP",
+      "order": 4,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "BAND_PULL_APARTS",
+      "dose": {
+        "reps": 15
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D2_WARMUP_05",
+      "sectionId": "PLAN_5DAY_D2_WARMUP",
+      "order": 5,
+      "itemType": "CUE",
+      "musclePartId": null,
+      "exerciseId": null,
+      "dose": null,
+      "cueText": "Ramp-up sets on the first main exercise: light ×10, then medium ×5.",
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D2_MAIN_01",
+      "sectionId": "PLAN_5DAY_D2_MAIN",
+      "order": 1,
+      "itemType": "SLOT",
+      "musclePartId": "BACK_LATS_UPPER",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D2_MAIN_02",
+      "sectionId": "PLAN_5DAY_D2_MAIN",
+      "order": 2,
+      "itemType": "SLOT",
+      "musclePartId": "BACK_MID",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D2_MAIN_03",
+      "sectionId": "PLAN_5DAY_D2_MAIN",
+      "order": 3,
+      "itemType": "SLOT",
+      "musclePartId": "BACK_LATS_LOWER",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D2_MAIN_04",
+      "sectionId": "PLAN_5DAY_D2_MAIN",
+      "order": 4,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "BAND_PULL_APARTS",
+      "dose": {
+        "sets": 2,
+        "reps": 10
+      },
+      "cueText": null,
+      "showIfFlagId": "ROUNDED_SHOULDERS"
+    },
+    {
+      "id": "PLAN_5DAY_D2_MAIN_05",
+      "sectionId": "PLAN_5DAY_D2_MAIN",
+      "order": 5,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "YWT_RAISES",
+      "dose": {
+        "sets": 3,
+        "reps": 6
+      },
+      "cueText": null,
+      "showIfFlagId": "ROUNDED_SHOULDERS"
+    },
+    {
+      "id": "PLAN_5DAY_D2_MAIN_06",
+      "sectionId": "PLAN_5DAY_D2_MAIN",
+      "order": 6,
+      "itemType": "CUE",
+      "musclePartId": null,
+      "exerciseId": null,
+      "dose": null,
+      "cueText": "Keep your head in line with your spine — don't push the chin forward. Don't jut the chin toward the handle on rows.",
+      "showIfFlagId": "FORWARD_HEAD"
+    },
+    {
+      "id": "PLAN_5DAY_D2_COOLDOWN_01",
+      "sectionId": "PLAN_5DAY_D2_COOLDOWN",
+      "order": 1,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "PRONE_Y_RAISE",
+      "dose": {
+        "sets": 2,
+        "reps": 10,
+        "holdSec": 2
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D2_COOLDOWN_02",
+      "sectionId": "PLAN_5DAY_D2_COOLDOWN",
+      "order": 2,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "CHILDS_POSE",
+      "dose": {
+        "breathsMin": 3,
+        "breathsMax": 5
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D2_COOLDOWN_03",
+      "sectionId": "PLAN_5DAY_D2_COOLDOWN",
+      "order": 3,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "THREAD_THE_NEEDLE",
+      "dose": {
+        "breathsMin": 3,
+        "breathsMax": 5,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D2_COOLDOWN_04",
+      "sectionId": "PLAN_5DAY_D2_COOLDOWN",
+      "order": 4,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "DOWNWARD_DOG",
+      "dose": {
+        "breathsMin": 3,
+        "breathsMax": 5
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D2_COOLDOWN_05",
+      "sectionId": "PLAN_5DAY_D2_COOLDOWN",
+      "order": 5,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "FOAM_ROLLER_THORACIC_EXT",
+      "dose": {
+        "positions": 3,
+        "breaths": 3
+      },
+      "cueText": null,
+      "showIfFlagId": "ROUNDED_SHOULDERS"
+    },
+    {
+      "id": "PLAN_5DAY_D2_COOLDOWN_06",
+      "sectionId": "PLAN_5DAY_D2_COOLDOWN",
+      "order": 6,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "SUBOCCIPITAL_RELEASE",
+      "dose": {
+        "breaths": 10,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": "FORWARD_HEAD"
+    },
+    {
+      "id": "PLAN_5DAY_D3_WARMUP_01",
+      "sectionId": "PLAN_5DAY_D3_WARMUP",
+      "order": 1,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "EASY_CYCLING",
+      "dose": {
+        "timeSec": 300
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D3_WARMUP_02",
+      "sectionId": "PLAN_5DAY_D3_WARMUP",
+      "order": 2,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "LEG_SWINGS_FRONT_BACK",
+      "dose": {
+        "reps": 10,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D3_WARMUP_03",
+      "sectionId": "PLAN_5DAY_D3_WARMUP",
+      "order": 3,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "LEG_SWINGS_SIDE",
+      "dose": {
+        "reps": 10,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D3_WARMUP_04",
+      "sectionId": "PLAN_5DAY_D3_WARMUP",
+      "order": 4,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "DEEP_SQUAT_HOLD",
+      "dose": {
+        "sets": 5,
+        "holdSec": 3
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D3_WARMUP_05",
+      "sectionId": "PLAN_5DAY_D3_WARMUP",
+      "order": 5,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "SPIDERMAN_LUNGE",
+      "dose": {
+        "reps": 5,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D3_WARMUP_06",
+      "sectionId": "PLAN_5DAY_D3_WARMUP",
+      "order": 6,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "KNEE_TO_WALL_ANKLE",
+      "dose": {
+        "reps": 10,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D3_WARMUP_07",
+      "sectionId": "PLAN_5DAY_D3_WARMUP",
+      "order": 7,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "PELVIC_TILT_LYING",
+      "dose": {
+        "reps": 10
+      },
+      "cueText": null,
+      "showIfFlagId": "LOWER_BACK_ARCH"
+    },
+    {
+      "id": "PLAN_5DAY_D3_WARMUP_08",
+      "sectionId": "PLAN_5DAY_D3_WARMUP",
+      "order": 8,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "PELVIC_TILT_STANDING",
+      "dose": {
+        "reps": 10
+      },
+      "cueText": null,
+      "showIfFlagId": "LOWER_BACK_ARCH"
+    },
+    {
+      "id": "PLAN_5DAY_D3_WARMUP_09",
+      "sectionId": "PLAN_5DAY_D3_WARMUP",
+      "order": 9,
+      "itemType": "CUE",
+      "musclePartId": null,
+      "exerciseId": null,
+      "dose": null,
+      "cueText": "Ramp-up sets on the first main exercise: light ×10, then medium ×5.",
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D3_MAIN_01",
+      "sectionId": "PLAN_5DAY_D3_MAIN",
+      "order": 1,
+      "itemType": "SLOT",
+      "musclePartId": "LEGS_QUADS",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D3_MAIN_02",
+      "sectionId": "PLAN_5DAY_D3_MAIN",
+      "order": 2,
+      "itemType": "SLOT",
+      "musclePartId": "LEGS_HAM_KNEE",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D3_MAIN_03",
+      "sectionId": "PLAN_5DAY_D3_MAIN",
+      "order": 3,
+      "itemType": "SLOT",
+      "musclePartId": "LEGS_HAM_HINGE",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D3_MAIN_04",
+      "sectionId": "PLAN_5DAY_D3_MAIN",
+      "order": 4,
+      "itemType": "SLOT",
+      "musclePartId": "LEGS_GLUTES",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D3_MAIN_05",
+      "sectionId": "PLAN_5DAY_D3_MAIN",
+      "order": 5,
+      "itemType": "SLOT",
+      "musclePartId": "LEGS_CALVES",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D3_MAIN_06",
+      "sectionId": "PLAN_5DAY_D3_MAIN",
+      "order": 6,
+      "itemType": "CUE",
+      "musclePartId": null,
+      "exerciseId": null,
+      "dose": null,
+      "cueText": "Hip thrust: tuck your pelvis — at the top, a straight line from head to knees; don't push the belly button up.",
+      "showIfFlagId": "LOWER_BACK_ARCH"
+    },
+    {
+      "id": "PLAN_5DAY_D3_COOLDOWN_01",
+      "sectionId": "PLAN_5DAY_D3_COOLDOWN",
+      "order": 1,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "EASY_CYCLING",
+      "dose": {
+        "timeSec": 300
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D3_COOLDOWN_02",
+      "sectionId": "PLAN_5DAY_D3_COOLDOWN",
+      "order": 2,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "KNEELING_HIP_FLEXOR",
+      "dose": {
+        "timeMinSec": 30,
+        "timeMaxSec": 45,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D3_COOLDOWN_03",
+      "sectionId": "PLAN_5DAY_D3_COOLDOWN",
+      "order": 3,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "HALF_SPLIT",
+      "dose": {
+        "breathsMin": 3,
+        "breathsMax": 5,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D3_COOLDOWN_04",
+      "sectionId": "PLAN_5DAY_D3_COOLDOWN",
+      "order": 4,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "PIGEON",
+      "dose": {
+        "timeMinSec": 30,
+        "timeMaxSec": 45,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D3_COOLDOWN_05",
+      "sectionId": "PLAN_5DAY_D3_COOLDOWN",
+      "order": 5,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "NINETY_NINETY",
+      "dose": {
+        "reps": 5,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D3_COOLDOWN_06",
+      "sectionId": "PLAN_5DAY_D3_COOLDOWN",
+      "order": 6,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "COUCH_STRETCH",
+      "dose": {
+        "breaths": 10,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": "LOWER_BACK_ARCH"
+    },
+    {
+      "id": "PLAN_5DAY_D3_COOLDOWN_07",
+      "sectionId": "PLAN_5DAY_D3_COOLDOWN",
+      "order": 7,
+      "itemType": "CUE",
+      "musclePartId": null,
+      "exerciseId": null,
+      "dose": null,
+      "cueText": "Hip flexor stretch: tuck the pelvis and brace the abs; hold about 10 breaths per side.",
+      "showIfFlagId": "LOWER_BACK_ARCH"
+    },
+    {
+      "id": "PLAN_5DAY_D4_WARMUP_01",
+      "sectionId": "PLAN_5DAY_D4_WARMUP",
+      "order": 1,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "FULL_CAN",
+      "dose": {
+        "sets": 2,
+        "repMin": 10,
+        "repMax": 15,
+        "note": "light"
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D4_WARMUP_02",
+      "sectionId": "PLAN_5DAY_D4_WARMUP",
+      "order": 2,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "SIDE_LYING_ER",
+      "dose": {
+        "sets": 2,
+        "repMin": 10,
+        "repMax": 15,
+        "perSide": true,
+        "note": "light"
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D4_WARMUP_03",
+      "sectionId": "PLAN_5DAY_D4_WARMUP",
+      "order": 3,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "ER_PRESS",
+      "dose": {
+        "sets": 2,
+        "repMin": 10,
+        "repMax": 15,
+        "note": "light"
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D4_WARMUP_04",
+      "sectionId": "PLAN_5DAY_D4_WARMUP",
+      "order": 4,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "WALL_SLIDES",
+      "dose": {
+        "reps": 10
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D4_WARMUP_05",
+      "sectionId": "PLAN_5DAY_D4_WARMUP",
+      "order": 5,
+      "itemType": "CUE",
+      "musclePartId": null,
+      "exerciseId": null,
+      "dose": null,
+      "cueText": "Ramp-up sets on the first main exercise: light ×10, then medium ×5.",
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D4_MAIN_01",
+      "sectionId": "PLAN_5DAY_D4_MAIN",
+      "order": 1,
+      "itemType": "SLOT",
+      "musclePartId": "SHOULDERS_FRONT",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D4_MAIN_02",
+      "sectionId": "PLAN_5DAY_D4_MAIN",
+      "order": 2,
+      "itemType": "SLOT",
+      "musclePartId": "SHOULDERS_SIDE",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D4_MAIN_03",
+      "sectionId": "PLAN_5DAY_D4_MAIN",
+      "order": 3,
+      "itemType": "SLOT",
+      "musclePartId": "SHOULDERS_REAR",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D4_MAIN_04",
+      "sectionId": "PLAN_5DAY_D4_MAIN",
+      "order": 4,
+      "itemType": "SLOT",
+      "musclePartId": "ABS_UPPER",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D4_MAIN_05",
+      "sectionId": "PLAN_5DAY_D4_MAIN",
+      "order": 5,
+      "itemType": "SLOT",
+      "musclePartId": "ABS_LOWER",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D4_MAIN_06",
+      "sectionId": "PLAN_5DAY_D4_MAIN",
+      "order": 6,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "RKC_PLANK",
+      "dose": {
+        "sets": 3,
+        "timeMinSec": 10,
+        "timeMaxSec": 30
+      },
+      "cueText": null,
+      "showIfFlagId": "LOWER_BACK_ARCH"
+    },
+    {
+      "id": "PLAN_5DAY_D4_MAIN_07",
+      "sectionId": "PLAN_5DAY_D4_MAIN",
+      "order": 7,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "BIRD_DOG",
+      "dose": {
+        "sets": 2,
+        "repMin": 8,
+        "repMax": 10,
+        "perSide": true,
+        "holdSec": 3
+      },
+      "cueText": null,
+      "showIfFlagId": "LOWER_BACK_ARCH"
+    },
+    {
+      "id": "PLAN_5DAY_D4_MAIN_08",
+      "sectionId": "PLAN_5DAY_D4_MAIN",
+      "order": 8,
+      "itemType": "CUE",
+      "musclePartId": null,
+      "exerciseId": null,
+      "dose": null,
+      "cueText": "Keep your head in line with your spine — don't push the chin forward. Head stays stacked over the shoulders on presses and raises.",
+      "showIfFlagId": "FORWARD_HEAD"
+    },
+    {
+      "id": "PLAN_5DAY_D4_COOLDOWN_01",
+      "sectionId": "PLAN_5DAY_D4_COOLDOWN",
+      "order": 1,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "NECK_SIDE_STRETCH",
+      "dose": {
+        "breathsMin": 3,
+        "breathsMax": 5,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D4_COOLDOWN_02",
+      "sectionId": "PLAN_5DAY_D4_COOLDOWN",
+      "order": 2,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "CHIN_TUCKS",
+      "dose": {
+        "reps": 15,
+        "holdSec": 2
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D4_COOLDOWN_03",
+      "sectionId": "PLAN_5DAY_D4_COOLDOWN",
+      "order": 3,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "THREAD_THE_NEEDLE",
+      "dose": {
+        "breathsMin": 3,
+        "breathsMax": 5,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D4_COOLDOWN_04",
+      "sectionId": "PLAN_5DAY_D4_COOLDOWN",
+      "order": 4,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "CHILDS_POSE",
+      "dose": {
+        "breathsMin": 3,
+        "breathsMax": 5
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D4_COOLDOWN_05",
+      "sectionId": "PLAN_5DAY_D4_COOLDOWN",
+      "order": 5,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "SCM_STRETCH",
+      "dose": {
+        "timeMinSec": 30,
+        "timeMaxSec": 60,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": "FORWARD_HEAD"
+    },
+    {
+      "id": "PLAN_5DAY_D4_COOLDOWN_06",
+      "sectionId": "PLAN_5DAY_D4_COOLDOWN",
+      "order": 6,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "SCALENE_STRETCH",
+      "dose": {
+        "timeMinSec": 30,
+        "timeMaxSec": 60,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": "FORWARD_HEAD"
+    },
+    {
+      "id": "PLAN_5DAY_D4_COOLDOWN_07",
+      "sectionId": "PLAN_5DAY_D4_COOLDOWN",
+      "order": 7,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "SUBOCCIPITAL_RELEASE",
+      "dose": {
+        "breaths": 10,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": "FORWARD_HEAD"
+    },
+    {
+      "id": "PLAN_5DAY_D4_COOLDOWN_08",
+      "sectionId": "PLAN_5DAY_D4_COOLDOWN",
+      "order": 8,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "THORACIC_EXT_BENCH",
+      "dose": {
+        "sets": 2,
+        "reps": 10
+      },
+      "cueText": null,
+      "showIfFlagId": "ROUNDED_SHOULDERS"
+    },
+    {
+      "id": "PLAN_5DAY_D4_COOLDOWN_09",
+      "sectionId": "PLAN_5DAY_D4_COOLDOWN",
+      "order": 9,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "QUADRUPED_REACH",
+      "dose": {
+        "sets": 2,
+        "reps": 6,
+        "perSide": true
+      },
+      "cueText": null,
+      "showIfFlagId": "ROUNDED_SHOULDERS"
+    },
+    {
+      "id": "PLAN_5DAY_D5_WARMUP_01",
+      "sectionId": "PLAN_5DAY_D5_WARMUP",
+      "order": 1,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "WRIST_CIRCLES",
+      "dose": {
+        "reps": 10,
+        "note": "each direction"
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D5_WARMUP_02",
+      "sectionId": "PLAN_5DAY_D5_WARMUP",
+      "order": 2,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "ARM_SWINGS",
+      "dose": {
+        "reps": 10
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D5_WARMUP_03",
+      "sectionId": "PLAN_5DAY_D5_WARMUP",
+      "order": 3,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "SIDE_LYING_ER",
+      "dose": {
+        "repMin": 12,
+        "repMax": 15,
+        "perSide": true,
+        "note": "light"
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D5_WARMUP_04",
+      "sectionId": "PLAN_5DAY_D5_WARMUP",
+      "order": 4,
+      "itemType": "CUE",
+      "musclePartId": null,
+      "exerciseId": null,
+      "dose": null,
+      "cueText": "Ramp-up: one light set ×10 on the first curl.",
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D5_MAIN_01",
+      "sectionId": "PLAN_5DAY_D5_MAIN",
+      "order": 1,
+      "itemType": "SLOT",
+      "musclePartId": "ARMS_BICEPS",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D5_MAIN_02",
+      "sectionId": "PLAN_5DAY_D5_MAIN",
+      "order": 2,
+      "itemType": "SLOT",
+      "musclePartId": "ARMS_TRICEPS",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D5_MAIN_03",
+      "sectionId": "PLAN_5DAY_D5_MAIN",
+      "order": 3,
+      "itemType": "SLOT",
+      "musclePartId": "ARMS_BRACHIALIS",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D5_MAIN_04",
+      "sectionId": "PLAN_5DAY_D5_MAIN",
+      "order": 4,
+      "itemType": "SLOT",
+      "musclePartId": "ARMS_TRICEPS_LONG",
+      "exerciseId": null,
+      "dose": null,
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D5_COOLDOWN_01",
+      "sectionId": "PLAN_5DAY_D5_COOLDOWN",
+      "order": 1,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "REVERSE_PALM_FOREARM",
+      "dose": {
+        "breathsMin": 3,
+        "breathsMax": 5
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D5_COOLDOWN_02",
+      "sectionId": "PLAN_5DAY_D5_COOLDOWN",
+      "order": 2,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "CHILDS_POSE_TRICEPS",
+      "dose": {
+        "breathsMin": 3,
+        "breathsMax": 5
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D5_COOLDOWN_03",
+      "sectionId": "PLAN_5DAY_D5_COOLDOWN",
+      "order": 3,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "WRIST_EXTENSIONS",
+      "dose": {
+        "sets": 2,
+        "reps": 10,
+        "note": "light"
+      },
+      "cueText": null,
+      "showIfFlagId": null
+    },
+    {
+      "id": "PLAN_5DAY_D5_COOLDOWN_04",
+      "sectionId": "PLAN_5DAY_D5_COOLDOWN",
+      "order": 4,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "WALL_SLIDES",
+      "dose": {
+        "sets": 2,
+        "repMin": 10,
+        "repMax": 15
+      },
+      "cueText": null,
+      "showIfFlagId": "ROUNDED_SHOULDERS"
+    },
+    {
+      "id": "PLAN_5DAY_D5_COOLDOWN_05",
+      "sectionId": "PLAN_5DAY_D5_COOLDOWN",
+      "order": 5,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "CHIN_TUCKS",
+      "dose": {
+        "reps": 15,
+        "note": "sitting against a wall"
+      },
+      "cueText": null,
+      "showIfFlagId": "FORWARD_HEAD"
+    },
+    {
+      "id": "PLAN_5DAY_D5_COOLDOWN_06",
+      "sectionId": "PLAN_5DAY_D5_COOLDOWN",
+      "order": 6,
+      "itemType": "FIXED",
+      "musclePartId": null,
+      "exerciseId": "KNEELING_HIP_FLEXOR",
+      "dose": {
+        "breaths": 10,
+        "perSide": true,
+        "note": "pelvis tucked"
+      },
+      "cueText": null,
+      "showIfFlagId": "LOWER_BACK_ARCH"
+    }
+  ]
+}

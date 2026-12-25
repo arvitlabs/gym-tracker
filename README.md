@@ -3,16 +3,16 @@
 Project folders:
 
 - `frontend/` — React + Vite + TypeScript app scaffold.
-- `backend/` — reserved for NestJS + PostgreSQL + Prisma.
+- `backend/` — NestJS + PostgreSQL + Prisma.
 - `docs/` — specification, screen descriptions, development playbook and prototype.
 
-Start with [project status](docs/project-status.md), [specification](docs/Gym-Tracker-Spec-v3.md), [screen build notes](docs/phase1-build-notes.md), and [playbook](docs/app-build-playbook.md).
+Start with [project status](docs/project-status.md), [specification](docs/app-plan/epic-1/Gym-Tracker-Spec-v3.md), [data model](docs/app-plan/epic-3/data/model/v1-2026-12-07/Gym-Tracker-Data-Model-v1.md), and [playbook](docs/app-plan/app-build-playbook.md).
 
-Open `docs/prototype/phase1-prototype.html` in a browser to view the supplied prototype. This is a design reference; the frontend scaffold is available; backend implementation is pending.
+Open `docs/app-plan/epic-2/prototype/phase1-prototype.html` for the earlier visual prototype and use [the update checklist](docs/app-plan/epic-2/prototype/v3-update-checklist.md) for December model changes. Frontend and backend implementation already exist and need review against the December model.
 
-Track ongoing architecture choices in the [Epic 3 decision log](docs/epic-3-decisions.md).
+Track ongoing architecture choices in the [Epic 3 decision log](docs/app-plan/epic-3/epic-3-decisions.md).
 
-See [exercise data mapping](docs/data-mapping/exercise-mapping-batch-01-review.md) for the library review and MuscleWiki references.
+See [exercise data mapping](docs/app-plan/epic-3/library/exercise-mapping/v1-2026-11-04/exercise-mapping-batch-01-review.md) for the library review and MuscleWiki references.
 
 ## Development setup
 
@@ -61,3 +61,5 @@ Add each feature's acceptance and risk checks alongside that feature.
 ## Pull request checks
 
 GitHub Actions runs formatting, lint, builds, migrations, and foundation tests on pull requests and pushes to `dev`, `test`, and `prod`. It uses a temporary PostgreSQL service and disposable test database. Check the **Build and test** result on the pull request before merging. Required-check protection must be configured on GitHub after the workflow is published and has run; until then, treat a passing result as a manual merge requirement.
+
+The December 7 conceptual model supersedes earlier product plans. See [outdated docs](docs/outdated/README.md) for preserved versions.
