@@ -11,6 +11,10 @@ Two to three private testers can install the PWA, create an account, generate a 
 
 Release acceptance follows the [specification](../../outdated/pre-dec-7/Gym-Tracker-Spec-v3.md), [screens](../../outdated/pre-dec-7/phase1-build-notes.md), and later [architecture decisions](../epic-3/archive/pre-2026-12-07/epic-3-decisions.md). The three-week tester consistency measure is observed after release.
 
+### Deferred · Workout personalization
+
+Release 1 shows shared warm-ups and cool-downs and skips items with a visibility flag. Keep those items in the seed. [Decide the structure for training focuses and profile conditions](../epic-3/epic-3-decisions.md#later-release--open--decide-how-to-personalize-workouts) before enabling posture or breathing personalization.
+
 ## Feature estimate baseline
 
 | Feature | Remaining range, hours | Planning target, hours |

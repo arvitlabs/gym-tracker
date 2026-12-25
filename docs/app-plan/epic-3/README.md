@@ -6,4 +6,4 @@
 - [Risk review](epic-3-risk-review.md).
 - [Earlier decisions and schema walkthrough](archive/pre-2026-12-07).
 
-Start with the December model's content-preparation checklist, then review the schema and sync behavior.
+Review the current seed candidates and model together, then finalize the schema and sync behavior. The [research library](library/README.md) and [outdated data versions](data/outdated/README.md) remain available.

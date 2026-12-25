@@ -1,7 +1,7 @@
 {
   "status": "Naming and instruction review draft, not database seed",
   "sourceLibrary": "exercise-library-final-v1.md",
-  "scope": "Canonical naming draft for full library; progress tracked in archive-pre-2026-12-07/exercise-mapping-queue.json",
+  "scope": "Historical exercise naming review. Progress queue: ../../outdated/mapping-history/pre-2026-12-07/exercise-mapping-queue.json",
   "notes": [
     "No UUIDs assigned during naming review. Assign permanent exercise UUIDs once when preparing the approved seed manifest.",
     "External numeric IDs not exposed by the reviewed pages; not invented.",

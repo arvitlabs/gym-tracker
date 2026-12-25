@@ -6,7 +6,7 @@ require('dotenv').config({ path: 'backend/.env', quiet: true });
 
 // Run only against a separately created test database; never fall back to DATABASE_URL.
 const url = process.env.TEST_DATABASE_URL;
-test('database enforces one active plan and rolls back invalid day swaps', async () => {
+async function connectTestDatabase() {
   assert.ok(url, 'Set TEST_DATABASE_URL to a dedicated test database');
   const target = new URL(url);
   const dev = new URL(process.env.DATABASE_URL);
@@ -22,6 +22,11 @@ test('database enforces one active plan and rolls back invalid day swaps', async
   );
   const db = new Client({ connectionString: url });
   await db.connect();
+  return db;
+}
+
+test('database enforces one active plan and rolls back invalid day swaps', async () => {
+  const db = await connectTestDatabase();
   try {
     await db.query('BEGIN');
     const [user, template, plan, day1, day2] = Array.from({ length: 5 }, () =>
@@ -77,6 +82,50 @@ test('database enforces one active plan and rolls back invalid day swaps', async
       result.rows.map((r) => r.weekday),
       ['MONDAY', 'TUESDAY'],
     );
+  } finally {
+    await db.query('ROLLBACK');
+    await db.end();
+  }
+});
+
+test('Monday groups share a main section and cannot use a Tuesday group', async () => {
+  const db = await connectTestDatabase();
+  try {
+    await db.query('BEGIN');
+    const [template, monday, tuesday, chest, abs, back, main] = Array.from(
+      { length: 7 },
+      () => randomUUID(),
+    );
+    await db.query(
+      `INSERT INTO "PlanTemplate" (id, key, version, location, "trainingDays")
+       VALUES ($1,$2,1,'GYM',5)`,
+      [template, randomUUID()],
+    );
+    await db.query(
+      `INSERT INTO "PlanTemplateDay" (id,"templateId",position,weekday)
+       VALUES ($1,$3,1,'MONDAY'),($2,$3,2,'TUESDAY')`,
+      [monday, tuesday, template],
+    );
+    await db.query(
+      `INSERT INTO "PlanTemplateGroup" (id,"dayId",position,focus)
+       VALUES ($1,$4,1,'Chest'),($2,$4,2,'Abs'),($3,$5,1,'Back')`,
+      [chest, abs, back, monday, tuesday],
+    );
+    await db.query(
+      `INSERT INTO "PlanTemplateSection" (id,"dayId",position,name)
+       VALUES ($1,$2,2,'MAIN')`,
+      [main, monday],
+    );
+    const addItem = (group, position) =>
+      db.query(
+        `INSERT INTO "PlanItem" (id,"sectionId","dayId","groupId",position,type,"cueText")
+       VALUES ($1,$2,$3,$4,$5,'CUE','Test')`,
+        [randomUUID(), main, monday, group, position],
+      );
+    await addItem(chest, 1);
+    await addItem(abs, 2);
+    await addItem(null, 3);
+    await assert.rejects(addItem(back, 4), { code: '23503' });
   } finally {
     await db.query('ROLLBACK');
     await db.end();

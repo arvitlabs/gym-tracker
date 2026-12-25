@@ -6,16 +6,9 @@ The [December spec](app-plan/epic-1/Gym-Tracker-Spec-v3.md) and [data model](app
 
 ## Next work
 
-Prepare the five-day gym content in this order.
+The [current seed candidates](app-plan/epic-3/data/seeds/v1-r2-2026-12-25/README.md) contain the five-day gym content and confirmed exercise setups. Review remaining content choices, reconcile the model, and then update Prisma and the importer. Revise phase boundaries and delivery plans after schema review.
 
-1. Define Muscle and MusclePart.
-2. Recut the existing five-day plan into muscle-part slots and fixed warm-up/cool-down items.
-3. Prepare strength and supporting exercises with equipment and target types.
-4. Fill gym tracks and stages, including the missing first upper-chest incline machine stage.
-5. Prepare flags and the five-day template.
-6. Resolve model questions, finalize the schema, revise phase boundaries, and update delivery plans.
-
-The [exercise library and mappings](app-plan/epic-3/library/exercise-mapping/v1-2026-11-04/README.md) and [five-day content plan](app-plan/epic-3/data/plans/v1-2026-10-30/beginner-5-day-plan-v1.md) supply reusable content. Their previous beginner/intermediate plan organization needs recutting. A standalone mobility document has not been located in this checkout.
+Reusable references live in the [exercise research library](app-plan/epic-3/library/README.md). Superseded seeds, the direct-exercise beginner plan, and earlier model revisions are grouped under [outdated data](app-plan/epic-3/data/outdated/README.md).
 
 ## Existing implementation
 
