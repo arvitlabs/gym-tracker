@@ -1,10 +1,15 @@
-import { useContext } from 'react';
-import { Link, Navigate } from 'react-router';
+import { AccountApiError } from '../../account/data/session';
+import { generatePlan } from '../data/first-plan';
+import { useContext, useState } from 'react';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { OnboardingContext } from '../OnboardingLayout';
 import OnboardingStep from '../components/OnboardingStep';
 
 export default function ReviewPage() {
+  const navigate = useNavigate();
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
   const context = useContext(OnboardingContext);
   if (
     !context?.answers.goal ||
@@ -16,6 +21,7 @@ export default function ReviewPage() {
   const { answers } = context;
   const days = answers.days;
   if (days === null) return <Navigate to="/onboarding/preferences" replace />;
+  const supported = answers.location === 'Gym' && days === 5;
   const sections = [
     {
       title: 'About you',
@@ -86,20 +92,44 @@ export default function ReviewPage() {
         </p>
         <div className="mt-auto flex flex-col gap-2">
           <Button
-            disabled
+            disabled={saving || !supported}
+            onClick={async () => {
+              setSaving(true);
+              setError('');
+              try {
+                await generatePlan(answers);
+                navigate('/plan-result', { replace: true });
+              } catch (err) {
+                setError(
+                  err instanceof AccountApiError
+                    ? err.message
+                    : 'Could not confirm your plan. Your answers are here. Please try again.',
+                );
+              } finally {
+                setSaving(false);
+              }
+            }}
             className="min-h-14 w-full rounded-2xl bg-[#FF7A3D] font-display [font-size:var(--text-title)] font-bold uppercase text-[#1A0E06]"
           >
-            Generate my plan
+            {saving ? 'Saving…' : 'Generate my plan'}
           </Button>
-          <p className="text-body text-[#A3A197]">
-            Plan generation is coming next.
-          </p>
-          <Link
-            to="/onboarding/plan-preview"
-            className="min-h-12 text-center text-body text-[#C8F25A] underline"
-          >
-            Preview the plan screen
-          </Link>
+          {error && <p role="alert">{error}</p>}
+          {!supported && (
+            <>
+              <Link
+                className="text-center text-body text-[#C8F25A] underline"
+                to="/onboarding/preferences"
+              >
+                Choose Gym and 5 days to generate a plan.
+              </Link>
+              <Link
+                to="/onboarding/plan-preview"
+                className="min-h-12 text-center text-body text-[#C8F25A] underline"
+              >
+                Preview the plan screen
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </OnboardingStep>

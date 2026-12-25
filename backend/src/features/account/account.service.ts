@@ -104,11 +104,14 @@ export class AccountService {
     const next = fresh();
     return issue(await this.accounts.rotate(digest(token), digest(next)), next);
   }
-  async me(token: string) {
+  async authenticatedAccount(token: string) {
     const { grant, userId, stamp } = verifyAccess(token);
     const account = await this.accounts.current(grant, userId, stamp);
     if (!account) throw new AuthenticationRequiredError();
-    return account;
+    return { userId, account };
+  }
+  async me(token: string) {
+    return (await this.authenticatedAccount(token)).account;
   }
   async logout(token: string) {
     await this.accounts.revoke(digest(token));

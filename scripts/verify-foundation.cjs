@@ -36,6 +36,7 @@ async function main() {
       [
         '--test',
         'backend/test/database.test.cjs',
+        'backend/test/first-plan.test.cjs',
         'backend/test/health.test.cjs',
       ],
       {

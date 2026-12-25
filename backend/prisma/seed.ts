@@ -305,19 +305,37 @@ async function main() {
       item.id,
     );
   }
+  const publish = process.argv.includes('--publish');
+  const where = { key_version: { key: template.id, version: 1 } };
   const db = new PrismaClient({
     adapter: new PrismaPg({ connectionString: url.href }),
   });
   try {
-    await db.$transaction(
+    const status = await db.$transaction(
       async (tx) => {
+        const existing = await tx.planTemplate.findUnique({ where });
+        if (existing?.isPublished) return 'already published';
         await seedLibrary(tx);
         await seedTracks(tx);
         await seedDraft(tx);
+        if (!publish) return 'seeded as draft';
+        const scoped = {
+          section: { day: { template: { key: template.id, version: 1 } } },
+        };
+        assert.equal(await tx.planItem.count({ where: scoped }), 98);
+        assert.equal(
+          await tx.planItem.count({ where: { ...scoped, showIfFlagId: null } }),
+          69,
+        );
+        await tx.planTemplate.update({ where, data: { isPublished: true } });
+        return 'published';
       },
-      { timeout: 30000 },
+      {
+        timeout: 30000,
+        isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+      },
     );
-    console.log('Five-day gym draft imported into', url.pathname.slice(1));
+    console.log('Five-day gym template', status, 'in', url.pathname.slice(1));
   } finally {
     await db.$disconnect();
   }

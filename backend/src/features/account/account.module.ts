@@ -10,6 +10,7 @@ import { AccountRepository } from './persistence/account.repository';
     DatabaseModule,
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 30 }]),
   ],
+  exports: [AccountService],
   controllers: [AccountController],
   providers: [AccountService, AccountRepository],
 })

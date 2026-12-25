@@ -11,6 +11,7 @@
     "start": "node dist/main.js",
     "db:migrate": "prisma migrate dev --schema prisma/schema.prisma",
     "db:seed:five-day": "prisma db seed",
+    "db:publish:five-day": "prisma db seed -- --publish",
     "db:generate": "prisma generate --schema prisma/schema.prisma"
   },
   "dependencies": {

@@ -38,7 +38,7 @@ Use separate credentials and signing keys for each environment. Real secrets go 
 
 `dev` is the integration branch. Create a feature branch from the latest `dev` (agent branches use `codex/`), implement the change, and open a PR back into `dev`. Run checks and review before merging. GT-05.08 will automate and enforce those checks; until then, include manual validation results in the PR.
 
-A feature branch may cover several related L4 tasks that deliver one coherent outcome, or one large L4. There is no one-branch-per-ticket rule. List every included L4 in the PR and verify each task's acceptance criteria separately. Split unrelated work or a change that becomes too large to review; branch grouping does not change task completion requirements.
+Starting with GT-03, use one feature branch per epic by default. Keep related stories and L4 tasks on that branch. A large change can have its own branch when that makes review easier, as with the GT-02.05 five-day seed. List the included task IDs in the PR and verify each task’s acceptance criteria separately.
 
 Promote a ready batch using a PR from `dev` to `test`. Deploy and verify the resulting test revision. Then open a PR from `test` to `prod` for an explicit production release. Keep promotion merges ancestry-preserving (no squash/rebase for those PRs), and freeze the candidate during approval. Release the tested artifact or rerun validation if the resulting code differs. Route fixes through feature branches and dev so the branches remain aligned.
 

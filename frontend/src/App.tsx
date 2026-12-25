@@ -1,3 +1,4 @@
+import SavedPlanPage from './features/onboarding/pages/SavedPlanPage';
 import PageLayout from './components/layout/PageLayout';
 import SessionPage from './features/account/pages/SessionPage';
 import { Toaster } from './components/ui/toast';
@@ -34,6 +35,9 @@ export default function App() {
             <Route path={path} element={<SessionPage />} />
           </Route>
         ))}
+        <Route element={<PageLayout title="Your plan" />}>
+          <Route path="/plan-result" element={<SavedPlanPage />} />
+        </Route>
         <Route element={<OnboardingLayout />}>
           <Route element={<PageLayout title="About you" />}>
             <Route path="/onboarding" element={<BodyGoalPage />} />

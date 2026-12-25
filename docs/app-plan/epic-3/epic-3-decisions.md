@@ -34,7 +34,7 @@ Before implementing posture, pain, mobility or breathing personalization, agree 
 - Specify historical exercise/target snapshots, timezone/date ownership, immutable stage references, and retry/conflict handling.
 - Confirm whether in-progress sessions sync, and how abandonment/auto-close works. The older implementation decisions upload finalized sessions only.
 - Define fixed-item equipment substitutions, deduplication precedence, and supported dose fields.
-- Confirm template versioning and whether user plans copy content or reference immutable versions.
+- Personal plans reference the published template version. Store each user’s schedule, ordering overrides and progression separately. Publish content revisions as a new version.
 - Decide home support, body-weight logs, and best lifts activation in the revised phase split.
 
 Keep existing infrastructure and account-isolation practices under review alongside the new product behavior.

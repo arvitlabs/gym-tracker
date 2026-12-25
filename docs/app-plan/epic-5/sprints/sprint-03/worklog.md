@@ -32,6 +32,12 @@ Next in dependency order are GT-02.06 for first-plan generation, GT-02.07 for th
 
 The five-day importer was run twice in an isolated PostgreSQL database starting with the Chest + Abs draft. Existing IDs were preserved and both runs produced identical catalog rows and ordering. Verified 88 exercises, 20 tracks, 45 stages, five days, seven focus groups, 15 sections and 98 items. The 29 conditional items are retained for later personalization. From `backend/`, run `npm run db:generate` and `npm run db:seed:five-day` to update the local draft. All five migrations were already applied to the development database.
 
+## GT-02.06 · December 25 — Generate the first plan
+
+Approved the five-day gym template v1 for local development. The user's schedule references published days and each track starts at Stage 1. Plan generation saves the profile, schedule and progress together. A retry returns the existing active plan. Conditional items stay hidden. Personal reordering remains a later task.
+
+Verified simultaneous submissions, retries, unavailable templates, account isolation and unchanged template days in disposable PostgreSQL. Checked review error recovery, result reload and navigation at phone widths and desktop. Apply the personal plan day reference migration before using the new endpoint.
+
 ## Daily entries
 
 Add each session using the [daily entry format](../README.md#daily-entry).
