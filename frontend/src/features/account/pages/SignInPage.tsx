@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useLocation } from 'react-router';
 import { isPossiblePhoneNumber } from 'react-phone-number-input';
 import { Eye, EyeOff } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -16,6 +16,7 @@ export default function SignInPage() {
   const [message, setMessage] = useState('');
   const [accountMissing, setAccountMissing] = useState(false);
   const navigate = useNavigate();
+  const { state } = useLocation();
   const [pending, setPending] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,7 +35,12 @@ export default function SignInPage() {
       const data = await login(phone, password);
       setPassword('');
       toast.success('Signed in');
-      navigate(data.destination, { replace: true });
+      const from = state?.from;
+      const resume =
+        data.destination === '/home' &&
+        typeof from === 'string' &&
+        /^\/(home|plan|profile|plan-result)(?:[?#]|$)/.test(from);
+      navigate(resume ? from : data.destination, { replace: true });
     } catch (error) {
       setAccountMissing(
         error instanceof AccountApiError && error.status === 404,

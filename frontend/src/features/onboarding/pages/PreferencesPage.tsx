@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { Button } from '@/components/ui/button';
-import { OnboardingContext } from '../OnboardingLayout';
+import { OnboardingContext } from '../OnboardingProvider';
 import OnboardingStep from '../components/OnboardingStep';
 import { choiceGroupStyles, choiceStyles } from '../components/choice-styles';
 

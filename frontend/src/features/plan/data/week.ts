@@ -1,0 +1,84 @@
+import { sessionRequest } from '../../account/data/session';
+
+export const weekdays = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+type Dose = {
+  reps?: number;
+  repMin?: number;
+  repMax?: number;
+  timeSec?: number;
+  timeMinSec?: number;
+  timeMaxSec?: number;
+  breaths?: number;
+  breathsMin?: number;
+  breathsMax?: number;
+  positions?: number;
+  sets?: number;
+  perSide?: boolean;
+  holdSec?: number;
+  note?: string;
+  weightKg?: string;
+};
+export type Movement = {
+  id: string;
+  exercise: {
+    id: string;
+    name: string;
+    instructions: string[];
+    commonMistakes: string[];
+  };
+  dose: Dose | null;
+  stage: {
+    position: number;
+    restSec: number;
+    effort: string;
+    notes: string | null;
+  } | null;
+};
+export type WorkoutDay = {
+  id: string;
+  weekday: string;
+  position: number;
+  focus: string;
+  sections: {
+    name: string;
+    items: (Movement | { id: string; cue: string })[];
+  }[];
+};
+
+export async function loadWeek(): Promise<WorkoutDay[]> {
+  return sessionRequest('/plans/active/week');
+}
+
+function range(low?: number, high?: number) {
+  return low === high || !high ? low : low + '–' + high;
+}
+
+export function target(d: Dose | null) {
+  if (!d) return '';
+  const details = [];
+  if (d.positions) details.push(d.positions + ' positions');
+  if (d.sets) details.push(d.sets + (d.sets === 1 ? ' set' : ' sets'));
+  if (d.reps || d.repMin)
+    details.push((d.reps ?? range(d.repMin, d.repMax)) + ' reps');
+  if (d.timeSec || d.timeMinSec)
+    details.push(
+      d.timeSec && d.timeSec % 60 === 0
+        ? d.timeSec / 60 + ' min'
+        : (d.timeSec ?? range(d.timeMinSec, d.timeMaxSec)) + ' s',
+    );
+  if (d.breaths || d.breathsMin)
+    details.push((d.breaths ?? range(d.breathsMin, d.breathsMax)) + ' breaths');
+  if (d.holdSec) details.push('hold ' + d.holdSec + ' s');
+  if (d.perSide) details.push('each side');
+  if (d.weightKg) details.push(d.weightKg + ' kg');
+  if (d.note) details.push(d.note);
+  return details.join(' · ');
+}

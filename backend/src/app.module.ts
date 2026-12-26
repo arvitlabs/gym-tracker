@@ -1,3 +1,6 @@
+import { ActivePlanController } from './features/plan/active-plan.controller';
+import { ActivePlanService } from './features/plan/active-plan.service';
+import { ActivePlanRepository } from './features/plan/persistence/active-plan.repository';
 import { FirstPlanController } from './features/onboarding/first-plan.controller';
 import { FirstPlanRepository } from './features/onboarding/persistence/first-plan.repository';
 import { AccountModule } from './features/account/account.module';
@@ -12,7 +15,7 @@ import { HealthController } from './health.controller';
     DatabaseModule,
     AccountModule,
   ],
-  providers: [FirstPlanRepository],
-  controllers: [HealthController, FirstPlanController],
+  providers: [FirstPlanRepository, ActivePlanRepository, ActivePlanService],
+  controllers: [HealthController, FirstPlanController, ActivePlanController],
 })
 export class AppModule {}

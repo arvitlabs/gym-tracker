@@ -6,6 +6,18 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+  --color-workout: #131411;
+  --color-panel-workout: #1e1f1b;
+  --color-workout-border: #2e2f2a;
+  --color-workout-text: #f3f1ea;
+  --color-workout-muted: #a3a197;
+  --color-workout-accent: #ff7a3d;
+  --text-week-title: clamp(2rem, 9.75vw, 2.75rem);
+  --text-week-title--line-height: 1;
+  --text-week-meta: 0.8125rem;
+  --text-week-meta--line-height: 1.3;
+  --text-week-focus: 1.0625rem;
+  --text-week-focus--line-height: 1.25;
   --font-body: 'Barlow', 'Helvetica Neue', sans-serif;
   --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 

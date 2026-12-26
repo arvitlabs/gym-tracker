@@ -70,6 +70,44 @@ test('first plan is atomic, account-scoped and safe to retry', async () => {
       [5, 3, 5, 5, 4],
     );
     await assert.rejects(plans.result(other.id), { status: 404 });
+    const {
+      ActivePlanService,
+    } = require('../dist/features/plan/active-plan.service');
+    const {
+      ActivePlanRepository,
+    } = require('../dist/features/plan/persistence/active-plan.repository');
+    const activePlan = new ActivePlanService(new ActivePlanRepository(db));
+    await assert.rejects(activePlan.getWeek(other.id), { status: 404 });
+    const days = await activePlan.getWeek(user.id);
+    assert.deepEqual(
+      days.map((d) => d.focus),
+      result.days.map((d) => d.focus),
+    );
+    assert.equal(
+      days.flatMap((day) => day.sections.flatMap((section) => section.items))
+        .length,
+      69,
+    );
+    assert.deepEqual(
+      days[0].sections.map((s) => s.name),
+      ['WARMUP', 'MAIN', 'COOLDOWN'],
+    );
+    const chest = days[0].sections[1].items[0];
+    assert.equal(chest.stage.position, 1);
+    const upper = await db.track.findFirstOrThrow({
+      where: { musclePart: { code: 'CHEST_UPPER' }, location: 'GYM' },
+    });
+    await db.userTrackState.update({
+      where: { userId_trackId: { userId: user.id, trackId: upper.id } },
+      data: { stagePosition: 2, workingWeightKg: 12.5 },
+    });
+    const progressed = await activePlan.getWeek(user.id);
+    assert.equal(progressed[0].sections[1].items[0].stage.position, 2);
+    assert.equal(progressed[0].sections[1].items[0].dose.weightKg, '12.5');
+    assert.notEqual(
+      progressed[0].sections[1].items[0].exercise.id,
+      chest.exercise.id,
+    );
     await db.planDay.update({
       where: { id: schedule[0].id },
       data: { weekday: 'SUNDAY' },

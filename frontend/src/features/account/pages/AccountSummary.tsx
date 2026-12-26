@@ -1,0 +1,42 @@
+import { useNavigate, useOutletContext, useLocation, Link } from 'react-router';
+import { signOut, type Account } from '../data/session';
+import { toast } from 'sonner';
+
+export default function AccountSummary() {
+  const account = useOutletContext<Account>();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  return (
+    <main className="flex-1 bg-[#131411] px-5 py-8 text-[#F3F1EA]">
+      <section className="mx-auto flex max-w-sm flex-col gap-5">
+        <p className="text-body">
+          {pathname === '/profile'
+            ? account.name
+            : 'Welcome, ' + account.name + '.'}
+        </p>
+        {pathname === '/home' && (
+          <Link to="/plan" className="text-workout-accent underline">
+            View your week
+          </Link>
+        )}
+        <button
+          className="min-h-12 rounded-xl border text-body"
+          onClick={async () => {
+            const request = signOut();
+            navigate('/log-in', { replace: true });
+            try {
+              await request;
+              toast.success('Signed out');
+            } catch {
+              toast.error(
+                'Signed out on this device. Server sign-out could not be confirmed.',
+              );
+            }
+          }}
+        >
+          Sign out
+        </button>
+      </section>
+    </main>
+  );
+}
