@@ -1,48 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Navigate, Link } from 'react-router';
 import { GripVertical, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { AccountApiError } from '../../account/data/session';
-import { loadWeek, weekdays, type WorkoutDay } from '../data/week';
+import { weekdays } from '../data/week';
+import { useWeekSchedule } from '../data/useWeekSchedule';
+import DayHandle from '../components/DayHandle';
+import DayPicker from '../components/DayPicker';
 import DayRow from '../components/DayRow';
 
 export default function WeekPage() {
-  const pending = useRef<Promise<WorkoutDay[]> | null>(null);
-  const [days, setDays] = useState<WorkoutDay[]>();
-  const [open, setOpen] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  const [signedOut, setSignedOut] = useState(false);
-  useEffect(() => {
-    let active = true;
-    // Reuse the in-flight read when React replays the effect on mount.
-    pending.current ??= loadWeek().finally(() => {
-      pending.current = null;
-    });
-    pending.current
-      .then((data) => {
-        if (active) {
-          setDays(data);
-          setOpen(
-            data.find((d) => d.weekday === 'TUESDAY')?.weekday ??
-              data[0]?.weekday ??
-              null,
-          );
-        }
-      })
-      .catch((err) => {
-        if (!active) return;
-        if (err instanceof AccountApiError && err.status === 401)
-          setSignedOut(true);
-        else if (err instanceof AccountApiError && err.status === 404)
-          setDays([]);
-        else setFailed(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
-  if (signedOut) return <Navigate to="/log-in" replace />;
+  const { days, state, open, setOpen, move, retry } = useWeekSchedule();
+  const [source, setSource] = useState<string | null>(null);
+  const [highlight, setHighlight] = useState<string | null>(null);
+  if (state === 'signed-out') return <Navigate to="/log-in" replace />;
   return (
     <main className="mx-auto max-w-lg px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-10">
       <header className="flex items-center justify-between gap-2">
@@ -72,23 +42,30 @@ export default function WeekPage() {
           </Button>
         </div>
       </header>
-      {failed ? (
-        <div className="my-6" role="alert">
-          Could not load your week.{' '}
-          <Button
-            onClick={() => {
-              setFailed(false);
-              setAttempt((n) => n + 1);
-            }}
-          >
+      {(state === 'retry-read' || state === 'retry-write') && (
+        <div role="alert" className="my-4 grid gap-2 text-body">
+          {state === 'retry-write'
+            ? 'We couldn’t confirm your move. Retry to check and save it once.'
+            : days
+              ? 'Could not refresh your schedule. Moving days is paused until you reload.'
+              : 'Could not load your week.'}
+          <Button className="min-h-11" onClick={retry}>
             Retry
           </Button>
         </div>
-      ) : !days ? (
-        <p className="my-6" role="status">
-          Loading your week…
+      )}
+      {(state === 'loading' ||
+        state === 'saving' ||
+        state === 'refreshing') && (
+        <p role="status" className="my-3 text-body">
+          {state === 'saving'
+            ? 'Saving your move…'
+            : state === 'refreshing'
+              ? 'Updating your week…'
+              : 'Loading your week…'}
         </p>
-      ) : !days.length ? (
+      )}
+      {state === 'empty' ? (
         <p className="my-6">
           You have no active plan.{' '}
           <Link className="underline" to="/onboarding">
@@ -96,27 +73,51 @@ export default function WeekPage() {
           </Link>
         </p>
       ) : (
-        <>
-          <p className="my-3 flex items-center gap-2 text-week-meta text-workout-muted">
-            <GripVertical className="size-3.5 shrink-0" aria-hidden />
-            Tap a training day to see its exercises. Tap any exercise for
-            instructions.
-          </p>
-          <ul className="grid gap-2">
-            {weekdays.map((name) => {
-              const key = name.toUpperCase();
-              return (
-                <DayRow
-                  key={key}
-                  weekday={name}
-                  day={days.find((d) => d.weekday === key)}
-                  open={open === key}
-                  onToggle={() => setOpen(open === key ? null : key)}
-                />
-              );
-            })}
-          </ul>
-        </>
+        days && (
+          <>
+            <p className="my-3 flex items-center gap-2 text-week-meta text-workout-muted">
+              <GripVertical className="size-3.5 shrink-0" aria-hidden />
+              Drag a grip to swap days, or tap it to choose a day. Changes save
+              immediately.
+            </p>
+            <ul className="grid gap-2">
+              {weekdays.map((name) => {
+                const key = name.toUpperCase();
+                const day = days.find((d) => d.weekday === key);
+                return (
+                  <DayRow
+                    key={key}
+                    highlighted={highlight === key}
+                    handle={
+                      <DayHandle
+                        weekday={name}
+                        disabled={state !== 'ready'}
+                        onChoose={() => setSource(key)}
+                        onHighlight={setHighlight}
+                        onDropDay={(target) => move(key, target)}
+                      />
+                    }
+                    weekday={name}
+                    day={day}
+                    open={open === day?.id}
+                    onToggle={() => {
+                      const id = day?.id;
+                      setOpen(open === id ? null : (id ?? null));
+                    }}
+                  />
+                );
+              })}
+            </ul>
+            {source && state === 'ready' && (
+              <DayPicker
+                source={source}
+                days={days}
+                onMove={move}
+                onClose={() => setSource(null)}
+              />
+            )}
+          </>
+        )
       )}
     </main>
   );

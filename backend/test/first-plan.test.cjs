@@ -78,7 +78,7 @@ test('first plan is atomic, account-scoped and safe to retry', async () => {
     } = require('../dist/features/plan/persistence/active-plan.repository');
     const activePlan = new ActivePlanService(new ActivePlanRepository(db));
     await assert.rejects(activePlan.getWeek(other.id), { status: 404 });
-    const days = await activePlan.getWeek(user.id);
+    const { days } = await activePlan.getWeek(user.id);
     assert.deepEqual(
       days.map((d) => d.focus),
       result.days.map((d) => d.focus),
@@ -101,23 +101,15 @@ test('first plan is atomic, account-scoped and safe to retry', async () => {
       where: { userId_trackId: { userId: user.id, trackId: upper.id } },
       data: { stagePosition: 2, workingWeightKg: 12.5 },
     });
-    const progressed = await activePlan.getWeek(user.id);
+    const { days: progressed } = await activePlan.getWeek(user.id);
     assert.equal(progressed[0].sections[1].items[0].stage.position, 2);
     assert.equal(progressed[0].sections[1].items[0].dose.weightKg, '12.5');
     assert.notEqual(
       progressed[0].sections[1].items[0].exercise.id,
       chest.exercise.id,
     );
-    await db.planDay.update({
-      where: { id: schedule[0].id },
-      data: { weekday: 'SUNDAY' },
-    });
+    await checkSwaps(db, activePlan, user.id, other.id);
     assert.deepEqual(await generate(), a);
-    assert.equal(
-      (await db.planDay.findUniqueOrThrow({ where: { id: schedule[0].id } }))
-        .weekday,
-      'SUNDAY',
-    );
     assert.deepEqual(
       await db.planTemplate.findUnique({
         where: { id: published.id },
@@ -132,3 +124,78 @@ test('first plan is atomic, account-scoped and safe to retry', async () => {
     await db.$disconnect();
   }
 });
+
+async function checkSwaps(db, service, owner, other) {
+  const read = () => service.getWeek(owner);
+  const initial = await read();
+  const assignment = (week, name) =>
+    week.days.find((d) => d.weekday === name)?.id ?? null;
+  const move = (week, from, to) => ({
+    planId: week.planId,
+    version: week.version,
+    requestId: randomUUID(),
+    from,
+    to,
+    dayId: assignment(week, from),
+    targetDayId: assignment(week, to),
+  });
+  const submit = (input) => service.swap(owner, input);
+  await assert.rejects(submit(move(initial, 'MONDAY', 'MONDAY')), {
+    status: 400,
+  });
+  const moveToRest = move(initial, 'MONDAY', 'SUNDAY');
+  await assert.rejects(service.swap(other, moveToRest), { status: 404 });
+  await assert.rejects(submit({ ...moveToRest, targetDayId: randomUUID() }), {
+    status: 409,
+  });
+  await submit(moveToRest);
+  const sunday = await read();
+  assert.equal(assignment(sunday, 'MONDAY'), null);
+  assert.equal(assignment(sunday, 'SUNDAY'), moveToRest.dayId);
+  assert.equal(sunday.version, initial.version + 1);
+
+  const swap = move(sunday, 'THURSDAY', 'SUNDAY');
+  const [one, two] = await Promise.all([submit(swap), submit(swap)]);
+  assert.deepEqual(one, two);
+  await assert.rejects(submit({ ...swap, to: 'MONDAY' }), { status: 409 });
+  await assert.rejects(submit(move(sunday, 'FRIDAY', 'SATURDAY')), {
+    status: 409,
+  });
+  const changed = await read();
+  assert.equal(changed.version, sunday.version + 1);
+  assert.equal(assignment(changed, 'THURSDAY'), swap.targetDayId);
+  assert.equal(assignment(changed, 'SUNDAY'), swap.dayId);
+
+  const race = await Promise.allSettled([
+    submit(move(changed, 'THURSDAY', 'MONDAY')),
+    submit(move(changed, 'FRIDAY', 'SATURDAY')),
+  ]);
+  assert.equal(race.filter((r) => r.status === 'fulfilled').length, 1);
+  assert.equal(race.find((r) => r.status === 'rejected').reason.status, 409);
+  const before = await read();
+  const failing = move(before, 'TUESDAY', 'WEDNESDAY');
+  // Force the second write to fail after the source has been parked at NULL.
+  await db.$executeRaw`ALTER TABLE "PlanDay" ADD CONSTRAINT test_reject_second_write CHECK (position <> 3 OR weekday <> 'TUESDAY')`;
+  try {
+    await assert.rejects(submit(failing));
+    assert.deepEqual(await read(), before);
+    assert.equal(
+      await db.planDaySwapRequest.count({ where: { planId: before.planId } }),
+      3,
+    );
+  } finally {
+    await db.$executeRaw`ALTER TABLE "PlanDay" DROP CONSTRAINT test_reject_second_write`;
+  }
+  await db.plan.update({
+    where: { id: before.planId },
+    data: { status: 'ARCHIVED', archivedAt: new Date() },
+  });
+  assert.deepEqual(await submit(swap), one);
+  await assert.rejects(submit(move(before, 'TUESDAY', 'FRIDAY')), {
+    status: 409,
+  });
+  await db.plan.update({
+    where: { id: before.planId },
+    data: { status: 'ACTIVE', archivedAt: null },
+  });
+}

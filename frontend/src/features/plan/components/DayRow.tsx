@@ -1,4 +1,5 @@
-import { ChevronDown, GripVertical } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { WorkoutDay } from '../data/week';
 import ExerciseRow from './ExerciseRow';
@@ -10,17 +11,34 @@ const sections: Record<string, { title: string; color: string }> = {
 };
 
 type Props = {
+  handle: ReactNode;
+  highlighted: boolean;
   weekday: string;
   day?: WorkoutDay;
   open: boolean;
   onToggle: () => void;
 };
-export default function DayRow({ weekday, day, open, onToggle }: Props) {
+export default function DayRow({
+  weekday,
+  day,
+  open,
+  onToggle,
+  handle,
+  highlighted,
+}: Props) {
   const count = day?.sections
     .flatMap((s) => s.items)
     .filter((i) => 'exercise' in i).length;
   return (
-    <li className="flex items-stretch gap-2">
+    <li
+      data-weekday={weekday.toUpperCase()}
+      className={
+        'flex items-stretch gap-2 rounded-2xl ' +
+        (highlighted
+          ? 'shadow-[0_-3px_0_0_var(--color-workout-accent)] ring-2 ring-workout-accent'
+          : '')
+      }
+    >
       <span
         className={
           'sticky top-0 flex h-16 w-[34px] self-start shrink-0 items-center font-display text-week-focus font-bold uppercase ' +
@@ -37,12 +55,7 @@ export default function DayRow({ weekday, day, open, onToggle }: Props) {
         }
       >
         <div className="flex min-h-[60px] items-center gap-1.5 py-1 pr-1.5 pl-2">
-          <GripVertical
-            aria-hidden
-            className={
-              'w-3 shrink-0 ' + (day ? 'text-[#6B6A62]' : 'text-[#3A3B35]')
-            }
-          />
+          {handle}
           {day ? (
             <button
               aria-label={

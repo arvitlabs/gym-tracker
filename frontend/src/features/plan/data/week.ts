@@ -53,8 +53,23 @@ export type WorkoutDay = {
   }[];
 };
 
-export async function loadWeek(): Promise<WorkoutDay[]> {
-  return sessionRequest('/plans/active/week');
+export type Week = { planId: string; version: number; days: WorkoutDay[] };
+export type SwapRequest = {
+  requestId: string;
+  planId: string;
+  version: number;
+  from: string;
+  to: string;
+  dayId: string;
+  targetDayId: string | null;
+};
+
+export async function loadWeek(): Promise<Week> {
+  return sessionRequest('/plans/active/week?schedule=true');
+}
+
+export async function swapDays(request: SwapRequest): Promise<void> {
+  await sessionRequest('/plans/active/week/swap', request);
 }
 
 function range(low?: number, high?: number) {

@@ -1,3 +1,6 @@
+import { isDeepStrictEqual } from 'node:util';
+import { Prisma } from '../../../generated/prisma/client';
+import type { SwapDaysDto } from '../dto/swap-days.dto';
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../../infrastructure/database/database.module';
 
@@ -13,6 +16,8 @@ export class ActivePlanRepository {
     return this.db.plan.findFirst({
       where: { userId, status: 'ACTIVE' },
       select: {
+        id: true,
+        version: true,
         templateId: true,
         template: { select: { location: true } },
         days: {
@@ -72,5 +77,71 @@ export class ActivePlanRepository {
         },
       },
     });
+  }
+
+  async swap(userId: string, request: SwapDaysDto) {
+    const { requestId, planId, version, from, to, dayId, targetDayId } =
+      request;
+    const payload = { version, from, to, dayId, targetDayId };
+    try {
+      return await this.db.$transaction(async (tx) => {
+        // Serialize writers per owned plan. A waiting retry sees the first receipt.
+        const [plan] = await tx.$queryRaw<
+          { status: string; version: number }[]
+        >`
+          SELECT status, version FROM "Plan"
+          WHERE id=${planId}::uuid AND "userId"=${userId}::uuid FOR UPDATE`;
+        if (!plan) return 'missing';
+        const receipt = await tx.planDaySwapRequest.findUnique({
+          where: { id: requestId },
+          select: { planId: true, payload: true },
+        });
+        if (receipt)
+          return receipt.planId === planId &&
+            isDeepStrictEqual(receipt.payload, payload)
+            ? 'applied'
+            : 'conflict';
+        if (plan.status !== 'ACTIVE' || plan.version !== version)
+          return 'conflict';
+
+        const days = await tx.planDay.findMany({
+          where: { planId, weekday: { in: [from, to] } },
+          select: { id: true, weekday: true },
+        });
+        const assigned = (weekday: string) =>
+          days.find((d) => d.weekday === weekday)?.id ?? null;
+        if (assigned(from) !== dayId || assigned(to) !== targetDayId)
+          return 'conflict';
+
+        // The unique weekday index is immediate. Park one side until its slot is free.
+        const move = (id: string, weekday: SwapDaysDto['to'] | null) =>
+          tx.planDay.update({
+            where: { id_planId: { id, planId } },
+            data: { weekday },
+            select: { id: true },
+          });
+        if (targetDayId) {
+          await move(dayId, null);
+          await move(targetDayId, from);
+        }
+        await move(dayId, to);
+        await tx.plan.update({
+          where: { id: planId },
+          data: { version: { increment: 1 } },
+        });
+        await tx.planDaySwapRequest.create({
+          data: { id: requestId, planId, payload },
+        });
+        return 'applied';
+      });
+    } catch (err) {
+      // A receipt ID reused on another plan must roll back the whole operation.
+      if (
+        err instanceof Prisma.PrismaClientKnownRequestError &&
+        err.code === 'P2002'
+      )
+        return 'conflict';
+      throw err;
+    }
   }
 }

@@ -21,9 +21,11 @@ test('protected links resume after login and tabs share one layout until sign-ou
       json: account(),
     });
   });
-  await page.route('**/api/plans/active/week', (route) => {
+  await page.route('**/api/plans/active/week?schedule=true', (route) => {
     reads++;
-    return route.fulfill({ json: { success: true, data: [] } });
+    return route.fulfill({
+      json: { success: true, data: { planId: 'test', version: 1, days: [] } },
+    });
   });
   await page.goto('/plan?view=week');
   await expect(page).toHaveURL(/\/log-in$/);
@@ -78,11 +80,11 @@ test('week retries once on expired access and redirects when refresh is rejected
     refreshes++;
     return r.fulfill({ status: refreshes > 2 ? 401 : 200, json: account() });
   });
-  await page.route('**/api/plans/active/week', (r) => {
+  await page.route('**/api/plans/active/week?schedule=true', (r) => {
     requests++;
     return r.fulfill({
       status: requests === 2 ? 200 : 401,
-      json: { success: true, data: [] },
+      json: { success: true, data: { planId: 'test', version: 1, days: [] } },
     });
   });
   await page.goto('/plan');
@@ -190,9 +192,11 @@ test('a late refresh cannot replace the next login after another tab signs out',
   await expect(page).toHaveURL(/\/profile$/);
   await page.evaluate(() => globalThis.finishRefresh());
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
-  const request = page.waitForRequest('**/api/plans/active/week');
-  await page.route('**/api/plans/active/week', (r) =>
-    r.fulfill({ json: { success: true, data: [] } }),
+  const request = page.waitForRequest('**/api/plans/active/week?schedule=true');
+  await page.route('**/api/plans/active/week?schedule=true', (r) =>
+    r.fulfill({
+      json: { success: true, data: { planId: 'test', version: 1, days: [] } },
+    }),
   );
   await page.getByRole('link', { name: 'Plan', exact: true }).click();
   expect((await request).headers().authorization).toBe('Bearer test-access');

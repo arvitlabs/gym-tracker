@@ -1,4 +1,6 @@
+import { SwapDaysDto } from './dto/swap-days.dto';
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -8,6 +10,18 @@ import { ActivePlanRepository } from './persistence/active-plan.repository';
 @Injectable()
 export class ActivePlanService {
   constructor(private readonly plans: ActivePlanRepository) {}
+  async swap(userId: string, request: SwapDaysDto) {
+    if (request.from === request.to || request.dayId === request.targetDayId)
+      throw new BadRequestException('Choose two different days.');
+    const result = await this.plans.swap(userId, request);
+    if (result === 'missing') throw new NotFoundException('Plan not found.');
+    if (result === 'conflict')
+      throw new ConflictException(
+        'Your schedule changed. Reload your week and try again.',
+      );
+    return { version: request.version + 1 };
+  }
+
   async getWeek(userId: string) {
     const plan = await this.plans.active(userId);
     if (!plan) throw new NotFoundException('No active plan.');
@@ -15,7 +29,7 @@ export class ActivePlanService {
     const byPart = new Map(
       progress.map((p) => [p.stage.track.musclePartId, p]),
     );
-    return plan.days.map((day) => {
+    const days = plan.days.map((day) => {
       if (
         !day.templateDay ||
         day.templateDay.templateId !== plan.templateId ||
@@ -68,5 +82,6 @@ export class ActivePlanService {
         sections,
       };
     });
+    return { planId: plan.id, version: plan.version, days };
   }
 }
