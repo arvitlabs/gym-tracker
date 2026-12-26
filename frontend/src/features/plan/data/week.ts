@@ -64,12 +64,15 @@ export type SwapRequest = {
   targetDayId: string | null;
 };
 
-export async function loadWeek(): Promise<Week> {
-  return sessionRequest('/plans/active/week?schedule=true');
+export async function loadWeek(userId: string): Promise<Week> {
+  return sessionRequest('/plans/active/week?schedule=true', undefined, userId);
 }
 
-export async function swapDays(request: SwapRequest): Promise<void> {
-  await sessionRequest('/plans/active/week/swap', request);
+export async function swapDays(
+  request: SwapRequest,
+  userId: string,
+): Promise<void> {
+  await sessionRequest('/plans/active/week/swap', request, userId);
 }
 
 function range(low?: number, high?: number) {

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { AccountApiError } from '../../account/data/session';
-import { loadWeek, swapDays, type Week, type SwapRequest } from './week';
+import { readSchedule, queueSwap, networkFailure } from './offlineWeek';
+import { swapDays, type Week, type SwapRequest } from './week';
 
 type State =
   | 'loading'
@@ -13,8 +14,10 @@ type State =
   | 'signed-out'
   | 'empty';
 
-export function useWeekSchedule() {
-  const pending = useRef<Promise<Week> | null>(null);
+export function useWeekSchedule(userId: string) {
+  const [offline, setOffline] = useState(!navigator.onLine);
+  const [queued, setQueued] = useState(0);
+  const pending = useRef<ReturnType<typeof readSchedule> | null>(null);
   const [week, setWeek] = useState<Week>();
   const [open, setOpen] = useState<string | null>(null);
   const [state, setState] = useState<State>('loading');
@@ -47,12 +50,22 @@ export function useWeekSchedule() {
   useEffect(() => {
     mounted.current = true;
     let active = true;
-    pending.current ??= loadWeek().finally(() => {
+    pending.current ??= readSchedule(
+      userId,
+      attempt ? 'refresh' : 'open',
+    ).finally(() => {
       pending.current = null;
     });
     pending.current
-      .then((data) => {
-        if (!active) return;
+      .then((result) => {
+        if (!active || !result) return;
+        setOffline(result.offline);
+        setQueued(result.queued);
+        if (result.conflict)
+          toast.error(
+            'Your schedule changed on another device. Offline changes could not be applied. Review the updated week.',
+          );
+        const data = result.week;
         setWeek(data);
         setState(data.days.length ? 'ready' : 'empty');
         if (!attempt)
@@ -68,12 +81,52 @@ export function useWeekSchedule() {
       active = false;
       mounted.current = false;
     };
-  }, [attempt]);
+  }, [attempt, userId]);
+
+  useEffect(() => {
+    function reconnect() {
+      if (
+        navigator.onLine &&
+        !document.hidden &&
+        !pending.current &&
+        !retryRequest.current
+      )
+        reload();
+    }
+    function disconnect() {
+      setOffline(true);
+    }
+    window.addEventListener('online', reconnect);
+    window.addEventListener('offline', disconnect);
+    document.addEventListener('visibilitychange', reconnect);
+    return () => {
+      window.removeEventListener('online', reconnect);
+      window.removeEventListener('offline', disconnect);
+      document.removeEventListener('visibilitychange', reconnect);
+    };
+  }, []);
+
+  async function saveLocally(request: SwapRequest) {
+    try {
+      const saved = await queueSwap(userId, request);
+      if (!mounted.current) return;
+      setWeek(saved.week);
+      setQueued(saved.outbox.length);
+      setOffline(true);
+    } catch {
+      toast.error(
+        'Could not save the move on this device. Reconnect and try again.',
+      );
+    }
+    retryRequest.current = null;
+    if (mounted.current) setState('ready');
+  }
 
   async function submit(request: SwapRequest) {
     setState('saving');
     try {
-      await swapDays(request);
+      if (offline || !navigator.onLine) return await saveLocally(request);
+      await swapDays(request, userId);
       if (!mounted.current) return;
       retryRequest.current = null;
       toast.success(
@@ -84,7 +137,10 @@ export function useWeekSchedule() {
       );
       reload();
     } catch (err) {
-      if (mounted.current) failed(err, true);
+      if (!mounted.current) return;
+      if (request.targetDayId && networkFailure(err))
+        await saveLocally(request);
+      else failed(err, true);
     }
   }
 
@@ -97,6 +153,10 @@ export function useWeekSchedule() {
     const second = dayAt(target);
     const day = first ?? second;
     if (!day) return;
+    if ((offline || !navigator.onLine) && (!first || !second)) {
+      toast.error('Choose two training days while offline.');
+      return;
+    }
     const request = {
       requestId: crypto.randomUUID(),
       planId: week.planId,
@@ -115,5 +175,14 @@ export function useWeekSchedule() {
     else reload();
   }
 
-  return { days: week?.days, state, open, setOpen, move, retry };
+  return {
+    days: week?.days,
+    state,
+    open,
+    setOpen,
+    move,
+    retry,
+    offline,
+    queued,
+  };
 }

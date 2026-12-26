@@ -1,5 +1,7 @@
 import { apiBaseUrl } from '@/config';
 export type Account = {
+  userId: string;
+  offline?: boolean;
   name: string;
   destination: '/onboarding' | '/onboarding/plan' | '/home';
 };
@@ -9,14 +11,49 @@ async function readAccount(response: Response) {
   if (
     envelope?.success !== true ||
     !data ||
+    typeof data.userId !== 'string' ||
+    !data.userId ||
     typeof data.name !== 'string' ||
     !['/onboarding', '/onboarding/plan', '/home'].includes(data.destination)
   )
     throw new Error('Unexpected account response.');
-  const account: Account = { name: data.name, destination: data.destination };
+  const account: Account = {
+    userId: data.userId,
+    name: data.name,
+    destination: data.destination,
+  };
   return { account, token: data.accessToken as unknown };
 }
 let access = '';
+let owner = '';
+const deviceKey = 'gym-tracker-offline-owner';
+
+function remember(account: Account) {
+  owner = account.userId;
+  // Only enable local access for a previously authenticated, onboarded account.
+  if (account.destination === '/home') {
+    localStorage.setItem(
+      deviceKey,
+      JSON.stringify({ userId: owner, expires: Date.now() + 30 * 86400000 }),
+    );
+  } else localStorage.removeItem(deviceKey);
+}
+
+function offlineAccount(): Account | null {
+  const stored = localStorage.getItem(deviceKey);
+  if (!stored || localStorage.getItem(signedOutKey)) return null;
+  const { userId, expires } = JSON.parse(stored);
+  if (
+    typeof userId !== 'string' ||
+    !userId ||
+    !Number.isFinite(expires) ||
+    expires <= Date.now()
+  )
+    return null;
+  owner = userId;
+  return { name: 'Offline', userId, destination: '/home', offline: true };
+}
+
 let pending: Promise<Account | null> | undefined;
 let signOutPending: Promise<void> | undefined;
 const signedOutKey = 'gym-tracker-signed-out';
@@ -26,6 +63,7 @@ let sessionVersion = 0;
 const listeners = new Set<() => void>();
 function endSession() {
   access = '';
+  owner = '';
   sessionVersion++;
   listeners.forEach((listener) => listener());
 }
@@ -33,6 +71,13 @@ function endSession() {
 export function onSessionEnd(listener: () => void) {
   function storageChanged(event: StorageEvent) {
     if (event.key === signedOutKey && event.newValue) endSession();
+    if (
+      event.key === deviceKey &&
+      event.newValue &&
+      owner &&
+      JSON.parse(event.newValue).userId !== owner
+    )
+      endSession();
   }
   listeners.add(listener);
   window.addEventListener('storage', storageChanged);
@@ -62,7 +107,12 @@ async function accept(response: Response, version: number): Promise<Account> {
     );
   if (typeof token !== 'string' || !token)
     throw new Error('Missing session credentials.');
+  if (owner && owner !== account.userId) {
+    endSession();
+    throw new AccountApiError('Account changed. Sign in again.', 401);
+  }
   access = token;
+  remember(account);
   return account;
 }
 
@@ -76,7 +126,9 @@ async function restore(): Promise<Account | null> {
     if (hasEnded(version)) return null;
     if (response.ok) {
       const { account } = await readAccount(response);
-      return hasEnded(version) ? null : account;
+      if (hasEnded(version)) return null;
+      remember(account);
+      return account;
     }
     if (response.status !== 401) throw new Error('Session unavailable');
   }
@@ -86,6 +138,7 @@ async function restore(): Promise<Account | null> {
   });
   if (hasEnded(version)) return null;
   if (response.status === 401) {
+    localStorage.removeItem(deviceKey);
     endSession();
     return null;
   }
@@ -94,15 +147,33 @@ async function restore(): Promise<Account | null> {
 }
 export function current() {
   if (localStorage.getItem(signedOutKey)) return Promise.resolve(null);
+  if (!navigator.onLine) {
+    const saved = offlineAccount();
+    if (saved) return Promise.resolve(saved);
+  }
   if (pending) return pending;
-  const request = restore().finally(() => {
-    if (pending === request) pending = undefined;
-  });
+  const version = sessionVersion;
+  const request = restore()
+    .catch((err: unknown) => {
+      if (hasEnded(version)) return null;
+      if (
+        err instanceof TypeError ||
+        (err instanceof DOMException && err.name === 'TimeoutError')
+      ) {
+        const cached = offlineAccount();
+        if (cached) return cached;
+      }
+      throw err;
+    })
+    .finally(() => {
+      if (pending === request) pending = undefined;
+    });
   pending = request;
   return request;
 }
 export function signOut() {
   localStorage.setItem(signedOutKey, '1');
+  localStorage.removeItem(deviceKey);
   endSession();
   signOutPending = (async () => {
     await pending?.catch(() => {});
@@ -194,15 +265,24 @@ export async function recoveryRequest(
   if (!response.ok) await throwApiError(response);
 }
 
-export async function sessionRequest(path: string, input?: object) {
+export async function sessionRequest(
+  path: string,
+  input?: object,
+  expectedOwner?: string,
+) {
   const version = sessionVersion;
   const unauthorized = new AccountApiError('Please sign in again.', 401);
   const checkSession = () => {
-    if (hasEnded(version)) throw unauthorized;
+    if (
+      hasEnded(version) ||
+      (expectedOwner && owner && owner !== expectedOwner)
+    )
+      throw unauthorized;
   };
   checkSession();
   if (!access && !(await current())) throw unauthorized;
   checkSession();
+  if (!access) throw new TypeError('Connection unavailable.');
   const send = (token: string) =>
     fetch(apiBaseUrl + path, {
       ...authOptions,
@@ -219,9 +299,11 @@ export async function sessionRequest(path: string, input?: object) {
     if (access === token) access = '';
     if (!access && !(await current())) throw unauthorized;
     checkSession();
+    if (!access) throw new TypeError('Connection unavailable.');
     response = await send(access);
     checkSession();
     if (response.status === 401) {
+      localStorage.removeItem(deviceKey);
       endSession();
       throw unauthorized;
     }

@@ -27,7 +27,12 @@ async function setup(page) {
     r.fulfill({
       json: {
         success: true,
-        data: { name: 'Tester', accessToken: 'mock', destination: '/home' },
+        data: {
+          userId: 'account-a',
+          name: 'Tester',
+          accessToken: 'mock',
+          destination: '/home',
+        },
       },
     }),
   );
@@ -148,4 +153,121 @@ test('lost response reuses the same request ID and payload', async ({
   expect(requests).toHaveLength(2);
   expect(requests[0].requestId).toBeTruthy();
   expect(requests[1]).toEqual(requests[0]);
+});
+
+test('offline moves sync in version order on reconnect', async ({
+  page,
+  context,
+}) => {
+  const week = await setup(page);
+  const writes = [];
+  await page.route(swapPath, async (route) => {
+    const request = route.request().postDataJSON();
+    writes.push(request);
+    for (const day of week.days) {
+      if (day.id === request.dayId) day.weekday = request.to;
+      if (day.id === request.targetDayId) day.weekday = request.from;
+    }
+    week.version++;
+    await route.fulfill({
+      json: { success: true, data: { version: week.version } },
+    });
+  });
+  await context.setOffline(true);
+  await expect(page.getByText(/Offline · Saved week/)).toBeVisible();
+  await expect(handle(page, 'Sunday')).toBeDisabled();
+  await choose(page, 'Monday', 'Tuesday');
+  await expect(page.getByText(/Pending sync \(1\)/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /Monday Back/ })).toBeVisible();
+  await choose(page, 'Monday', 'Tuesday');
+  await expect(page.getByText(/Pending sync \(2\)/)).toBeVisible();
+  expect(writes).toHaveLength(0);
+  await context.setOffline(false);
+  await expect(page.getByText(/Pending sync/)).toHaveCount(0);
+  expect(writes.map((r) => r.version)).toEqual([1, 2]);
+  expect(new Set(writes.map((r) => r.requestId)).size).toBe(2);
+  await expect(
+    page.getByRole('button', { name: /Monday Chest/ }),
+  ).toBeVisible();
+});
+
+test('stale offline swap refreshes the server week without applying it again', async ({
+  page,
+  context,
+}) => {
+  const week = await setup(page);
+  let writes = 0;
+  await page.route(swapPath, (r) => {
+    writes++;
+    week.version++;
+    week.days[0].weekday = 'SUNDAY';
+    return r.fulfill({
+      status: 409,
+      json: { success: false, error: { message: 'Stale week' } },
+    });
+  });
+  await context.setOffline(true);
+  await choose(page, 'Monday', 'Tuesday');
+  await expect(page.getByText(/Pending sync/)).toBeVisible();
+  await context.setOffline(false);
+  await expect(
+    page.getByRole('button', { name: /Sunday Chest/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Offline changes could not be applied/),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: /Sunday Chest/ }),
+  ).toBeVisible();
+  expect(writes).toBe(1);
+});
+
+test('a second account cannot replay pending moves from the first account', async ({
+  page,
+  context,
+}) => {
+  await setup(page);
+  const writes = [];
+  await page.route(swapPath, (route) => {
+    writes.push(route.request().postDataJSON());
+    return route.fulfill({ json: { success: true, data: { version: 2 } } });
+  });
+  await context.setOffline(true);
+  await choose(page, 'Monday', 'Tuesday');
+  await expect(page.getByText(/Pending sync/)).toBeVisible();
+  await page.getByRole('link', { name: /Profile/ }).click();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/log-in/);
+  await context.setOffline(false);
+
+  async function login(userId) {
+    await page.route('**/api/accounts/*', (r) =>
+      r.fulfill({
+        json: {
+          success: true,
+          data: {
+            userId,
+            name: 'Tester',
+            accessToken: 'mock',
+            destination: '/home',
+          },
+        },
+      }),
+    );
+    await page.locator('input[type=tel]').first().fill('+919876543210');
+    await page.locator('input[type=password]').fill('example12345');
+    await page.getByRole('button', { name: 'Log in', exact: true }).click();
+    await page.getByRole('link', { name: 'Plan', exact: true }).click();
+    await expect(
+      page.getByRole('button', { name: /Monday Chest/ }),
+    ).toBeVisible();
+  }
+  await login('account-b');
+  expect(writes).toHaveLength(0);
+  await page.getByRole('link', { name: /Profile/ }).click();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/log-in/);
+  await login('account-a');
+  await expect.poll(() => writes.length).toBe(1);
 });

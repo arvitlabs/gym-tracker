@@ -59,6 +59,13 @@ export default function RequireSession({
       </main>
     );
 
+  if (
+    account?.offline &&
+    pathname !== '/plan' &&
+    pathname !== '/profile' &&
+    pathname !== '/home'
+  )
+    return <Navigate to="/plan" replace />;
   if (mode === 'entry')
     return account ? <Navigate to={account.destination} replace /> : <Outlet />;
   if (!account)

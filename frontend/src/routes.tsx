@@ -1,3 +1,4 @@
+import WeekSync from './features/plan/components/WeekSync';
 import AppLayout from './components/layout/AppLayout';
 import AccountSummary from './features/account/pages/AccountSummary';
 import WeekPage from './features/plan/pages/WeekPage';
@@ -136,7 +137,11 @@ export const router = createBrowserRouter([
     element: <RequireSession key="app" mode="active" />,
     children: [
       {
-        element: <AppLayout />,
+        element: (
+          <AppLayout>
+            <WeekSync />
+          </AppLayout>
+        ),
         children: [
           {
             path: '/home',

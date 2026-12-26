@@ -1,6 +1,7 @@
 import type { Prisma } from '../../../generated/prisma/client';
 
 export const accountViewSelect = {
+  id: true,
   name: true,
   profile: { select: { userId: true } },
   plans: { where: { status: 'ACTIVE' }, select: { id: true }, take: 1 },

@@ -3,7 +3,12 @@ const { test, expect } = require('@playwright/test');
 function account(destination = '/home') {
   return {
     success: true,
-    data: { name: 'Alex', destination, accessToken: 'test-access' },
+    data: {
+      userId: 'account-a',
+      name: 'Alex',
+      destination,
+      accessToken: 'test-access',
+    },
   };
 }
 

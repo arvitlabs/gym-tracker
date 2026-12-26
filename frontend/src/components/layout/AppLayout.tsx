@@ -3,7 +3,7 @@ import { RouteHeader } from './PageLayout';
 import { Outlet, useOutletContext, useLocation } from 'react-router';
 import BottomNavigation from './BottomNavigation';
 
-export default function AppLayout() {
+export default function AppLayout({ children }: { children: React.ReactNode }) {
   const account = useOutletContext();
   const { pathname } = useLocation();
   const content = useRef<HTMLDivElement>(null);
@@ -19,6 +19,7 @@ export default function AppLayout() {
         <RouteHeader />
         <Outlet context={account} />
       </div>
+      {children}
       <BottomNavigation />
     </div>
   );

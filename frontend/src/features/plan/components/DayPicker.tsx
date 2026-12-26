@@ -9,12 +9,19 @@ import { Button } from '@/components/ui/button';
 import { weekdays, type WorkoutDay } from '../data/week';
 
 type Props = {
+  offline: boolean;
   days: WorkoutDay[];
   source: string;
   onClose: () => void;
   onMove: (from: string, to: string) => void;
 };
-export default function DayPicker({ days, source, onClose, onMove }: Props) {
+export default function DayPicker({
+  offline,
+  days,
+  source,
+  onClose,
+  onMove,
+}: Props) {
   const selected = days.find((day) => day.weekday === source);
   return (
     <Dialog
@@ -28,15 +35,18 @@ export default function DayPicker({ days, source, onClose, onMove }: Props) {
           <DialogTitle>Move {selected?.focus ?? 'rest day'}</DialogTitle>
           <DialogDescription className="text-workout-muted">
             Choose a day to swap with{' '}
-            {weekdays.find((d) => d.toUpperCase() === source)}. Changes save
-            immediately.
+            {weekdays.find((d) => d.toUpperCase() === source)}.{' '}
+            {offline
+              ? 'Moves sync when you reconnect.'
+              : 'Changes save immediately.'}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-2">
           {weekdays.map((label) => {
             const target = label.toUpperCase();
             const day = days.find((d) => d.weekday === target);
-            if (target === source || (!day && !selected)) return null;
+            if ((offline && !day) || target === source || (!day && !selected))
+              return null;
             return (
               <Button
                 key={label}

@@ -7,5 +7,5 @@ export function toAccountView(user: AccountViewRow): AccountView {
     : user.profile
       ? '/onboarding/plan'
       : '/onboarding';
-  return { name: user.name, destination };
+  return { userId: user.id, name: user.name, destination };
 }

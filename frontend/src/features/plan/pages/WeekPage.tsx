@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, Link } from 'react-router';
+import { Navigate, Link, useOutletContext } from 'react-router';
 import { GripVertical, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { weekdays } from '../data/week';
@@ -9,7 +9,9 @@ import DayPicker from '../components/DayPicker';
 import DayRow from '../components/DayRow';
 
 export default function WeekPage() {
-  const { days, state, open, setOpen, move, retry } = useWeekSchedule();
+  const { userId } = useOutletContext<{ userId: string }>();
+  const { days, state, open, setOpen, move, retry, offline, queued } =
+    useWeekSchedule(userId);
   const [source, setSource] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<string | null>(null);
   if (state === 'signed-out') return <Navigate to="/log-in" replace />;
@@ -42,6 +44,26 @@ export default function WeekPage() {
           </Button>
         </div>
       </header>
+      {(offline || queued > 0) && days && (
+        <div
+          role="status"
+          className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-workout-border bg-panel-workout px-3 py-2 text-body"
+        >
+          <span>
+            {offline ? 'Offline · Saved week' : 'Saved on this device'}
+            {queued > 0 && ' · Pending sync (' + queued + ')'}
+          </span>
+          {state === 'ready' && (
+            <Button
+              variant="outline"
+              className="min-h-11 bg-transparent"
+              onClick={retry}
+            >
+              Retry
+            </Button>
+          )}
+        </div>
+      )}
       {(state === 'retry-read' || state === 'retry-write') && (
         <div role="alert" className="my-4 grid gap-2 text-body">
           {state === 'retry-write'
@@ -77,8 +99,9 @@ export default function WeekPage() {
           <>
             <p className="my-3 flex items-center gap-2 text-week-meta text-workout-muted">
               <GripVertical className="size-3.5 shrink-0" aria-hidden />
-              Drag a grip to swap days, or tap it to choose a day. Changes save
-              immediately.
+              {offline
+                ? 'Swap two downloaded training days. Changes sync when you reconnect.'
+                : 'Drag a grip to swap days, or tap it to choose a day. Changes save immediately.'}
             </p>
             <ul className="grid gap-2">
               {weekdays.map((name) => {
@@ -91,7 +114,7 @@ export default function WeekPage() {
                     handle={
                       <DayHandle
                         weekday={name}
-                        disabled={state !== 'ready'}
+                        disabled={state !== 'ready' || (offline && !day)}
                         onChoose={() => setSource(key)}
                         onHighlight={setHighlight}
                         onDropDay={(target) => move(key, target)}
@@ -110,6 +133,7 @@ export default function WeekPage() {
             </ul>
             {source && state === 'ready' && (
               <DayPicker
+                offline={offline}
                 source={source}
                 days={days}
                 onMove={move}

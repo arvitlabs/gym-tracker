@@ -1,10 +1,30 @@
 import { defineConfig } from 'vite';
 import { fileURLToPath, URL } from 'node:url';
+import { VitePWA } from 'vite-plugin-pwa';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      manifest: {
+        name: 'Gym Tracker',
+        short_name: 'Gym Tracker',
+        start_url: '/',
+        display: 'standalone',
+        background_color: '#131411',
+        theme_color: '#131411',
+        icons: [{ src: '/gym.svg', sizes: 'any', type: 'image/svg+xml' }],
+      },
+      workbox: {
+        // Only precache the UI. Authenticated API responses belong in account-scoped storage.
+        globPatterns: ['**/*.{js,css,html,woff2,svg}'],
+        navigateFallbackDenylist: [/^\/api(?:\/|$)/],
+      },
+    }),
+  ],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {
     port: 5173,
