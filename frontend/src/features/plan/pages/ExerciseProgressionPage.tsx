@@ -1,5 +1,6 @@
+import LinearProgress from '@mui/material/LinearProgress';
 import { useState } from 'react';
-import { Link, useOutletContext, useParams } from 'react-router';
+import { useOutletContext, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -22,7 +23,10 @@ export default function ExerciseProgressionPage() {
   const [open, setOpen] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirmDefault, setConfirmDefault] = useState(false);
-  const [online, setOnline] = useState(navigator.onLine);
+  const currentIndex =
+    data?.targets.findIndex((target) => target.id === data.currentTargetId) ??
+    0;
+  const currentTarget = data?.targets[currentIndex];
   const supported =
     data && ['WEIGHT_REPS', 'REPS', 'REPS_PER_SIDE'].includes(data.targetType);
   return (
@@ -51,8 +55,32 @@ export default function ExerciseProgressionPage() {
                 event.preventDefault();
                 if (saving) return;
                 if (!navigator.onLine) {
-                  setOnline(false);
                   setError('Reconnect to save exercise progression.');
+                  return;
+                }
+                const invalid = data.targets.find(
+                  (target) =>
+                    !Number.isInteger(target.sessionsToStay) ||
+                    target.sessionsToStay < 1 ||
+                    target.sessionsToStay > 1000 ||
+                    target.sets.some(
+                      (set) =>
+                        !Number.isInteger(set.reps) ||
+                        set.reps < 1 ||
+                        set.reps > 1000 ||
+                        (set.weightKg !== null &&
+                          (!Number.isFinite(set.weightKg) ||
+                            set.weightKg < 0 ||
+                            set.weightKg > 99999.99)),
+                    ),
+                );
+                if (invalid) {
+                  setOpen(invalid.id);
+                  setError(
+                    'Check target ' +
+                      (data.targets.indexOf(invalid) + 1) +
+                      '. Enter positive whole numbers for reps and sessions, and a weight of zero or more.',
+                  );
                   return;
                 }
                 setSaving(true);
@@ -72,13 +100,52 @@ export default function ExerciseProgressionPage() {
                 }
               }}
             >
-              <p className="rounded-xl bg-panel-workout p-3">
-                Current target ·{' '}
-                {data.targets.findIndex(
-                  (target) => target.id === data.currentTargetId,
-                ) + 1}{' '}
-                of {data.targets.length}
-              </p>
+              {currentTarget && (
+                <section
+                  aria-label="Current progression"
+                  className="grid gap-3 rounded-2xl bg-panel-workout p-4"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="text-caption font-semibold uppercase tracking-wide text-workout-muted">
+                      Where you are
+                    </h3>
+                    <span className="text-caption text-workout-muted">
+                      Target {currentIndex + 1} of {data.targets.length}
+                    </span>
+                  </div>
+                  <LinearProgress
+                    variant="determinate"
+                    value={Math.min(
+                      100,
+                      (currentTarget.sessions / currentTarget.sessionsToStay) *
+                        100,
+                    )}
+                    aria-label="Sessions at the current target"
+                    sx={{
+                      height: 8,
+                      borderRadius: 4,
+                      backgroundColor: 'var(--color-workout-border)',
+                      '& .MuiLinearProgress-bar': {
+                        borderRadius: 4,
+                        backgroundColor: 'var(--color-workout-accent)',
+                      },
+                    }}
+                  />
+                  <p className="font-display text-body font-semibold">
+                    {currentTarget.sets.length}{' '}
+                    {currentTarget.sets.length === 1 ? 'set' : 'sets'} ·{' '}
+                    {currentTarget.sessions} of {currentTarget.sessionsToStay}{' '}
+                    sessions
+                  </p>
+                  <p className="text-body text-workout-muted">
+                    {Math.max(
+                      0,
+                      currentTarget.sessionsToStay - currentTarget.sessions,
+                    )}{' '}
+                    sessions remaining at this target
+                  </p>
+                </section>
+              )}
               {data.targets.map((target, index) => (
                 <ProgressionTarget
                   key={target.id}
@@ -179,26 +246,19 @@ export default function ExerciseProgressionPage() {
                   </Button>
                 </DialogContent>
               </Dialog>
-              <Button
-                type="submit"
-                disabled={saving}
-                className="min-h-12 bg-workout-accent text-body text-[#1A0E06]"
-              >
-                {saving ? 'Saving…' : 'Save progression'}
-              </Button>
-              {!online && (
-                <p role="status">Internet is required to save changes.</p>
-              )}
+              <div className="sticky bottom-0 -mx-5 border-t border-workout-border bg-workout px-5 py-3">
+                <Button
+                  type="submit"
+                  disabled={saving}
+                  className="min-h-12 w-full bg-workout-accent text-body text-[#1A0E06]"
+                >
+                  {saving ? 'Saving…' : 'Save progression'}
+                </Button>
+              </div>
             </form>
           ) : (
             <p>Weight and rep targets are available for rep-based exercises.</p>
           )}
-          <Link
-            to="/plan"
-            className="grid min-h-11 place-items-center underline"
-          >
-            Back to plan
-          </Link>
         </>
       )}
     </main>

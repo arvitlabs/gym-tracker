@@ -24,50 +24,107 @@ export default function ProgressionTarget({
   disabled: boolean;
   weighted: boolean;
 }) {
+  const columns = weighted
+    ? 'grid-cols-[20px_minmax(0,1fr)_minmax(0,1fr)_44px]'
+    : 'grid-cols-[20px_minmax(0,1fr)_44px]';
   return (
-    <section
-      className={
-        'rounded-2xl border bg-panel-workout p-3 ' +
-        (current ? 'border-workout-accent' : 'border-workout-border')
-      }
-    >
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={onToggle}
-        className="flex min-h-12 w-full items-center justify-between gap-2 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-workout-accent"
+    <div className="flex items-stretch gap-2">
+      <div
+        aria-hidden
+        className="relative flex w-6 shrink-0 justify-center pt-4"
       >
-        <span className="grid gap-1">
-          <span className="text-body font-semibold">
-            Target {index + 1}
-            {current && ' · Current'}
-          </span>
-          <span className="text-body text-workout-muted">
-            {target.sets.length} {target.sets.length === 1 ? 'set' : 'sets'} ·{' '}
-            {target.sessions} of {target.sessionsToStay} sessions
-          </span>
+        <span className="absolute top-10 bottom-0 w-px bg-workout-border" />
+        <span
+          className={
+            'relative grid size-6 place-items-center rounded-full border text-caption font-semibold ' +
+            (current
+              ? 'border-workout-accent bg-workout-accent text-workout'
+              : 'border-workout-border bg-workout text-workout-muted')
+          }
+        >
+          {index + 1}
         </span>
-        <ChevronDown
-          aria-hidden
-          className={'shrink-0 ' + (open ? 'rotate-180' : '')}
-        />
-      </button>
-      {open && (
-        <div className="mt-3 grid gap-3">
-          {target.sets.map((set, setIndex) => (
+      </div>
+      <section
+        className={
+          'min-w-0 flex-1 rounded-2xl border bg-panel-workout p-3 ' +
+          (current ? 'border-workout-accent' : 'border-workout-border')
+        }
+      >
+        <Button
+          type="button"
+          variant="ghost"
+          aria-expanded={open}
+          onClick={onToggle}
+          className="h-auto min-h-12 w-full justify-between gap-2 whitespace-normal px-0 text-left text-workout-text hover:bg-transparent hover:text-workout-text aria-expanded:bg-transparent aria-expanded:text-workout-text"
+        >
+          <span className="grid min-w-0 gap-1.5">
+            <span className="flex flex-wrap items-center gap-2 text-body font-semibold">
+              Target {index + 1}
+              {current && (
+                <span className="rounded-full bg-workout-accent/15 px-2 py-0.5 text-caption text-workout-accent">
+                  Current
+                </span>
+              )}
+            </span>
+            <span className="text-body font-normal text-workout-muted">
+              {target.sessions} of {target.sessionsToStay} sessions
+            </span>
+          </span>
+          <ChevronDown
+            aria-hidden
+            className={
+              'size-5 shrink-0 text-workout-muted ' + (open ? 'rotate-180' : '')
+            }
+          />
+        </Button>
+        {!open && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {target.sets.map((set, i) => (
+              <span
+                key={i}
+                className="rounded-lg border border-workout-border px-2 py-1 text-caption text-workout-muted"
+              >
+                {set.reps} reps
+                {weighted &&
+                  (set.weightKg === null
+                    ? ' · weight not set'
+                    : ' @ ' + set.weightKg + ' kg')}
+              </span>
+            ))}
+          </div>
+        )}
+        {open && (
+          <div className="mt-3 grid gap-3">
             <div
-              key={setIndex}
-              className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px] items-end gap-2"
+              aria-hidden
+              className={
+                'grid items-center gap-1 text-caption text-workout-muted ' +
+                columns
+              }
             >
-              <label className="grid min-w-0 gap-1 text-body">
-                Set {setIndex + 1} reps
+              <span>Set</span>
+              <span>Reps</span>
+              {weighted && <span>kg</span>}
+              <span />
+            </div>
+            {target.sets.map((set, setIndex) => (
+              <div
+                key={setIndex}
+                className={'grid items-center gap-1 ' + columns}
+              >
+                <span aria-hidden className="text-caption text-workout-muted">
+                  {setIndex + 1}
+                </span>
                 <Input
                   type="number"
+                  inputMode="numeric"
+                  aria-label={'Set ' + (setIndex + 1) + ' reps'}
                   min={1}
                   max={1000}
                   required
                   disabled={disabled}
-                  className="min-h-12 text-body"
+                  className="min-h-12 min-w-0 border-workout-border bg-workout px-2 text-body"
                   value={set.reps || ''}
                   onChange={(event) =>
                     onChange({
@@ -80,19 +137,17 @@ export default function ProgressionTarget({
                     })
                   }
                 />
-              </label>
-              {weighted ? (
-                <label className="grid min-w-0 gap-1 text-body">
-                  Weight (kg)
+                {weighted && (
                   <Input
                     type="number"
+                    aria-label="Weight (kg)"
                     inputMode="decimal"
                     min={0}
                     max={99999.99}
                     step="0.01"
-                    placeholder="Not set"
+                    placeholder="Unset"
                     disabled={disabled}
-                    className="min-h-12 text-body"
+                    className="min-h-12 min-w-0 border-workout-border bg-workout px-2 text-body"
                     value={set.weightKg ?? ''}
                     onChange={(event) =>
                       onChange({
@@ -111,74 +166,77 @@ export default function ProgressionTarget({
                       })
                     }
                   />
-                </label>
-              ) : (
-                <span />
-              )}
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-11"
-                aria-label={'Remove set ' + (setIndex + 1)}
-                disabled={disabled || target.sets.length === 1}
-                onClick={() =>
-                  onChange({
-                    ...target,
-                    sets: target.sets.filter((_, i) => i !== setIndex),
-                  })
-                }
-              >
-                <Trash2 aria-hidden />
-              </Button>
-            </div>
-          ))}
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-11 bg-transparent text-body"
-            disabled={disabled || target.sets.length >= 30}
-            onClick={() =>
-              onChange({
-                ...target,
-                sets: [...target.sets, { ...target.sets.at(-1)! }],
-              })
-            }
-          >
-            <Plus aria-hidden />
-            Add set
-          </Button>
-          <label className="grid gap-1 text-body">
-            Sessions at this target
-            <Input
-              type="number"
-              min={1}
-              max={1000}
-              required
-              disabled={disabled}
-              className="min-h-12 text-body"
-              value={target.sessionsToStay || ''}
-              onChange={(event) =>
-                onChange({
-                  ...target,
-                  sessionsToStay: Number(event.target.value),
-                })
-              }
-            />
-          </label>
-          {!current && (
+                )}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="size-11 text-workout-muted"
+                  aria-label={'Remove set ' + (setIndex + 1)}
+                  disabled={disabled || target.sets.length === 1}
+                  onClick={() =>
+                    onChange({
+                      ...target,
+                      sets: target.sets.filter((_, i) => i !== setIndex),
+                    })
+                  }
+                >
+                  <Trash2 aria-hidden className="size-4" />
+                </Button>
+              </div>
+            ))}
+            <p className="text-caption text-workout-muted">
+              {weighted
+                ? 'Weight and reps for every set. Leave weight empty until entered.'
+                : 'Reps for every set.'}
+            </p>
             <Button
               type="button"
               variant="outline"
-              disabled={disabled}
-              className="min-h-12 bg-transparent text-body"
-              onClick={onUse}
+              className="min-h-11 border-workout-border bg-transparent text-body"
+              disabled={disabled || target.sets.length >= 30}
+              onClick={() =>
+                onChange({
+                  ...target,
+                  sets: [...target.sets, { ...target.sets.at(-1)! }],
+                })
+              }
             >
-              Use target {index + 1}
+              <Plus aria-hidden />
+              Add set
             </Button>
-          )}
-        </div>
-      )}
-    </section>
+            <label className="grid gap-2 border-t border-workout-border pt-3 text-body">
+              Sessions at this target
+              <Input
+                type="number"
+                min={1}
+                max={1000}
+                required
+                disabled={disabled}
+                className="min-h-12 border-workout-border bg-workout text-body"
+                value={target.sessionsToStay || ''}
+                onChange={(event) =>
+                  onChange({
+                    ...target,
+                    sessionsToStay: Number(event.target.value),
+                  })
+                }
+              />
+            </label>
+            {!current && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={disabled}
+                className="min-h-12 border-workout-accent bg-transparent text-body text-workout-accent"
+                onClick={onUse}
+              >
+                Use target {index + 1}
+              </Button>
+            )}
+          </div>
+        )}
+      </section>
+    </div>
   );
 }

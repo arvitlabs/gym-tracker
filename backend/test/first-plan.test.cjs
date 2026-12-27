@@ -353,7 +353,7 @@ async function checkProgression(db, planService, owner, other) {
     targets: [first, second],
   };
   await service.save(owner, item.id, request);
-  const saved = await service.read(owner, item.id);
+  let saved = await service.read(owner, item.id);
   assert.equal(saved.version, 1);
   assert.deepEqual(saved.targets[0].sets, first.sets);
   assert.equal(saved.targets[1].sets[0].weightKg, 15);
@@ -363,6 +363,85 @@ async function checkProgression(db, planService, owner, other) {
     '0',
   );
   await assert.rejects(service.save(owner, item.id, request), { status: 409 });
+  const completed = await db.workout.create({
+    data: {
+      id: randomUUID(),
+      userId: owner,
+      planId: week.planId,
+      sourceDayId: week.days[0].id,
+      startedAt: new Date(),
+      endedAt: new Date(),
+      durationSeconds: 60,
+      timeZone: 'UTC',
+      payloadHash: 'target-edit-test',
+      exercises: {
+        create: {
+          id: randomUUID(),
+          exerciseId: initial.exerciseId,
+          nameSnapshot: initial.name,
+          muscleSnapshot: [],
+          sectionName: 'MAIN',
+          sectionPosition: 1,
+          position: 1,
+          loggingMethod: 'REPS_WEIGHT',
+          stageId: first.id,
+          targetSnapshot: first.sets,
+          sets: {
+            create: {
+              id: randomUUID(),
+              position: 1,
+              targetReps: 10,
+              targetWeightKg: 0,
+              actualReps: 10,
+              actualWeightKg: 0,
+              doneAt: new Date(),
+            },
+          },
+        },
+      },
+    },
+    include: { exercises: { include: { sets: true } } },
+  });
+  const stage = await db.exerciseStage.findUniqueOrThrow({
+    where: { id: first.id },
+  });
+  await db.exerciseSessionCredit.create({
+    data: {
+      workoutId: completed.id,
+      progressId: stage.progressId,
+      stageId: first.id,
+      creditedAt: new Date(),
+    },
+  });
+  const edited = {
+    ...request,
+    version: saved.version,
+    targets: [
+      {
+        ...first,
+        sessionsToStay: 6,
+        sets: [
+          { reps: 12, weightKg: null },
+          { reps: 10, weightKg: 0 },
+        ],
+      },
+      second,
+    ],
+  };
+  await service.save(owner, item.id, edited);
+  saved = await service.read(owner, item.id);
+  assert.equal(saved.targets[0].id, first.id);
+  assert.equal(saved.targets[0].sessions, 1);
+  assert.equal(saved.targets[0].sessionsToStay, 6);
+  assert.deepEqual(saved.targets[0].sets, edited.targets[0].sets);
+  const retained = await db.workout.findUniqueOrThrow({
+    where: { id: completed.id },
+    include: { exercises: { include: { sets: true } } },
+  });
+  assert.deepEqual(retained.exercises[0].targetSnapshot, first.sets);
+  assert.equal(retained.exercises[0].sets[0].targetWeightKg.toString(), '0');
+  assert.equal(retained.exercises[0].sets[0].targetReps, 10);
+
   const before = await db.userExerciseProgress.count();
   await assert.rejects(service.save(other, item.id, request), { status: 404 });
   assert.equal(await db.userExerciseProgress.count(), before);
