@@ -138,11 +138,11 @@ export default function ExerciseProgressionPage() {
                     sessions
                   </p>
                   <p className="text-body text-workout-muted">
-                    {Math.max(
-                      0,
-                      currentTarget.sessionsToStay - currentTarget.sessions,
-                    )}{' '}
-                    sessions remaining at this target
+                    {currentTarget.sessions >= currentTarget.sessionsToStay
+                      ? 'Session goal reached. Choose the next target when you are ready.'
+                      : currentTarget.sessionsToStay -
+                        currentTarget.sessions +
+                        ' sessions remaining at this target'}
                   </p>
                 </section>
               )}
@@ -170,7 +170,23 @@ export default function ExerciseProgressionPage() {
                       ),
                     })
                   }
-                  onUse={() => setData({ ...data, currentTargetId: target.id })}
+                  onUse={() => {
+                    setData({ ...data, currentTargetId: target.id });
+                    toast.info('Target selected. Save progression to apply.');
+                  }}
+                  onNext={
+                    target.id === data.currentTargetId &&
+                    data.targets[index + 1]
+                      ? () => {
+                          const next = data.targets[index + 1];
+                          setData({ ...data, currentTargetId: next.id });
+                          setOpen(next.id);
+                          toast.info(
+                            'Next target selected. Save progression to apply.',
+                          );
+                        }
+                      : undefined
+                  }
                 />
               ))}
               <Button

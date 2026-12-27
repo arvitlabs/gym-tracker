@@ -11,6 +11,7 @@ export default function ProgressionTarget({
   onToggle,
   onChange,
   onUse,
+  onNext,
   disabled,
   weighted,
 }: {
@@ -21,6 +22,7 @@ export default function ProgressionTarget({
   onToggle: () => void;
   onChange: (target: ExerciseTarget) => void;
   onUse: () => void;
+  onNext?: () => void;
   disabled: boolean;
   weighted: boolean;
 }) {
@@ -223,6 +225,17 @@ export default function ProgressionTarget({
                 }
               />
             </label>
+            {current && onNext && (
+              <Button
+                type="button"
+                disabled={disabled}
+                variant="outline"
+                className="min-h-12 border-workout-accent bg-transparent text-body text-workout-accent"
+                onClick={onNext}
+              >
+                Use next target
+              </Button>
+            )}
             {!current && (
               <Button
                 type="button"

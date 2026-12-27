@@ -559,13 +559,33 @@ test('exercise progression saves per-set targets and exercise stages use a separ
   await page
     .getByRole('button', { name: 'Add next target', exact: true })
     .click();
+  await expect(page.getByLabel('Weight (kg)').first()).toHaveValue('12.5');
+  await expect(page.getByLabel('Set 2 reps')).toHaveValue('8');
   await page.getByLabel('Weight (kg)').first().fill('15');
-  await page.getByRole('button', { name: 'Use target 2', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Save progression', exact: true })
+    .click();
+  await expect.poll(() => data.version).toBe(1);
+  expect(saved.currentTargetId).toBe('default');
+  expect(data.targets[1].sessions).toBe(0);
+  expect(saved.targets).toHaveLength(2);
+  data.targets[0].sessions = data.targets[0].sessionsToStay;
+  await page.reload();
+  await expect(
+    page.getByText(
+      'Session goal reached. Choose the next target when you are ready.',
+    ),
+  ).toBeVisible();
+  expect(data.currentTargetId).toBe('default');
+  await page
+    .getByRole('button', { name: 'Use next target', exact: true })
+    .click();
+  expect(saved.currentTargetId).toBe('default');
   await page
     .getByRole('button', { name: 'Save progression', exact: true })
     .click();
   await expect(
-    page.getByText('Exercise progression saved.', { exact: true }),
+    page.getByText('Exercise progression saved.', { exact: true }).last(),
   ).toBeVisible();
   expect(saved.targets[0].sets).toEqual([
     { reps: 10, weightKg: 12.5 },

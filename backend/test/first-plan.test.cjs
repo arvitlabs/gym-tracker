@@ -355,6 +355,8 @@ async function checkProgression(db, planService, owner, other) {
   await service.save(owner, item.id, request);
   let saved = await service.read(owner, item.id);
   assert.equal(saved.version, 1);
+  assert.equal(saved.currentTargetId, first.id);
+  assert.equal(saved.targets[1].sessions, 0);
   assert.deepEqual(saved.targets[0].sets, first.sets);
   assert.equal(saved.targets[1].sets[0].weightKg, 15);
   assert.equal(
@@ -441,6 +443,46 @@ async function checkProgression(db, planService, owner, other) {
   assert.deepEqual(retained.exercises[0].targetSnapshot, first.sets);
   assert.equal(retained.exercises[0].sets[0].targetWeightKg.toString(), '0');
   assert.equal(retained.exercises[0].sets[0].targetReps, 10);
+  for (let i = 0; i < 5; i++) {
+    const session = await db.workout.create({
+      data: {
+        id: randomUUID(),
+        userId: owner,
+        planId: week.planId,
+        sourceDayId: week.days[0].id,
+        startedAt: new Date(),
+        endedAt: new Date(),
+        durationSeconds: 60,
+        timeZone: 'UTC',
+        payloadHash: 'manual-progression-' + i,
+      },
+    });
+    await db.exerciseSessionCredit.create({
+      data: {
+        workoutId: session.id,
+        progressId: stage.progressId,
+        stageId: first.id,
+        creditedAt: new Date(),
+      },
+    });
+  }
+  const reached = await service.read(owner, item.id);
+  assert.equal(reached.targets[0].sessions, 6);
+  assert.equal(reached.currentTargetId, first.id);
+  await service.save(owner, item.id, {
+    ...edited,
+    version: reached.version,
+    currentTargetId: second.id,
+  });
+  saved = await service.read(owner, item.id);
+  assert.equal(saved.currentTargetId, second.id);
+  assert.equal(saved.targets[0].sessions, 6);
+  assert.equal(saved.targets[1].sessions, 0);
+  const historic = await db.workoutExercise.findUniqueOrThrow({
+    where: { id: completed.exercises[0].id },
+  });
+  assert.equal(historic.stageId, first.id);
+  assert.deepEqual(historic.targetSnapshot, first.sets);
 
   const before = await db.userExerciseProgress.count();
   await assert.rejects(service.save(other, item.id, request), { status: 404 });
