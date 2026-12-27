@@ -1,3 +1,5 @@
+import ExerciseDetailsPage from './features/plan/pages/ExerciseDetailsPage';
+import ExerciseProgressionPage from './features/plan/pages/ExerciseProgressionPage';
 import WeekSync from './features/plan/components/WeekSync';
 import AppLayout from './components/layout/AppLayout';
 import AccountSummary from './features/account/pages/AccountSummary';
@@ -149,6 +151,19 @@ export const router = createBrowserRouter([
             handle: { title: 'Today' },
           },
           { path: '/plan', element: <WeekPage /> },
+          {
+            path: '/plan/exercises/:itemId',
+            element: <ExerciseDetailsPage />,
+            handle: { title: 'Exercise details', backTo: '/plan' },
+          },
+          {
+            path: '/plan/exercises/:itemId/progression',
+            element: <ExerciseProgressionPage />,
+            handle: {
+              title: 'Exercise progression',
+              backTo: '/plan/exercises/:itemId',
+            },
+          },
           {
             path: '/profile',
             element: <AccountSummary />,

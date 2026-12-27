@@ -87,7 +87,7 @@ export default function DayRow({
                   {day.focus}
                 </span>
                 <span className="text-week-meta text-workout-muted">
-                  Day {day.position} · {count} exercises
+                  {count} exercises
                 </span>
               </span>
               <ChevronDown

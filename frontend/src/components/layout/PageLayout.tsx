@@ -10,6 +10,7 @@ export type PageHeader = {
 export function RouteHeader() {
   const matches = useMatches();
   const [params] = useSearchParams();
+  const routeParams = matches.at(-1)?.params ?? {};
   const meta = matches.at(-1)?.handle as PageHeader | undefined;
   if (!meta) return null;
   const { title, backTo, recoveryBackTo } = meta;
@@ -22,7 +23,9 @@ export function RouteHeader() {
       <div className="mx-auto flex min-h-14 max-w-screen-lg items-center gap-3 py-1">
         {back && (
           <Link
-            to={back}
+            to={back.replace(/:([A-Za-z]+)/g, (_, key: string) =>
+              encodeURIComponent(routeParams[key] ?? ''),
+            )}
             aria-label="Back"
             className="grid size-11 shrink-0 place-items-center rounded-xl focus-visible:outline-2 focus-visible:outline-[#C8F25A]"
           >

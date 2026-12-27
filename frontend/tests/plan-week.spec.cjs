@@ -39,6 +39,26 @@ async function setup(page) {
   await page.route(weekPath, (r) =>
     r.fulfill({ json: { success: true, data: schedule } }),
   );
+  await page.route('**/api/plans/active/items/*', (route) => {
+    const id = route.request().url().split('/').pop();
+    for (const day of schedule.days)
+      for (const section of day.sections) {
+        const item = section.items.find(
+          (entry) => entry.id === id && entry.exercise,
+        );
+        if (item)
+          return route.fulfill({
+            json: {
+              success: true,
+              data: { ...item, focus: day.focus, section: section.name },
+            },
+          });
+      }
+    return route.fulfill({
+      status: 404,
+      json: { success: false, error: { message: 'Exercise not found.' } },
+    });
+  });
   await page.goto('/plan');
   await expect(
     page.getByRole('button', { name: /Monday Chest/ }),
@@ -279,7 +299,13 @@ test('reorders exercises within a section and keeps the saved order on reload', 
   const week = await setup(page);
   const exercise = (id, name) => ({
     id,
-    exercise: { id, name, instructions: [], commonMistakes: [] },
+    exercise: {
+      id,
+      name,
+      instructions: [],
+      commonMistakes: [],
+      targets: [{ role: 'PRIMARY', muscle: 'Chest', part: 'Upper chest' }],
+    },
     dose: null,
     stage: null,
   });
@@ -291,6 +317,27 @@ test('reorders exercises within a section and keeps the saved order on reload', 
     },
   ];
   await page.reload();
+  await page.getByRole('button', { name: /Monday Chest/ }).click();
+  await page.getByRole('link', { name: 'Chest Press', exact: true }).click();
+  await expect(page.getByText('Chest · Upper chest')).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole('heading', { name: 'Chest Press', exact: true }),
+  ).toBeVisible();
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(
+      await page.evaluate(
+        () =>
+          globalThis.document.documentElement.scrollWidth <=
+          globalThis.innerWidth,
+      ),
+    ).toBe(true);
+    if (width !== 1280)
+      await page.screenshot({ path: '/tmp/gym-details-app-' + width + '.png' });
+  }
+
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: /Monday Chest/ }).click();
   const request = page.waitForRequest('**/api/plans/active/week/reorder');
   await page.route('**/api/plans/active/week/reorder', (route) => {
@@ -361,4 +408,187 @@ test('dragged weekday card follows the pointer and disappears on cancel', async 
   await page.keyboard.press('Escape');
   await expect(preview).toHaveCount(0);
   await page.mouse.up();
+});
+
+test('reset asks for confirmation and loads the recommended plan', async ({
+  page,
+  context,
+}) => {
+  const week = await setup(page);
+  let resets = 0;
+  await page.route('**/api/plans/active/reset', (route) => {
+    resets++;
+    expect(route.request().postDataJSON()).toMatchObject({
+      planId: 'plan',
+      version: 1,
+    });
+    week.planId = 'replacement';
+    week.days[0].focus = 'Recommended chest';
+    return route.fulfill({ json: { success: true, data: { reset: true } } });
+  });
+  const button = page.getByRole('button', { name: 'Reset to recommended' });
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await button.click();
+    const dialog = page.getByRole('dialog');
+    const box = await dialog.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+  }
+  await button.click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Cancel' })
+    .click();
+  expect(resets).toBe(0);
+  await button.click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Reset plan' })
+    .click();
+  await expect(
+    page.getByRole('button', { name: /Monday Recommended chest/ }),
+  ).toBeVisible();
+  expect(resets).toBe(1);
+  await context.setOffline(true);
+  await expect(button).toBeDisabled();
+});
+
+test('exercise progression saves per-set targets and exercise stages use a separate confirmation', async ({
+  page,
+}) => {
+  const week = await setup(page);
+  const exercise = {
+    id: 'exercise-1',
+    name: 'Machine chest press',
+    targetType: 'WEIGHT_REPS',
+    instructions: [],
+    commonMistakes: [],
+  };
+  week.days[0].sections = [
+    {
+      id: 'main',
+      name: 'MAIN',
+      items: [
+        {
+          id: 'press',
+          exercise,
+          dose: { sets: 3, repMin: 10 },
+          stage: {
+            position: 1,
+            restSec: 120,
+            effort: 'Controlled movement',
+            notes: null,
+          },
+        },
+      ],
+    },
+  ];
+  let data = {
+    exerciseId: exercise.id,
+    name: exercise.name,
+    targetType: 'WEIGHT_REPS',
+    defaults: { sets: 3, reps: 10 },
+    version: 0,
+    currentTargetId: 'default',
+    targets: [
+      {
+        id: 'default',
+        sessionsToStay: 4,
+        sessions: 0,
+        sets: [{ reps: 10, weightKg: null }],
+      },
+    ],
+    track: {
+      id: 'chest-track',
+      muscle: 'Middle chest',
+      position: 1,
+      stages: [
+        { position: 1, name: exercise.name, exerciseId: exercise.id },
+        { position: 2, name: 'Flat dumbbell press', exerciseId: 'exercise-2' },
+      ],
+    },
+  };
+  let saved;
+  await page.route('**/api/plans/active/items/press/progression', (route) => {
+    if (route.request().method() === 'POST') {
+      saved = route.request().postDataJSON();
+      data = {
+        ...data,
+        ...saved,
+        version: data.version + 1,
+        targets: saved.targets.map((target) => ({ ...target, sessions: 0 })),
+      };
+      return route.fulfill({ json: { success: true, data: { saved: true } } });
+    }
+    return route.fulfill({ json: { success: true, data } });
+  });
+  let advanced = 0;
+  await page.route('**/api/plans/active/items/press/advance', (route) => {
+    advanced++;
+    exercise.name = 'Flat dumbbell press';
+    exercise.id = 'exercise-2';
+    return route.fulfill({ json: { success: true, data: { saved: true } } });
+  });
+  await page.reload();
+  await page.getByRole('button', { name: /Monday Chest/ }).click();
+  await page
+    .getByRole('link', { name: 'Exercise progression for Machine chest press' })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: 'Machine chest press' }),
+  ).toBeVisible();
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(
+      await page.evaluate(
+        () =>
+          globalThis.document.documentElement.scrollWidth <=
+          globalThis.innerWidth,
+      ),
+    ).toBe(true);
+  }
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.screenshot({ path: '/tmp/gym-progression-app-320.png' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: '/tmp/gym-progression-app-390.png' });
+  await page.getByLabel('Weight (kg)').fill('12.5');
+  await page.getByRole('button', { name: 'Add set', exact: true }).click();
+  await page.getByLabel('Set 2 reps').fill('8');
+  await page
+    .getByRole('button', { name: 'Add next target', exact: true })
+    .click();
+  await page.getByLabel('Weight (kg)').first().fill('15');
+  await page.getByRole('button', { name: 'Use target 2', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Save progression', exact: true })
+    .click();
+  await expect(
+    page.getByText('Exercise progression saved.', { exact: true }),
+  ).toBeVisible();
+  expect(saved.targets[0].sets).toEqual([
+    { reps: 10, weightKg: 12.5 },
+    { reps: 8, weightKg: 12.5 },
+  ]);
+  expect(saved.currentTargetId).toBe(saved.targets[1].id);
+  await page.reload();
+  await expect(page.getByLabel('Weight (kg)').first()).toHaveValue('15');
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
+  await expect(page).toHaveURL(/\/plan\/exercises\/press$/);
+  await page
+    .getByRole('button', { name: /Review next exercise stage/ })
+    .click();
+  await page.getByRole('button', { name: 'Keep current exercise' }).click();
+  expect(advanced).toBe(0);
+  await page
+    .getByRole('button', { name: /Review next exercise stage/ })
+    .click();
+  await page
+    .getByRole('button', { name: 'Use Flat dumbbell press', exact: true })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: 'Flat dumbbell press', exact: true }),
+  ).toBeVisible();
+  expect(advanced).toBe(1);
 });

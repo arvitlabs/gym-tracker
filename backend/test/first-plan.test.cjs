@@ -108,9 +108,11 @@ test('first plan is atomic, account-scoped and safe to retry', async () => {
       progressed[0].sections[1].items[0].exercise.id,
       chest.exercise.id,
     );
+    await checkProgression(db, activePlan, user.id, other.id);
     await checkReorder(activePlan, user.id, other.id);
     await checkSwaps(db, activePlan, user.id, other.id);
     assert.deepEqual(await generate(), a);
+    await checkReset(db, activePlan, user.id, other.id);
     assert.deepEqual(
       await db.planTemplate.findUnique({
         where: { id: published.id },
@@ -231,4 +233,157 @@ async function checkReorder(service, owner, other) {
   );
   await assert.rejects(service.reorder(owner, request), { status: 409 });
   assert.equal(updated.version, initial.version + 1);
+}
+
+async function checkReset(db, service, owner, other) {
+  const old = await service.getWeek(owner);
+  const progress = await db.userTrackState.findMany({
+    where: { userId: owner },
+    orderBy: { trackId: 'asc' },
+  });
+  const workout = await db.workout.create({
+    data: {
+      id: randomUUID(),
+      userId: owner,
+      planId: old.planId,
+      sourceDayId: old.days[0].id,
+      startedAt: new Date(),
+      endedAt: new Date(),
+      durationSeconds: 10,
+      timeZone: 'UTC',
+      payloadHash: 'test',
+    },
+  });
+  const request = { planId: old.planId, version: old.version };
+  await assert.rejects(service.reset(other, request), { status: 404 });
+  const results = await Promise.allSettled([
+    service.reset(owner, request),
+    service.reset(owner, request),
+  ]);
+  assert.equal(
+    results.filter((result) => result.status === 'fulfilled').length,
+    1,
+  );
+  assert.equal(
+    results.find((result) => result.status === 'rejected').reason.status,
+    409,
+  );
+  const updated = await service.getWeek(owner);
+  assert.notEqual(updated.planId, old.planId);
+  const oldPlan = await db.plan.findUniqueOrThrow({
+    where: { id: old.planId },
+  });
+  const newPlan = await db.plan.findUniqueOrThrow({
+    where: { id: updated.planId },
+  });
+  assert.equal(oldPlan.status, 'ARCHIVED');
+  assert.equal(newPlan.status, 'ACTIVE');
+  assert.equal(oldPlan.archivedAt.getTime(), newPlan.activatedAt.getTime());
+  assert.equal(
+    await db.plan.count({ where: { userId: owner, status: 'ACTIVE' } }),
+    1,
+  );
+  assert.equal(
+    (await db.workout.findUniqueOrThrow({ where: { id: workout.id } })).planId,
+    old.planId,
+  );
+  assert.deepEqual(
+    await db.userTrackState.findMany({
+      where: { userId: owner },
+      orderBy: { trackId: 'asc' },
+    }),
+    progress,
+  );
+  const template = await db.planTemplateDay.findMany({
+    where: { templateId: newPlan.templateId },
+    orderBy: { position: 'asc' },
+  });
+  assert.deepEqual(
+    updated.days.map((day) => day.weekday),
+    template.map((day) => day.weekday),
+  );
+}
+
+async function checkProgression(db, planService, owner, other) {
+  const {
+    ExerciseProgressionRepository,
+  } = require('../dist/features/plan/persistence/exercise-progression.repository');
+  const {
+    ExerciseProgressionService,
+  } = require('../dist/features/plan/exercise-progression.service');
+  const service = new ExerciseProgressionService(
+    new ExerciseProgressionRepository(db),
+  );
+  const week = await planService.getWeek(owner);
+  const items = week.days[0].sections.find(
+    (part) => part.name === 'MAIN',
+  ).items;
+  const item = items[0];
+  assert.equal(
+    (await planService.getExercise(owner, item.id)).exercise.id,
+    item.exercise.id,
+  );
+  await assert.rejects(planService.getExercise(other, item.id), {
+    status: 404,
+  });
+  await assert.rejects(planService.getExercise(owner, randomUUID()), {
+    status: 404,
+  });
+
+  await assert.rejects(service.read(other, item.id), { status: 404 });
+  const initial = await service.read(owner, item.id);
+  assert.equal(initial.version, 0);
+  assert.equal(initial.targets[0].sets[0].weightKg, null);
+  const first = {
+    ...initial.targets[0],
+    sets: [
+      { reps: 10, weightKg: 0 },
+      { reps: 8, weightKg: 12.5 },
+    ],
+  };
+  const second = {
+    ...first,
+    id: randomUUID(),
+    sets: [{ reps: 12, weightKg: 15 }],
+  };
+  const request = {
+    exerciseId: initial.exerciseId,
+    version: 0,
+    currentTargetId: first.id,
+    targets: [first, second],
+  };
+  await service.save(owner, item.id, request);
+  const saved = await service.read(owner, item.id);
+  assert.equal(saved.version, 1);
+  assert.deepEqual(saved.targets[0].sets, first.sets);
+  assert.equal(saved.targets[1].sets[0].weightKg, 15);
+  assert.equal(
+    (await planService.getWeek(owner)).days[0].sections[1].items[0].dose
+      .targetSets[0].weightKg,
+    '0',
+  );
+  await assert.rejects(service.save(owner, item.id, request), { status: 409 });
+  const before = await db.userExerciseProgress.count();
+  await assert.rejects(service.save(other, item.id, request), { status: 404 });
+  assert.equal(await db.userExerciseProgress.count(), before);
+  const nextItem = items[1];
+  const track = (await service.read(owner, nextItem.id)).track;
+  const advance = { trackId: track.id, position: track.position };
+  const results = await Promise.allSettled([
+    service.advance(owner, nextItem.id, advance),
+    service.advance(owner, nextItem.id, advance),
+  ]);
+  assert.equal(
+    results.filter((result) => result.status === 'fulfilled').length,
+    1,
+  );
+  assert.equal(
+    results.find((result) => result.status === 'rejected').reason.status,
+    409,
+  );
+  const updated = await service.read(owner, nextItem.id);
+  assert.equal(updated.track.position, track.position + 1);
+  assert.notEqual(updated.exerciseId, items[1].exercise.id);
+  assert.equal(updated.targets[0].sets[0].weightKg, null);
+  assert.deepEqual((await service.read(owner, item.id)).targets, saved.targets);
 }

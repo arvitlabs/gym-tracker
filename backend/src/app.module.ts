@@ -1,3 +1,5 @@
+import { ExerciseProgressionService } from './features/plan/exercise-progression.service';
+import { ExerciseProgressionRepository } from './features/plan/persistence/exercise-progression.repository';
 import { ActivePlanController } from './features/plan/active-plan.controller';
 import { ActivePlanService } from './features/plan/active-plan.service';
 import { ActivePlanRepository } from './features/plan/persistence/active-plan.repository';
@@ -15,7 +17,13 @@ import { HealthController } from './health.controller';
     DatabaseModule,
     AccountModule,
   ],
-  providers: [FirstPlanRepository, ActivePlanRepository, ActivePlanService],
+  providers: [
+    FirstPlanRepository,
+    ActivePlanRepository,
+    ActivePlanService,
+    ExerciseProgressionRepository,
+    ExerciseProgressionService,
+  ],
   controllers: [HealthController, FirstPlanController, ActivePlanController],
 })
 export class AppModule {}

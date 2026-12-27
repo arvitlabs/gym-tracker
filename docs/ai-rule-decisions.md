@@ -30,3 +30,11 @@ An error that has the same meaning across features belongs in `shared/errors/`. 
 - Once the account refactor is verified, consider adding a small NestJS example showing one shared database provider and a feature-owned transaction that creates both an account and its session.
 - Once the response contract is verified with the frontend, consider adding the envelope as an optional NestJS example, including a 401 failure.
 - For future entries, record the source rule, local choice, reason and implementation status. Promote a choice to the central rules only where it also helps other projects.
+
+## Exercise progression and exercise stages
+
+The application calls sets, reps, weights and saved target steps “Exercise progression”. “Exercise stages” means the ordered exercise choices within a muscle/location track and is shown in exercise details. Advancement is manual and confirmed. Progression targets belong to user + exercise. Changing an exercise stage keeps earlier exercise progression and history.
+
+The approved prototype permits different targets for each set. ExerciseTargetSet stores these as rows linked to the existing ExerciseStage record, whose ID remains stable for historical references. Existing targets are backfilled from their former uniform sets/reps/weight fields. The API maps these internal names to targets. Starting reps and set count come from the current track or fixed exercise prescription, weight starts unset, and the prototype supplies a four-session default that the user can edit.
+
+Restoring the default creates a new target and selects it after Save. Earlier targets and credits remain available. Workout draft updates and session-credit creation depend on the workout logging feature. This implementation reads existing credits and does not manufacture completed sessions.

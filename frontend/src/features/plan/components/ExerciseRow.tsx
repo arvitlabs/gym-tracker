@@ -1,12 +1,6 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import { StepForward } from 'lucide-react';
-import {
-  Dialog,
-  DialogTrigger,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { target, type Movement } from '../data/week';
 
@@ -19,7 +13,10 @@ export default function ExerciseRow({
   handle: ReactNode;
   highlighted: boolean;
 }) {
-  const { stage, exercise } = item;
+  const { exercise } = item;
+  const hasTargets = ['WEIGHT_REPS', 'REPS', 'REPS_PER_SIDE'].includes(
+    exercise.targetType ?? '',
+  );
   return (
     <li
       data-item-id={item.id}
@@ -29,62 +26,29 @@ export default function ExerciseRow({
       }
     >
       {handle}
-      <Dialog>
-        <DialogTrigger asChild>
-          <button className="flex min-h-11 min-w-0 flex-1 flex-col justify-center gap-0.5 rounded-lg py-1 text-left focus-visible:outline-2 focus-visible:outline-workout-accent">
-            <span className="text-body leading-tight font-semibold">
-              {exercise.name}
-            </span>
-            <span className="font-display text-body leading-tight font-semibold text-workout-muted">
-              {target(item.dose)}
-            </span>
-          </button>
-        </DialogTrigger>
-        <DialogContent className="max-h-[80dvh] overflow-y-auto border-workout-border bg-panel-workout font-body text-workout-text">
-          <DialogTitle>{exercise.name}</DialogTitle>
-          <DialogDescription className="text-workout-muted">
-            {target(item.dose)}
-          </DialogDescription>
-          <ol className="list-decimal space-y-2 pl-5">
-            {exercise.instructions.map((step, i) => (
-              <li key={i}>{step}</li>
-            ))}
-          </ol>
-          {exercise.commonMistakes.length > 0 && (
-            <>
-              <h3 className="font-semibold">Common mistakes</h3>
-              <ul className="list-disc pl-5">
-                {exercise.commonMistakes.map((note, i) => (
-                  <li key={i}>{note}</li>
-                ))}
-              </ul>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
-      {stage && (
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-11 shrink-0 text-[#8FD694]"
-              aria-label={'Current stage for ' + exercise.name}
-            >
-              <StepForward aria-hidden className="size-[18px]" />
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-h-[80dvh] overflow-y-auto border-workout-border bg-panel-workout font-body text-workout-text">
-            <DialogTitle>
-              Stage {stage.position} · {exercise.name}
-            </DialogTitle>
-            <DialogDescription className="text-workout-muted">
-              {target(item.dose)} · {stage.restSec} s rest
-            </DialogDescription>
-            <p>{stage.effort}</p>
-            {stage.notes && <p>{stage.notes}</p>}
-          </DialogContent>
-        </Dialog>
+      <Link
+        to={'/plan/exercises/' + item.id}
+        className="flex min-h-11 min-w-0 flex-1 flex-col justify-center gap-0.5 rounded-lg py-1 text-left focus-visible:outline-2 focus-visible:outline-workout-accent"
+      >
+        <span className="text-body leading-tight font-semibold">
+          {exercise.name}
+        </span>
+        <span className="font-display text-body leading-tight font-semibold text-workout-muted">
+          {target(item.dose)}
+        </span>
+      </Link>
+      {hasTargets && (
+        <Button
+          asChild
+          variant="ghost"
+          size="icon"
+          className="size-11 shrink-0 text-[#8FD694]"
+          aria-label={'Exercise progression for ' + exercise.name}
+        >
+          <Link to={'/plan/exercises/' + item.id + '/progression'}>
+            <StepForward aria-hidden className="size-[18px]" />
+          </Link>
+        </Button>
       )}
     </li>
   );

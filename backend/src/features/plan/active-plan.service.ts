@@ -1,3 +1,4 @@
+import { ResetPlanDto } from './dto/reset-plan.dto';
 import { ReorderItemsDto } from './dto/reorder-items.dto';
 import { SwapDaysDto } from './dto/swap-days.dto';
 import {
@@ -23,6 +24,14 @@ export class ActivePlanService {
     return { version: request.version + 1 };
   }
 
+  async reset(userId: string, request: ResetPlanDto) {
+    const result = await this.plans.reset(userId, request);
+    if (result === 'missing') throw new NotFoundException('Plan not found.');
+    if (result === 'conflict')
+      throw new ConflictException('Your plan changed. Reload and try again.');
+    return { reset: true };
+  }
+
   async reorder(userId: string, request: ReorderItemsDto) {
     const result = await this.plans.reorder(userId, request);
     if (result === 'missing') throw new NotFoundException('Plan not found.');
@@ -33,12 +42,30 @@ export class ActivePlanService {
     return { version: request.version + 1 };
   }
 
+  async getExercise(userId: string, itemId: string) {
+    const week = await this.getWeek(userId);
+    for (const day of week.days) {
+      for (const section of day.sections) {
+        const item = section.items.find((entry) => entry.id === itemId);
+        if (item && 'exercise' in item)
+          return { ...item, focus: day.focus, section: section.name };
+      }
+    }
+    throw new NotFoundException('Exercise not found in your active plan.');
+  }
+
   async getWeek(userId: string) {
     const plan = await this.plans.active(userId);
     if (!plan) throw new NotFoundException('No active plan.');
     const progress = await this.plans.progress(userId, plan.template.location);
     const byPart = new Map(
       progress.map((p) => [p.stage.track.musclePartId, p]),
+    );
+    const targets = new Map(
+      (await this.plans.exerciseTargets(userId)).map((entry) => [
+        entry.exerciseId,
+        entry.currentStage,
+      ]),
     );
     const orders = new Map(
       plan.itemOrders.map((item) => [item.itemId, item.position]),
@@ -71,18 +98,44 @@ export class ActivePlanService {
             throw new ConflictException(
               'An exercise is missing from your plan.',
             );
+          const selectedTarget = targets.get(exercise.id);
+          const targetSets = selectedTarget
+            ? (selectedTarget.targetRows.length
+                ? selectedTarget.targetRows
+                : Array.from({ length: selectedTarget.targetSets }, () => ({
+                    reps: selectedTarget.targetReps,
+                    weightKg: selectedTarget.targetWeightKg,
+                  }))
+              ).map((set) => ({
+                reps: set.reps,
+                weightKg: set.weightKg?.toString() ?? null,
+              }))
+            : null;
           return {
             id: item.id,
-            exercise,
-            dose: stage
-              ? {
-                  sets: stage.sets,
-                  repMin: stage.repMin,
-                  repMax: stage.repMax,
-                  timeSec: stage.timeSec,
-                  weightKg: state?.workingWeightKg?.toString(),
-                }
-              : item.dose,
+            exercise: {
+              id: exercise.id,
+              name: exercise.name,
+              targetType: exercise.targetType,
+              instructions: exercise.instructions,
+              commonMistakes: exercise.commonMistakes,
+              targets: exercise.muscleParts.map((target) => ({
+                role: target.role,
+                muscle: target.musclePart.muscle.name,
+                part: target.musclePart.name,
+              })),
+            },
+            dose: targetSets
+              ? { targetSets }
+              : stage
+                ? {
+                    sets: stage.sets,
+                    repMin: stage.repMin,
+                    repMax: stage.repMax,
+                    timeSec: stage.timeSec,
+                    weightKg: state?.workingWeightKg?.toString(),
+                  }
+                : item.dose,
             stage: stage
               ? {
                   position: stage.position,

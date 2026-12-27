@@ -2,7 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { AccountApiError } from '../../account/data/session';
 import { readSchedule, queueSwap, networkFailure } from './offlineWeek';
-import { swapDays, reorderItems, type Week, type SwapRequest } from './week';
+import {
+  swapDays,
+  reorderItems,
+  resetPlan,
+  type Week,
+  type SwapRequest,
+} from './week';
 
 type State =
   | 'loading'
@@ -217,6 +223,24 @@ export function useWeekSchedule(userId: string) {
     }
   }
 
+  async function reset() {
+    if (!week || state !== 'ready' || offline || !navigator.onLine || queued)
+      return;
+    setState('saving');
+    try {
+      await resetPlan(userId, { planId: week.planId, version: week.version });
+      toast.success('Recommended plan restored.');
+    } catch (err) {
+      toast.error(
+        err instanceof AccountApiError && err.status === 409
+          ? 'Your plan changed on another device. Review the updated week.'
+          : 'Could not confirm the reset. Refreshing your plan.',
+      );
+    }
+    setOpen(null);
+    reload();
+  }
+
   function retry() {
     if (retryRequest.current) void submit(retryRequest.current);
     else reload();
@@ -229,6 +253,7 @@ export function useWeekSchedule(userId: string) {
     setOpen,
     move,
     reorder,
+    reset,
     retry,
     offline,
     queued,

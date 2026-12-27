@@ -2,6 +2,14 @@ import { useState } from 'react';
 import { Navigate, Link, useOutletContext } from 'react-router';
 import { GripVertical, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { weekdays } from '../data/week';
 import { useWeekSchedule } from '../data/useWeekSchedule';
 import DayHandle from '../components/DayHandle';
@@ -10,8 +18,19 @@ import DayRow from '../components/DayRow';
 
 export default function WeekPage() {
   const { userId } = useOutletContext<{ userId: string }>();
-  const { days, state, open, setOpen, move, reorder, retry, offline, queued } =
-    useWeekSchedule(userId);
+  const {
+    days,
+    state,
+    open,
+    setOpen,
+    move,
+    reorder,
+    reset,
+    retry,
+    offline,
+    queued,
+  } = useWeekSchedule(userId);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [source, setSource] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<string | null>(null);
   if (state === 'signed-out') return <Navigate to="/log-in" replace />;
@@ -28,7 +47,8 @@ export default function WeekPage() {
         </div>
         <div className="flex gap-1.5">
           <Button
-            disabled
+            disabled={state !== 'ready' || offline || queued > 0}
+            onClick={() => setConfirmReset(true)}
             aria-label="Reset to recommended"
             variant="outline"
             size="icon"
@@ -44,6 +64,44 @@ export default function WeekPage() {
           </Button>
         </div>
       </header>
+      <Dialog open={confirmReset} onOpenChange={setConfirmReset}>
+        <DialogContent
+          showCloseButton={false}
+          className="top-auto bottom-0 max-h-[85dvh] w-full max-w-lg translate-y-0 overflow-auto rounded-t-3xl rounded-b-none border-t border-workout-border bg-panel-workout p-5 pb-8 font-body text-workout-text"
+        >
+          <div
+            aria-hidden
+            className="mx-auto h-1 w-10 rounded-full bg-workout-border"
+          />
+          <DialogHeader>
+            <DialogTitle className="font-display text-title font-bold uppercase">
+              Reset to recommended?
+            </DialogTitle>
+            <DialogDescription className="text-workout-muted">
+              Your weekday and exercise order changes will be reset. Your
+              workout history and exercise progress will stay.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="grid grid-cols-2 gap-2">
+            <Button
+              variant="outline"
+              className="min-h-14 rounded-xl border-workout-border bg-workout text-body"
+              onClick={() => setConfirmReset(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              className="min-h-14 rounded-xl bg-workout-accent text-body text-[#1A0E06]"
+              onClick={() => {
+                setConfirmReset(false);
+                void reset();
+              }}
+            >
+              Reset plan
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       {(offline || queued > 0) && days && (
         <div
           role="status"

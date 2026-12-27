@@ -462,6 +462,16 @@ model UserExerciseProgress {
   @@unique([userId, exerciseId])
 }
 
+model ExerciseTargetSet {
+  stageId String @db.Uuid
+  stage ExerciseStage @relation(fields: [stageId], references: [id], onDelete: Restrict)
+  position Int
+  reps Int
+  weightKg Decimal? @db.Decimal(7, 2)
+
+  @@id([stageId, position])
+}
+
 model ExerciseStage {
   id             String               @id @default(uuid()) @db.Uuid
   progressId     String               @db.Uuid
@@ -473,6 +483,7 @@ model ExerciseStage {
   targetWeightKg Decimal?             @db.Decimal(7, 2)
   sessionsToStay Int
 
+  targetRows ExerciseTargetSet[]
   currentFor       UserExerciseProgress[]  @relation("CurrentStage")
   workoutExercises WorkoutExercise[]
   credits          ExerciseSessionCredit[]

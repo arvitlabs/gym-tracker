@@ -10,6 +10,7 @@ export const weekdays = [
   'Sunday',
 ];
 type Dose = {
+  targetSets?: { reps: number; weightKg: string | null }[];
   reps?: number;
   repMin?: number;
   repMax?: number;
@@ -31,8 +32,10 @@ export type Movement = {
   exercise: {
     id: string;
     name: string;
+    targetType?: string;
     instructions: string[];
     commonMistakes: string[];
+    targets?: { role: 'PRIMARY' | 'SECONDARY'; muscle: string; part: string }[];
   };
   dose: Dose | null;
   stage: {
@@ -82,6 +85,15 @@ function range(low?: number, high?: number) {
 
 export function target(d: Dose | null) {
   if (!d) return '';
+  if (d.targetSets)
+    return d.targetSets
+      .map(
+        (set) =>
+          set.reps +
+          ' reps' +
+          (set.weightKg !== null ? ' @ ' + set.weightKg + ' kg' : ''),
+      )
+      .join(' · ');
   const details = [];
   if (d.positions) details.push(d.positions + ' positions');
   if (d.sets) details.push(d.sets + (d.sets === 1 ? ' set' : ' sets'));
@@ -113,4 +125,11 @@ export async function reorderItems(
   },
 ) {
   await sessionRequest('/plans/active/week/reorder', request, userId);
+}
+
+export async function resetPlan(
+  userId: string,
+  request: { planId: string; version: number },
+) {
+  await sessionRequest('/plans/active/reset', request, userId);
 }

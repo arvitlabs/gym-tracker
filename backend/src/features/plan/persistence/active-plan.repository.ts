@@ -1,12 +1,27 @@
 import { isDeepStrictEqual } from 'node:util';
 import { Prisma } from '../../../generated/prisma/client';
+import type { ResetPlanDto } from '../dto/reset-plan.dto';
 import type { ReorderItemsDto } from '../dto/reorder-items.dto';
 import type { SwapDaysDto } from '../dto/swap-days.dto';
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../../infrastructure/database/database.module';
 
 const exercise = {
-  select: { id: true, name: true, instructions: true, commonMistakes: true },
+  select: {
+    id: true,
+    name: true,
+    instructions: true,
+    commonMistakes: true,
+    targetType: true,
+    muscleParts: {
+      select: {
+        role: true,
+        musclePart: {
+          select: { name: true, muscle: { select: { name: true } } },
+        },
+      },
+    },
+  },
 };
 
 @Injectable()
@@ -79,6 +94,89 @@ export class ActivePlanRepository {
           },
         },
       },
+    });
+  }
+
+  exerciseTargets(userId: string) {
+    return this.db.userExerciseProgress.findMany({
+      where: { userId, currentStageId: { not: null } },
+      select: {
+        exerciseId: true,
+        currentStage: {
+          select: {
+            targetSets: true,
+            targetReps: true,
+            targetWeightKg: true,
+            targetRows: {
+              orderBy: { position: 'asc' },
+              select: { reps: true, weightKg: true },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  async reset(userId: string, request: ResetPlanDto) {
+    return this.db.$transaction(async (tx) => {
+      // Plan generation takes the same account lock.
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId}::uuid FOR UPDATE`;
+      const [locked] = await tx.$queryRaw<
+        { status: string; version: number }[]
+      >`
+        SELECT status, version FROM "Plan"
+        WHERE id = ${request.planId}::uuid AND "userId" = ${userId}::uuid FOR UPDATE`;
+      if (!locked) return 'missing';
+      if (locked.status !== 'ACTIVE' || locked.version !== request.version)
+        return 'conflict';
+      const plan = await tx.plan.findUniqueOrThrow({
+        where: { id: request.planId },
+        select: {
+          templateId: true,
+          template: {
+            select: {
+              days: {
+                orderBy: { position: 'asc' },
+                select: {
+                  id: true,
+                  position: true,
+                  weekday: true,
+                  groups: {
+                    orderBy: { position: 'asc' },
+                    select: { focus: true },
+                  },
+                },
+              },
+            },
+          },
+        },
+      });
+      if (
+        !plan.template.days.length ||
+        plan.template.days.some((day) => !day.weekday || !day.groups.length)
+      )
+        return 'conflict';
+      const activatedAt = new Date();
+      await tx.plan.update({
+        where: { id: request.planId },
+        data: { status: 'ARCHIVED', archivedAt: activatedAt },
+      });
+      await tx.plan.create({
+        data: {
+          userId,
+          templateId: plan.templateId,
+          activatedAt,
+          days: {
+            create: plan.template.days.map((day) => ({
+              templateDayId: day.id,
+              weekday: day.weekday,
+              position: day.position,
+              focus: day.groups.map((group) => group.focus).join(' + '),
+            })),
+          },
+        },
+      });
+      return 'applied';
     });
   }
 

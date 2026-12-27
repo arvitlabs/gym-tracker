@@ -1,0 +1,152 @@
+import { useEffect, useState } from 'react';
+import { Link, useOutletContext, useParams } from 'react-router';
+import { Video } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+  loadExerciseDetails,
+  type ExerciseDetails,
+} from '../data/exerciseDetails';
+import { target } from '../data/week';
+import ExerciseStages from '../components/ExerciseStages';
+
+const sectionNames: Record<string, string> = {
+  WARMUP: 'Warm-up',
+  MAIN: 'Main',
+  COOLDOWN: 'Stretch',
+};
+
+export default function ExerciseDetailsPage() {
+  const { userId } = useOutletContext<{ userId: string }>();
+  const { itemId = '' } = useParams();
+  const [data, setData] = useState<ExerciseDetails>();
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  function reload() {
+    setData(undefined);
+    setError('');
+    setAttempt((value) => value + 1);
+  }
+  useEffect(() => {
+    let active = true;
+    loadExerciseDetails(userId, itemId)
+      .then((value) => {
+        if (active) setData(value);
+      })
+      .catch((err: unknown) => {
+        if (active)
+          setError(
+            err instanceof Error
+              ? err.message
+              : 'Could not load exercise details.',
+          );
+      });
+    return () => {
+      active = false;
+    };
+  }, [userId, itemId, attempt]);
+  if (error)
+    return (
+      <main className="mx-auto grid max-w-lg gap-4 p-5 text-body">
+        <p role="alert">{error}</p>
+        <Button className="min-h-12" onClick={reload}>
+          Retry
+        </Button>
+        <Link to="/plan" className="underline">
+          Back to plan
+        </Link>
+      </main>
+    );
+  if (!data)
+    return (
+      <main className="p-5 text-body" role="status">
+        Loading exercise details…
+      </main>
+    );
+  const { exercise } = data;
+  const hasTargets = ['WEIGHT_REPS', 'REPS', 'REPS_PER_SIDE'].includes(
+    exercise.targetType ?? '',
+  );
+  return (
+    <main className="mx-auto grid w-full max-w-lg gap-5 p-5 pb-10 text-body">
+      <div className="grid aspect-video place-content-center gap-2 rounded-2xl border border-workout-border bg-panel-workout px-5 text-center text-workout-muted">
+        <Video aria-hidden className="mx-auto size-8" />
+        <p>Exercise video coming later</p>
+      </div>
+      <header className="grid gap-2">
+        <p className="text-caption text-workout-accent">
+          {data.focus} · {sectionNames[data.section] ?? data.section}
+        </p>
+        <h2 className="font-display text-title font-bold uppercase">
+          {exercise.name}
+        </h2>
+        <p className="text-body text-workout-muted">{target(data.dose)}</p>
+      </header>
+      {(['PRIMARY', 'SECONDARY'] as const).map((role) => {
+        const targets = exercise.targets?.filter(
+          (entry) => entry.role === role,
+        );
+        if (!targets?.length) return null;
+        return (
+          <section key={role} className="grid gap-2">
+            <h3 className="text-body font-semibold">
+              {role === 'PRIMARY' ? 'Primary muscles' : 'Supporting muscles'}
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {targets.map((entry) => (
+                <span
+                  key={entry.muscle + entry.part}
+                  className="rounded-full border border-workout-border bg-panel-workout px-3 py-2 text-body"
+                >
+                  {entry.muscle} · {entry.part}
+                </span>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+      {data.stage && (
+        <p className="text-workout-muted">
+          {data.stage.effort} · {data.stage.restSec} seconds rest
+          {data.stage.notes && ' · ' + data.stage.notes}
+        </p>
+      )}
+      {data.stage && (
+        <ExerciseStages key={exercise.id} itemId={itemId} onChanged={reload} />
+      )}
+      {hasTargets && (
+        <Button
+          asChild
+          className="h-auto min-h-12 whitespace-normal bg-workout-accent text-body text-[#1A0E06]"
+        >
+          <Link to={'/plan/exercises/' + itemId + '/progression'}>
+            Exercise progression · Sets, reps and weight
+          </Link>
+        </Button>
+      )}
+      <section className="grid gap-3">
+        <h3 className="text-body font-semibold">How to do it</h3>
+        {exercise.instructions.length ? (
+          <ol className="list-decimal space-y-2 pl-5">
+            {exercise.instructions.map((instruction, index) => (
+              <li key={index}>{instruction}</li>
+            ))}
+          </ol>
+        ) : (
+          <p className="text-workout-muted">
+            Instructions are not available yet.
+          </p>
+        )}
+      </section>
+      {exercise.commonMistakes.length > 0 && (
+        <section className="grid gap-3">
+          <h3 className="text-body font-semibold">Common mistakes</h3>
+          <ul className="list-disc space-y-2 pl-5">
+            {exercise.commonMistakes.map((mistake, index) => (
+              <li key={index}>{mistake}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </main>
+  );
+}
