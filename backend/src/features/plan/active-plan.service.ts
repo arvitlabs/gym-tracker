@@ -1,3 +1,4 @@
+import { ReorderItemsDto } from './dto/reorder-items.dto';
 import { SwapDaysDto } from './dto/swap-days.dto';
 import {
   BadRequestException,
@@ -22,12 +23,25 @@ export class ActivePlanService {
     return { version: request.version + 1 };
   }
 
+  async reorder(userId: string, request: ReorderItemsDto) {
+    const result = await this.plans.reorder(userId, request);
+    if (result === 'missing') throw new NotFoundException('Plan not found.');
+    if (result === 'conflict')
+      throw new ConflictException(
+        'Your plan changed. Reload your week and try again.',
+      );
+    return { version: request.version + 1 };
+  }
+
   async getWeek(userId: string) {
     const plan = await this.plans.active(userId);
     if (!plan) throw new NotFoundException('No active plan.');
     const progress = await this.plans.progress(userId, plan.template.location);
     const byPart = new Map(
       progress.map((p) => [p.stage.track.musclePartId, p]),
+    );
+    const orders = new Map(
+      plan.itemOrders.map((item) => [item.itemId, item.position]),
     );
     const days = plan.days.map((day) => {
       if (
@@ -39,7 +53,14 @@ export class ActivePlanService {
           'This workout has no scheduled template day.',
         );
       const sections = day.templateDay.sections.map((section) => {
-        const items = section.items.map((item) => {
+        const movements = section.items.filter((item) => item.type !== 'CUE');
+        if (movements.every((item) => orders.has(item.id))) {
+          movements.sort((a, b) => orders.get(a.id)! - orders.get(b.id)!);
+        }
+        let movement = 0;
+        const items = section.items.map((original) => {
+          const item =
+            original.type === 'CUE' ? original : movements[movement++];
           if (item.type === 'CUE') return { id: item.id, cue: item.cueText };
           const state = item.musclePartId
             ? byPart.get(item.musclePartId)
@@ -72,7 +93,7 @@ export class ActivePlanService {
               : null,
           };
         });
-        return { name: section.name, items };
+        return { id: section.id, name: section.name, items };
       });
       return {
         id: day.id,

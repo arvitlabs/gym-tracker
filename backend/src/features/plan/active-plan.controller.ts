@@ -1,4 +1,5 @@
 import { BrowserRequestGuard } from '../account/guards/browser-request.guard';
+import { ReorderItemsDto } from './dto/reorder-items.dto';
 import { SwapDaysDto } from './dto/swap-days.dto';
 import {
   Body,
@@ -34,6 +35,17 @@ export class ActivePlanController {
   ) {
     const week = await this.activePlan.getWeek(await this.userId(header));
     return schedule === 'true' ? week : week.days;
+  }
+
+  @Post('week/reorder')
+  @UseGuards(BrowserRequestGuard)
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  async reorder(
+    @Headers('authorization') header = '',
+    @Body() request: ReorderItemsDto,
+  ) {
+    return this.activePlan.reorder(await this.userId(header), request);
   }
 
   @Post('week/swap')

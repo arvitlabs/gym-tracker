@@ -3,6 +3,9 @@ import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { WorkoutDay } from '../data/week';
 import ExerciseRow from './ExerciseRow';
+import DayHandle from './DayHandle';
+import { useState } from 'react';
+import { ChoiceDialog } from '@/components/ui/choice-dialog';
 
 const sections: Record<string, { title: string; color: string }> = {
   WARMUP: { title: 'Warm-up', color: 'text-[#5AC8FA]' },
@@ -17,6 +20,13 @@ type Props = {
   day?: WorkoutDay;
   open: boolean;
   onToggle: () => void;
+  canReorder: boolean;
+  onReorder: (
+    dayId: string,
+    sectionId: string,
+    sourceId: string,
+    targetId: string,
+  ) => void;
 };
 export default function DayRow({
   weekday,
@@ -25,7 +35,14 @@ export default function DayRow({
   onToggle,
   handle,
   highlighted,
+  canReorder,
+  onReorder,
 }: Props) {
+  const [selected, setSelected] = useState<{
+    sectionId: string;
+    itemId: string;
+  } | null>(null);
+  const [highlightItem, setHighlightItem] = useState<string | null>(null);
   const count = day?.sections
     .flatMap((s) => s.items)
     .filter((i) => 'exercise' in i).length;
@@ -117,7 +134,45 @@ export default function DayRow({
                           {item.cue}
                         </li>
                       ) : (
-                        <ExerciseRow key={item.id} item={item} />
+                        <ExerciseRow
+                          key={item.id}
+                          item={item}
+                          highlighted={highlightItem === item.id}
+                          handle={
+                            <DayHandle
+                              item
+                              weekday={item.exercise.name}
+                              disabled={
+                                !canReorder ||
+                                section.items.filter(
+                                  (entry) => 'exercise' in entry,
+                                ).length < 2
+                              }
+                              onChoose={() =>
+                                setSelected({
+                                  sectionId: section.id,
+                                  itemId: item.id,
+                                })
+                              }
+                              onHighlight={setHighlightItem}
+                              onDropDay={(target) => {
+                                if (
+                                  section.items.some(
+                                    (entry) =>
+                                      entry.id === target &&
+                                      'exercise' in entry,
+                                  )
+                                )
+                                  onReorder(
+                                    day.id,
+                                    section.id,
+                                    item.id,
+                                    target,
+                                  );
+                              }}
+                            />
+                          }
+                        />
                       ),
                     )}
                   </ul>
@@ -127,6 +182,25 @@ export default function DayRow({
           </div>
         )}
       </div>
+      <ChoiceDialog
+        open={!!selected}
+        title="Move exercise"
+        description="Choose the exercise position within this section."
+        choices={
+          day?.sections
+            .find((section) => section.id === selected?.sectionId)
+            ?.items.flatMap((item) =>
+              'exercise' in item && item.id !== selected?.itemId
+                ? [{ value: item.id, label: item.exercise.name }]
+                : [],
+            ) ?? []
+        }
+        onClose={() => setSelected(null)}
+        onSelect={(target) => {
+          if (day && selected)
+            onReorder(day.id, selected.sectionId, selected.itemId, target);
+        }}
+      />
     </li>
   );
 }

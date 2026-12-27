@@ -48,6 +48,7 @@ export type WorkoutDay = {
   position: number;
   focus: string;
   sections: {
+    id: string;
     name: string;
     items: (Movement | { id: string; cue: string })[];
   }[];
@@ -99,4 +100,17 @@ export function target(d: Dose | null) {
   if (d.weightKg) details.push(d.weightKg + ' kg');
   if (d.note) details.push(d.note);
   return details.join(' · ');
+}
+
+export async function reorderItems(
+  userId: string,
+  request: {
+    planId: string;
+    dayId: string;
+    sectionId: string;
+    version: number;
+    itemIds: string[];
+  },
+) {
+  await sessionRequest('/plans/active/week/reorder', request, userId);
 }

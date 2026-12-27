@@ -359,6 +359,8 @@ model PlanItem {
   showIfFlag   Flag?               @relation(fields: [showIfFlagId], references: [id], onDelete: Restrict)
 
   @@unique([sectionId, position])
+  personalOrders PlanItemOrder[]
+
   @@index([groupId, dayId])
 }
 
@@ -376,11 +378,22 @@ model Plan {
   days        PlanDay[]
   workouts    Workout[]
 
+  itemOrders PlanItemOrder[]
   swapRequests PlanDaySwapRequest[]
   // The matching PostgreSQL partial unique index is maintained in a migration.
 
   @@unique([id, userId])
   @@index([userId, activatedAt])
+}
+
+model PlanItemOrder {
+  planId String @db.Uuid
+  itemId String @db.Uuid
+  position Int
+  plan Plan @relation(fields: [planId], references: [id], onDelete: Restrict)
+  item PlanItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@id([planId, itemId])
 }
 
 model PlanDaySwapRequest {

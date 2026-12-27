@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { Prisma } from '../../../generated/prisma/client';
+import type { ReorderItemsDto } from '../dto/reorder-items.dto';
 import type { SwapDaysDto } from '../dto/swap-days.dto';
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../../infrastructure/database/database.module';
@@ -17,6 +18,7 @@ export class ActivePlanRepository {
       where: { userId, status: 'ACTIVE' },
       select: {
         id: true,
+        itemOrders: { select: { itemId: true, position: true } },
         version: true,
         templateId: true,
         template: { select: { location: true } },
@@ -33,6 +35,7 @@ export class ActivePlanRepository {
                 sections: {
                   orderBy: { position: 'asc' },
                   select: {
+                    id: true,
                     name: true,
                     items: {
                       where: { showIfFlagId: null },
@@ -76,6 +79,51 @@ export class ActivePlanRepository {
           },
         },
       },
+    });
+  }
+
+  async reorder(userId: string, request: ReorderItemsDto) {
+    return this.db.$transaction(async (tx) => {
+      const [plan] = await tx.$queryRaw<{ status: string; version: number }[]>`
+        SELECT status, version FROM "Plan"
+        WHERE id=${request.planId}::uuid AND "userId"=${userId}::uuid FOR UPDATE`;
+      if (!plan) return 'missing';
+      if (plan.status !== 'ACTIVE' || plan.version !== request.version)
+        return 'conflict';
+      const day = await tx.planDay.findFirst({
+        where: { id: request.dayId, planId: request.planId },
+        select: { templateDayId: true },
+      });
+      const items = await tx.planItem.findMany({
+        where: {
+          sectionId: request.sectionId,
+          dayId: day?.templateDayId ?? undefined,
+          type: { not: 'CUE' },
+          showIfFlagId: null,
+        },
+        select: { id: true },
+      });
+      if (
+        !day?.templateDayId ||
+        items.length !== request.itemIds.length ||
+        items.some((item) => !request.itemIds.includes(item.id))
+      )
+        return 'conflict';
+      await tx.planItemOrder.deleteMany({
+        where: { planId: request.planId, itemId: { in: request.itemIds } },
+      });
+      await tx.planItemOrder.createMany({
+        data: request.itemIds.map((itemId, position) => ({
+          planId: request.planId,
+          itemId,
+          position,
+        })),
+      });
+      await tx.plan.update({
+        where: { id: request.planId },
+        data: { version: { increment: 1 } },
+      });
+      return 'applied';
     });
   }
 

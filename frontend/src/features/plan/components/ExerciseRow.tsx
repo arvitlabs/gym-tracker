@@ -1,4 +1,5 @@
-import { GripVertical, StepForward } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { StepForward } from 'lucide-react';
 import {
   Dialog,
   DialogTrigger,
@@ -9,11 +10,25 @@ import {
 import { Button } from '@/components/ui/button';
 import { target, type Movement } from '../data/week';
 
-export default function ExerciseRow({ item }: { item: Movement }) {
+export default function ExerciseRow({
+  item,
+  handle,
+  highlighted,
+}: {
+  item: Movement;
+  handle: ReactNode;
+  highlighted: boolean;
+}) {
   const { stage, exercise } = item;
   return (
-    <li className="flex min-h-[52px] items-center gap-1.5 rounded-xl bg-workout py-0.5 pr-0.5 pl-2">
-      <GripVertical aria-hidden className="w-3 shrink-0 text-[#6B6A62]" />
+    <li
+      data-item-id={item.id}
+      className={
+        'flex min-h-[52px] items-center gap-1.5 rounded-xl bg-workout py-0.5 pr-0.5 pl-2 ' +
+        (highlighted ? 'ring-2 ring-workout-accent' : '')
+      }
+    >
+      {handle}
       <Dialog>
         <DialogTrigger asChild>
           <button className="flex min-h-11 min-w-0 flex-1 flex-col justify-center gap-0.5 rounded-lg py-1 text-left focus-visible:outline-2 focus-visible:outline-workout-accent">

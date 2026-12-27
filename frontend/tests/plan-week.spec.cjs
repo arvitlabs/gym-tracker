@@ -271,3 +271,94 @@ test('a second account cannot replay pending moves from the first account', asyn
   await login('account-a');
   await expect.poll(() => writes.length).toBe(1);
 });
+
+test('reorders exercises within a section and keeps the saved order on reload', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const week = await setup(page);
+  const exercise = (id, name) => ({
+    id,
+    exercise: { id, name, instructions: [], commonMistakes: [] },
+    dose: null,
+    stage: null,
+  });
+  week.days[0].sections = [
+    {
+      id: 'section',
+      name: 'MAIN',
+      items: [exercise('press', 'Chest Press'), exercise('fly', 'Pec Fly')],
+    },
+  ];
+  await page.reload();
+  await page.getByRole('button', { name: /Monday Chest/ }).click();
+  const request = page.waitForRequest('**/api/plans/active/week/reorder');
+  await page.route('**/api/plans/active/week/reorder', (route) => {
+    const body = route.request().postDataJSON();
+    const section = week.days[0].sections[0];
+    section.items.sort(
+      (a, b) => body.itemIds.indexOf(a.id) - body.itemIds.indexOf(b.id),
+    );
+    week.version++;
+    return route.fulfill({
+      json: { success: true, data: { version: week.version } },
+    });
+  });
+  await page.getByRole('button', { name: 'Move Chest Press' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Pec Fly' })
+    .click();
+  expect((await request).postDataJSON()).toMatchObject({
+    dayId: 'chest',
+    sectionId: 'section',
+    itemIds: ['fly', 'press'],
+  });
+  await expect(page.getByText('Exercise order saved.')).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: /Monday Chest/ }).click();
+  await expect(page.locator('[data-item-id]').first()).toHaveAttribute(
+    'data-item-id',
+    'fly',
+  );
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(
+      await page.evaluate(
+        () =>
+          globalThis.document.documentElement.scrollWidth <=
+          globalThis.innerWidth,
+      ),
+    ).toBe(true);
+  }
+  await page
+    .getByRole('button', { name: 'Move Pec Fly' })
+    .dragTo(page.getByRole('button', { name: 'Move Chest Press' }));
+  await expect(page.locator('[data-item-id]').first()).toHaveAttribute(
+    'data-item-id',
+    'press',
+  );
+});
+
+test('dragged weekday card follows the pointer and disappears on cancel', async ({
+  page,
+}) => {
+  await setup(page);
+  const handle = page.getByRole('button', { name: 'Move Monday', exact: true });
+  const box = await handle.boundingBox();
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 10, y + 20);
+  const preview = page.locator('body > [aria-hidden="true"][inert]');
+  await expect(preview).toBeVisible();
+  const before = await preview.boundingBox();
+  await page.mouse.move(x + 40, y + 60);
+  const after = await preview.boundingBox();
+  expect(after.x - before.x).toBeCloseTo(30, 0);
+  expect(after.y - before.y).toBeCloseTo(40, 0);
+  await page.keyboard.press('Escape');
+  await expect(preview).toHaveCount(0);
+  await page.mouse.up();
+});

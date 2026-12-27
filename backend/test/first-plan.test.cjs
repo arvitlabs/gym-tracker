@@ -108,6 +108,7 @@ test('first plan is atomic, account-scoped and safe to retry', async () => {
       progressed[0].sections[1].items[0].exercise.id,
       chest.exercise.id,
     );
+    await checkReorder(activePlan, user.id, other.id);
     await checkSwaps(db, activePlan, user.id, other.id);
     assert.deepEqual(await generate(), a);
     assert.deepEqual(
@@ -198,4 +199,36 @@ async function checkSwaps(db, service, owner, other) {
     where: { id: before.planId },
     data: { status: 'ACTIVE', archivedAt: null },
   });
+}
+
+async function checkReorder(service, owner, other) {
+  const initial = await service.getWeek(owner);
+  const day = initial.days[0];
+  const section = day.sections.find((entry) => entry.name === 'MAIN');
+  const original = section.items
+    .filter((item) => item.exercise)
+    .map((item) => item.id);
+  const request = {
+    planId: initial.planId,
+    version: initial.version,
+    dayId: day.id,
+    sectionId: section.id,
+    itemIds: [...original].reverse(),
+  };
+  await assert.rejects(service.reorder(other, request), { status: 404 });
+  await assert.rejects(
+    service.reorder(owner, { ...request, itemIds: [request.itemIds[0]] }),
+    { status: 409 },
+  );
+  await service.reorder(owner, request);
+  const updated = await service.getWeek(owner);
+  assert.deepEqual(
+    updated.days[0].sections
+      .find((entry) => entry.id === section.id)
+      .items.filter((item) => item.exercise)
+      .map((item) => item.id),
+    request.itemIds,
+  );
+  await assert.rejects(service.reorder(owner, request), { status: 409 });
+  assert.equal(updated.version, initial.version + 1);
 }

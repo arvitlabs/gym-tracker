@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { AccountApiError } from '../../account/data/session';
 import { readSchedule, queueSwap, networkFailure } from './offlineWeek';
-import { swapDays, type Week, type SwapRequest } from './week';
+import { swapDays, reorderItems, type Week, type SwapRequest } from './week';
 
 type State =
   | 'loading'
@@ -170,6 +170,53 @@ export function useWeekSchedule(userId: string) {
     void submit(request);
   }
 
+  async function reorder(
+    dayId: string,
+    sectionId: string,
+    sourceId: string,
+    targetId: string,
+  ) {
+    if (
+      !week ||
+      state !== 'ready' ||
+      offline ||
+      !navigator.onLine ||
+      queued ||
+      sourceId === targetId
+    )
+      return;
+    const section = week.days
+      .find((day) => day.id === dayId)
+      ?.sections.find((part) => part.id === sectionId);
+    if (!section) return;
+    const itemIds = section.items
+      .filter((item) => 'exercise' in item)
+      .map((item) => item.id);
+    const from = itemIds.indexOf(sourceId);
+    const to = itemIds.indexOf(targetId);
+    if (from < 0 || to < 0) return;
+    itemIds.splice(to, 0, itemIds.splice(from, 1)[0]);
+    setState('saving');
+    try {
+      await reorderItems(userId, {
+        planId: week.planId,
+        dayId,
+        sectionId,
+        version: week.version,
+        itemIds,
+      });
+      toast.success('Exercise order saved.');
+      reload();
+    } catch (err) {
+      toast.error(
+        err instanceof AccountApiError && err.status === 409
+          ? 'Your plan changed on another device. Review the updated week.'
+          : 'Could not confirm the exercise order. Refreshing your week.',
+      );
+      reload();
+    }
+  }
+
   function retry() {
     if (retryRequest.current) void submit(retryRequest.current);
     else reload();
@@ -181,6 +228,7 @@ export function useWeekSchedule(userId: string) {
     open,
     setOpen,
     move,
+    reorder,
     retry,
     offline,
     queued,

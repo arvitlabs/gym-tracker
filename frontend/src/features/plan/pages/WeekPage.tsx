@@ -10,7 +10,7 @@ import DayRow from '../components/DayRow';
 
 export default function WeekPage() {
   const { userId } = useOutletContext<{ userId: string }>();
-  const { days, state, open, setOpen, move, retry, offline, queued } =
+  const { days, state, open, setOpen, move, reorder, retry, offline, queued } =
     useWeekSchedule(userId);
   const [source, setSource] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<string | null>(null);
@@ -111,6 +111,8 @@ export default function WeekPage() {
                   <DayRow
                     key={key}
                     highlighted={highlight === key}
+                    canReorder={state === 'ready' && !offline && queued === 0}
+                    onReorder={reorder}
                     handle={
                       <DayHandle
                         weekday={name}
