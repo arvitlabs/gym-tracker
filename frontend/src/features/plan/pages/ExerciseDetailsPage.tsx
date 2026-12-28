@@ -1,3 +1,4 @@
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useEffect, useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router';
 import { Video } from 'lucide-react';
@@ -18,6 +19,7 @@ const sectionNames: Record<string, string> = {
 export default function ExerciseDetailsPage() {
   const { userId } = useOutletContext<{ userId: string }>();
   const { itemId = '' } = useParams();
+  const online = useOnlineStatus();
   const [data, setData] = useState<ExerciseDetails>();
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -72,6 +74,15 @@ export default function ExerciseDetailsPage() {
         <Video aria-hidden className="mx-auto size-8" />
         <p>Exercise video coming later</p>
       </div>
+      {!online && (
+        <p
+          role="status"
+          className="rounded-xl border border-workout-border bg-panel-workout p-3"
+        >
+          Offline · Saved exercise and current targets. Connect to change
+          progression.
+        </p>
+      )}
       <header className="grid gap-2">
         <p className="text-caption text-workout-accent">
           {data.focus} · {sectionNames[data.section] ?? data.section}

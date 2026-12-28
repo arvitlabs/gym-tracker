@@ -457,6 +457,7 @@ test('reset asks for confirmation and loads the recommended plan', async ({
 
 test('exercise progression saves per-set targets and exercise stages use a separate confirmation', async ({
   page,
+  context,
 }) => {
   const week = await setup(page);
   const exercise = {
@@ -594,6 +595,23 @@ test('exercise progression saves per-set targets and exercise stages use a separ
   expect(saved.currentTargetId).toBe(saved.targets[1].id);
   await page.reload();
   await expect(page.getByLabel('Weight (kg)').first()).toHaveValue('15');
+  await page.getByLabel('Weight (kg)').first().fill('17.5');
+  await context.setOffline(true);
+  await expect(page.getByLabel('Weight (kg)').first()).toBeDisabled();
+  await expect(
+    page.getByRole('button', { name: 'Add next target', exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole('button', { name: 'Save progression', exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.getByText(/Connect to the internet to edit progression/),
+  ).toBeVisible();
+  await context.setOffline(false);
+  await expect(
+    page.getByRole('button', { name: 'Save progression', exact: true }),
+  ).toBeEnabled();
+  await expect(page.getByLabel('Weight (kg)').first()).toHaveValue('17.5');
   await page.getByRole('link', { name: 'Back', exact: true }).click();
   await expect(page).toHaveURL(/\/plan\/exercises\/press$/);
   await page
@@ -611,4 +629,81 @@ test('exercise progression saves per-set targets and exercise stages use a separ
     page.getByRole('heading', { name: 'Flat dumbbell press', exact: true }),
   ).toBeVisible();
   expect(advanced).toBe(1);
+});
+
+test('saved plan survives offline refresh and navigation, while progression stays online-only', async ({
+  page,
+  context,
+}) => {
+  const week = await setup(page);
+  week.days[0].sections = [
+    {
+      id: 'main',
+      name: 'MAIN',
+      items: [
+        {
+          id: 'press',
+          exercise: {
+            id: 'exercise-1',
+            name: 'Machine chest press',
+            targetType: 'WEIGHT_REPS',
+            instructions: ['Press smoothly.'],
+            commonMistakes: [],
+          },
+          dose: { targetSets: [{ reps: 10, weightKg: '12.5' }] },
+          stage: {
+            position: 1,
+            restSec: 120,
+            effort: 'Controlled',
+            notes: null,
+          },
+        },
+      ],
+    },
+  ];
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: /Monday Chest/ }),
+  ).toBeVisible();
+  let progressionRequests = 0;
+  await page.route('**/api/plans/active/items/*/progression', (route) => {
+    progressionRequests++;
+    return route.abort();
+  });
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Retry', exact: true }).click();
+  await expect(handle(page, 'Monday')).toBeEnabled();
+  await choose(page, 'Monday', 'Tuesday');
+  await expect(page.getByText(/Pending sync \(1\)/)).toBeVisible();
+  for (const tab of ['Today', 'Profile', 'Today']) {
+    await page.getByRole('link', { name: tab, exact: true }).click();
+    await page.getByRole('link', { name: 'Plan', exact: true }).click();
+    await expect(
+      page.getByRole('button', { name: /Tuesday Chest/ }),
+    ).toBeVisible();
+    await expect(page.getByText(/Pending sync \(1\)/)).toBeVisible();
+  }
+  await page
+    .getByRole('link', { name: /^Machine chest press/ })
+    .first()
+    .click();
+  await expect(
+    page.getByRole('heading', { name: 'Machine chest press', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText('10 reps @ 12.5 kg', { exact: true }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: /Exercise progression/ }).click();
+  await expect(
+    page.getByText(/Connect to the internet to edit progression/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Add next target', exact: true }),
+  ).toHaveCount(0);
+  expect(progressionRequests).toBe(0);
+  await page.getByRole('link', { name: 'Plan', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: /Tuesday Chest/ }),
+  ).toBeVisible();
+  await expect(handle(page, 'Tuesday')).toBeEnabled();
 });

@@ -1,3 +1,4 @@
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import LinearProgress from '@mui/material/LinearProgress';
 import { useState } from 'react';
 import { useOutletContext, useParams } from 'react-router';
@@ -16,6 +17,7 @@ import ProgressionTarget from '../components/ProgressionTarget';
 export default function ExerciseProgressionPage() {
   const { userId } = useOutletContext<{ userId: string }>();
   const { itemId = '' } = useParams();
+  const online = useOnlineStatus();
   const { data, setData, error, setError, reload } = useExerciseProgression(
     userId,
     itemId,
@@ -31,6 +33,15 @@ export default function ExerciseProgressionPage() {
     data && ['WEIGHT_REPS', 'REPS', 'REPS_PER_SIDE'].includes(data.targetType);
   return (
     <main className="mx-auto grid w-full max-w-lg gap-4 p-5 text-body">
+      {!online && (
+        <p
+          role="status"
+          className="rounded-xl border border-workout-border bg-panel-workout p-4"
+        >
+          Connect to the internet to edit progression or add targets. Your saved
+          plan keeps its current exercise targets.
+        </p>
+      )}
       {error && (
         <div role="alert" className="grid gap-3">
           <p>{error}</p>
@@ -39,7 +50,9 @@ export default function ExerciseProgressionPage() {
           </Button>
         </div>
       )}
-      {!data && !error && <p role="status">Loading exercise progression…</p>}
+      {!data && !error && online && (
+        <p role="status">Loading exercise progression…</p>
+      )}
       {data && (
         <>
           <div>
@@ -161,7 +174,7 @@ export default function ExerciseProgressionPage() {
                     )
                   }
                   weighted={data.targetType === 'WEIGHT_REPS'}
-                  disabled={saving}
+                  disabled={saving || !online}
                   onChange={(changed) =>
                     setData({
                       ...data,
@@ -193,7 +206,7 @@ export default function ExerciseProgressionPage() {
                 type="button"
                 variant="outline"
                 className="min-h-12 border-dashed border-workout-accent bg-transparent text-body text-workout-accent"
-                disabled={saving || data.targets.length >= 30}
+                disabled={saving || !online || data.targets.length >= 30}
                 onClick={() => {
                   const last = data.targets.at(-1)!;
                   const target = {
@@ -214,7 +227,7 @@ export default function ExerciseProgressionPage() {
               <Button
                 type="button"
                 variant="outline"
-                disabled={saving || data.targets.length >= 30}
+                disabled={saving || !online || data.targets.length >= 30}
                 className="min-h-12 bg-transparent text-body"
                 onClick={() => setConfirmDefault(true)}
               >
@@ -230,8 +243,10 @@ export default function ExerciseProgressionPage() {
                   </DialogDescription>
                   <Button
                     type="button"
+                    disabled={saving || !online}
                     className="min-h-12"
                     onClick={() => {
+                      if (!navigator.onLine) return;
                       const target = {
                         id: crypto.randomUUID(),
                         sessionsToStay: 4,
@@ -265,7 +280,7 @@ export default function ExerciseProgressionPage() {
               <div className="sticky bottom-0 -mx-5 border-t border-workout-border bg-workout px-5 py-3">
                 <Button
                   type="submit"
-                  disabled={saving}
+                  disabled={saving || !online}
                   className="min-h-12 w-full bg-workout-accent text-body text-[#1A0E06]"
                 >
                   {saving ? 'Saving…' : 'Save progression'}

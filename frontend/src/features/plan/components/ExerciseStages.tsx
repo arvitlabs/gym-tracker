@@ -1,3 +1,4 @@
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useState } from 'react';
 import { useOutletContext } from 'react-router';
 import { toast } from 'sonner';
@@ -23,6 +24,7 @@ export default function ExerciseStages({
     userId,
     itemId,
   );
+  const online = useOnlineStatus();
   const [confirm, setConfirm] = useState(false);
   const [saving, setSaving] = useState(false);
   const track = data?.track;
@@ -40,7 +42,12 @@ export default function ExerciseStages({
           </Button>
         </div>
       )}
-      {!data && !error && <p role="status">Loading exercise stages…</p>}
+      {!online && (
+        <p role="status">Connect to review or change exercise stages.</p>
+      )}
+      {!data && !error && online && (
+        <p role="status">Loading exercise stages…</p>
+      )}
       {data && !track && (
         <p>No exercise stages are configured for this exercise.</p>
       )}
@@ -75,7 +82,7 @@ export default function ExerciseStages({
             <Button
               type="button"
               className="h-auto min-h-12 whitespace-normal border border-workout-accent bg-transparent text-body text-workout-accent"
-              disabled={saving}
+              disabled={saving || !online}
               onClick={() => setConfirm(true)}
             >
               Review next exercise stage · {next.name}
@@ -101,7 +108,7 @@ export default function ExerciseStages({
           </DialogDescription>
           <Button
             type="button"
-            disabled={saving}
+            disabled={saving || !online}
             className="h-auto min-h-12 whitespace-normal bg-workout-accent text-body text-[#1A0E06]"
             onClick={async () => {
               if (!track || !next || saving) return;
@@ -133,7 +140,7 @@ export default function ExerciseStages({
           <Button
             type="button"
             variant="outline"
-            disabled={saving}
+            disabled={saving || !online}
             className="min-h-12 bg-transparent text-body"
             onClick={() => setConfirm(false)}
           >

@@ -63,7 +63,8 @@ export default function RequireSession({
     account?.offline &&
     pathname !== '/plan' &&
     pathname !== '/profile' &&
-    pathname !== '/home'
+    pathname !== '/home' &&
+    !/^\/plan\/exercises\/[^/]+(?:\/progression)?$/.test(pathname)
   )
     return <Navigate to="/plan" replace />;
   if (mode === 'entry')

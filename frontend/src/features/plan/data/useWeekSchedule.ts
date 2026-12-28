@@ -30,6 +30,7 @@ export function useWeekSchedule(userId: string) {
   const [attempt, setAttempt] = useState(0);
   const retryRequest = useRef<SwapRequest | null>(null);
   const mounted = useRef(false);
+  const mustReconcile = useRef(false);
 
   function failed(err: unknown, writing: boolean) {
     const status = err instanceof AccountApiError ? err.status : 0;
@@ -44,11 +45,12 @@ export function useWeekSchedule(userId: string) {
           ? 'Your schedule changed on another device. Review the updated week and try again.'
           : 'Could not apply the move. Refreshing your week.',
       );
-      reload();
+      reload(true);
     } else setState(writing ? 'retry-write' : 'retry-read');
   }
 
-  function reload() {
+  function reload(reconcile = false) {
+    mustReconcile.current ||= reconcile;
     setState('refreshing');
     setAttempt((n) => n + 1);
   }
@@ -58,13 +60,14 @@ export function useWeekSchedule(userId: string) {
     let active = true;
     pending.current ??= readSchedule(
       userId,
-      attempt ? 'refresh' : 'open',
+      mustReconcile.current ? 'reconcile' : attempt ? 'refresh' : 'open',
     ).finally(() => {
       pending.current = null;
     });
     pending.current
       .then((result) => {
         if (!active || !result) return;
+        if (!result.offline) mustReconcile.current = false;
         setOffline(result.offline);
         setQueued(result.queued);
         if (result.conflict)
@@ -141,7 +144,7 @@ export function useWeekSchedule(userId: string) {
           request.to.slice(1).toLowerCase() +
           '.',
       );
-      reload();
+      reload(true);
     } catch (err) {
       if (!mounted.current) return;
       if (request.targetDayId && networkFailure(err))
@@ -212,14 +215,14 @@ export function useWeekSchedule(userId: string) {
         itemIds,
       });
       toast.success('Exercise order saved.');
-      reload();
+      reload(true);
     } catch (err) {
       toast.error(
         err instanceof AccountApiError && err.status === 409
           ? 'Your plan changed on another device. Review the updated week.'
           : 'Could not confirm the exercise order. Refreshing your week.',
       );
-      reload();
+      reload(true);
     }
   }
 
@@ -238,7 +241,7 @@ export function useWeekSchedule(userId: string) {
       );
     }
     setOpen(null);
-    reload();
+    reload(true);
   }
 
   function retry() {

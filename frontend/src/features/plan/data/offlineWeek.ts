@@ -58,7 +58,7 @@ async function acknowledge(userId: string, requestId: string) {
 
 async function fetchSchedule(
   userId: string,
-  mode: 'open' | 'refresh' | 'sync' = 'open',
+  mode: 'open' | 'refresh' | 'sync' | 'reconcile' = 'open',
 ) {
   const saved = await db.weeks.get(userId);
   if (mode === 'sync' && !saved?.outbox.length) return;
@@ -69,7 +69,7 @@ async function fetchSchedule(
     offline: true,
     conflict: false,
   });
-  if (!navigator.onLine && saved && mode !== 'refresh') return local(saved);
+  if (!navigator.onLine && saved && mode !== 'reconcile') return local(saved);
   let conflict = false;
   try {
     for (const request of queued) {
@@ -101,12 +101,16 @@ async function fetchSchedule(
   } catch (err) {
     if (err instanceof AccountApiError && err.status === 404)
       await db.weeks.delete(userId);
-    if (saved && mode !== 'refresh' && !conflict && networkFailure(err)) {
+    if (saved && mode !== 'reconcile' && !conflict && networkFailure(err)) {
       const latest = await db.weeks.get(userId);
       if (latest) return local(latest);
     }
     throw err;
   }
+}
+
+export function savedWeek(userId: string) {
+  return db.weeks.get(userId).then((row) => row?.week);
 }
 
 export function hasPendingMoves(userId: string) {
@@ -118,10 +122,14 @@ const syncing = new Map<string, ReturnType<typeof fetchSchedule>>();
 
 export function readSchedule(
   userId: string,
-  mode: 'open' | 'refresh' | 'sync' = 'open',
+  mode: 'open' | 'refresh' | 'sync' | 'reconcile' = 'open',
 ): ReturnType<typeof fetchSchedule> {
   const pending = syncing.get(userId);
   if (pending) {
+    if (mode === 'reconcile')
+      return pending
+        .catch(() => undefined)
+        .then(() => readSchedule(userId, mode));
     if (mode === 'sync') return pending;
     return pending.then((result) => result ?? readSchedule(userId, mode));
   }
