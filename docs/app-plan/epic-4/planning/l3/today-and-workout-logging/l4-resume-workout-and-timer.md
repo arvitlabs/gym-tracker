@@ -1,0 +1,34 @@
+# L4 — Resume the active workout and its timer
+
+**ID** GT-06.06
+
+**Parent** [L3 — Today and workout logging](l3-today-and-workout-logging.md)
+
+**Board issue type** Task
+
+**Status** Todo
+
+**Iteration** Sprint 3 (December 17–30, 2026)
+
+**Priority** Medium
+
+**Estimate** 3 focused hours, draft for sprint sizing.
+
+**Area** Frontend and backend as needed for this outcome.
+
+**Scope** Expose Resume from Today and keep one session timer while moving between app screens. Use recorded activity/timing according to GT-06.01. Reload and offline persistence are implemented in GT-07.03; older-day abandonment follows GT-07.01.
+
+**Depends on** GT-06.03 and GT-06.04.
+
+## Acceptance criteria
+
+- Given the user leaves an active workout for another app screen, when they choose Resume, then the same session opens with its logged sets.
+- Given the user navigates repeatedly, when the timer renders, then it belongs to the single session and navigation does not create additional timers.
+
+## Verification
+
+Verify the criteria through normal app/API entry points. Add acceptance and relevant risk checks with implementation. For UI work, match the current prototype and accepted updates, reuse shared controls and typography, and inspect 320px, 390px, and desktop widths. Decision tasks produce an accepted decision record.
+
+[Current spec](../../../../epic-1/Gym-Tracker-Spec-v3.md) · [Current decisions](../../../../epic-3/epic-3-decisions.md) · [Risk review](../../../../epic-3/epic-3-risk-review.md) · [Prototype change checklist](../../../../epic-2/prototype/v3-update-checklist.md)
+
+**GitHub issue** https://github.com/arvitlabs/gym-tracker/issues/50
