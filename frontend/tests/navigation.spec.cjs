@@ -52,6 +52,7 @@ test('protected links resume after login and tabs share one layout until sign-ou
   await page.goBack();
   await expect(page.getByText(/no active plan/i)).toBeVisible();
   await bar.getByText('Today').click();
+  await bar.getByText('Profile').click();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/log-in$/);
   await page.goBack();
@@ -108,6 +109,11 @@ test('onboarding keeps answers in the shared page layout and opens Today after p
   let destination = '/onboarding';
   await page.route('**/api/accounts/*', (r) =>
     r.fulfill({ json: account(destination) }),
+  );
+  await page.route('**/api/plans/active/week?schedule=true', (r) =>
+    r.fulfill({
+      json: { success: true, data: { planId: 'plan', version: 1, days: [] } },
+    }),
   );
   await page.route('**/api/onboarding/plan', (r) => {
     destination = '/home';

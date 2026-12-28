@@ -4,6 +4,7 @@ import WeekSync from './features/plan/components/WeekSync';
 import AppLayout from './components/layout/AppLayout';
 import AccountSummary from './features/account/pages/AccountSummary';
 import WeekPage from './features/plan/pages/WeekPage';
+import TodayPage from './features/today/pages/TodayPage';
 import SavedPlanPage from './features/onboarding/pages/SavedPlanPage';
 import PageLayout from './components/layout/PageLayout';
 import SignUpPage from './features/account/pages/SignUpPage';
@@ -147,7 +148,7 @@ export const router = createBrowserRouter([
         children: [
           {
             path: '/home',
-            element: <AccountSummary />,
+            element: <TodayPage />,
             handle: { title: 'Today' },
           },
           { path: '/plan', element: <WeekPage /> },
