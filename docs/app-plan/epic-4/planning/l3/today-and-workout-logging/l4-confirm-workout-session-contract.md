@@ -6,7 +6,7 @@
 
 **Board issue type** Task
 
-**Status** Todo
+**Status** Done
 
 **Iteration** Sprint 3 (December 17–30, 2026)
 
@@ -32,3 +32,7 @@ Verify the criteria through normal app/API entry points. Add acceptance and rele
 [Current spec](../../../../epic-1/Gym-Tracker-Spec-v3.md) · [Current decisions](../../../../epic-3/epic-3-decisions.md) · [Risk review](../../../../epic-3/epic-3-risk-review.md) · [Prototype change checklist](../../../../epic-2/prototype/v3-update-checklist.md)
 
 **GitHub issue** https://github.com/arvitlabs/gym-tracker/issues/45
+
+## Contract review
+
+The [workout session contract draft](../../../../epic-3/workout-session-contract.md) records the implemented baseline, schema gaps, required screen updates and the accepted logging, time-zone, timer and rest-day choices. The user accepted suggestion-only rest-day walking. Timer and reps-only controls have been updated in the prototype. Production implementation and lifecycle dependencies are listed in the contract.

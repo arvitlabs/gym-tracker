@@ -16,7 +16,7 @@
 
 **Area** Frontend and backend as needed for this outcome.
 
-**Scope** Expose Resume from Today and keep one session timer while moving between app screens. Use recorded activity/timing according to GT-06.01. Reload and offline persistence are implemented in GT-07.03; older-day abandonment follows GT-07.01.
+**Scope** Expose Resume from Today and keep one session timer while moving between app screens. Pause when leaving the active workout screen or hiding the app and resume on returning, as accepted in GT-06.01. Save accumulated active duration separately from start/end timestamps. Reload and offline persistence are implemented in GT-07.03; older-day abandonment follows GT-07.01.
 
 **Depends on** GT-06.03 and GT-06.04.
 
@@ -24,6 +24,8 @@
 
 - Given the user leaves an active workout for another app screen, when they choose Resume, then the same session opens with its logged sets.
 - Given the user navigates repeatedly, when the timer renders, then it belongs to the single session and navigation does not create additional timers.
+- Given the app is hidden or the user is on another screen, the timer stays paused and excludes that interval from the active duration.
+- Given the user returns to the visible active workout screen, the same timer resumes from its accumulated active duration.
 
 ## Verification
 

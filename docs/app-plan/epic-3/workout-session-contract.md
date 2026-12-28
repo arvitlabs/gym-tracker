@@ -1,0 +1,110 @@
+# GT-06.01 — Workout session contract review
+
+Status — Accepted for GT-06.01. Offline lifecycle and upload decisions continue in GT-07.01.
+
+Reviewed against the current Prisma schema, the GT-03 plan resolver and progression APIs, the December specification and decisions, the earlier workout-history rules, and prototype screens 11–15. The user accepted the logging, time-zone, pause/resume timer and rest-day rules recorded below. The implementation plan identifies dependencies for subsequent tasks.
+
+## Settled baseline
+
+- Start with the five-day gym plan and unflagged shared warm-ups and cool-downs. Every new muscle track starts at exercise Stage 1. Home content and personalization remain later work.
+- Keep the two accepted concepts separate. Exercise progression contains editable per-set targets for one exercise. Exercise stages select the exercise in a muscle/location track.
+- Resolve the user's current weekday assignments, section order, exercise stages and selected progression targets. Use the same feature-owned resolver that supplies Plan.
+- Preserve exercise progression independently of the plan. Plan resets archive arrangements while keeping progression and completed history.
+- Progression changes and exercise-stage changes require a connection. Saved workout targets remain usable offline once the workout availability work is implemented.
+- Show explicit loading, failed-read recovery and missing-plan actions. Server authorization scopes every protected read and write to the authenticated account.
+
+## Accepted product decisions
+
+- Main exercises without weights record actual reps and completion. Shared warm-ups and stretches record completion only.
+- Capture the phone’s IANA time zone at Start and keep it for the session, including when the phone’s time zone changes later.
+- Pause the timer when the user leaves the active workout screen or hides the app. Resume the same timer on returning. Keep recorded activity intact during the pause.
+- Save durationSeconds as accumulated active timer time. startedAt and endedAt describe the full chronological span and can differ from that active duration.
+
+## Rest-day walking
+
+Walking is a suggestion only for the first release. Today shows a walking recommendation, with no Start-walking session or recorded walking workout. Rest days keep their current structure without a synthetic PlanDay row.
+
+## Timer implementation contract
+
+The draft owns accumulated active milliseconds, the current running-interval start timestamp and paused/running state. Account for the interval once before pausing, then clear its start timestamp. Resuming begins a new interval without adding the time spent away. Render the display from this single session state.
+
+Navigating to another app screen, including the workout list or exercise details, pauses the timer. Returning to the active workout screen resumes it if the app is visible. Hidden/background tabs remain paused. Navigation, visibility changes and repeated Resume actions must not create duplicate timers or count an interval twice.
+
+Reload and app-termination recovery follow GT-07.01/GT-07.03. These tasks must preserve the last saved active duration rather than reconstructing it as the entire elapsed span since startedAt.
+
+## Session snapshot
+
+At Start, construct one account-owned session snapshot with a client-generated UUID.
+
+| Area | Fields and ownership |
+| --- | --- |
+| Session identity | Session ID, authenticated user ID, active plan ID and source personal PlanDay ID |
+| Workout context | Selected location, day focus, source weekday and resolved section order |
+| Timing | startedAt as an absolute timestamp, captured phone IANA timeZone and accumulated active timer duration |
+| Exercise identity | Stable source PlanItem ID, actual exercise ID, name and primary/secondary muscle snapshot |
+| Exercise stage | TrackStage ID when applicable, preserving the exercise chosen when the session started |
+| Progression target | ExerciseStage ID when a saved target exists, preserving its independent user/exercise ownership |
+| Prescription | Full displayed dose, target type and logging method. Copy per-set reps and optional kg separately from actual values. |
+| Recorded activity | Stable workout-exercise and set IDs, actual values, doneAt and activityDate derived from doneAt in the captured session time zone |
+| Final result | endedAt, durationSeconds and retained recorded activity. Completion and sync lifecycle are resolved in GT-07.01. |
+
+The source PlanItem ID identifies the workout slot. The actual exercise ID identifies the exercise resolved for this session. Both are needed when the track later advances.
+
+For an exercise with no saved progression, Start must establish a stable default target before granting progression credit. The current progression GET generates a temporary default target ID and does not save it. Start must not treat that temporary ID as an existing persisted target. Decide the online initialization and offline first-start equivalent together with GT-07.01.
+
+## Changes during a workout
+
+Use stable item and target IDs instead of array positions.
+
+- Reordering changes the session's visible sequence. Retain completed sets, target snapshots and actual values.
+- Editing a progression target leaves completed set targets intact. Upcoming uncompleted sets receive the accepted new targets.
+- Selecting another exercise stage preserves completed exercise activity. The exact handling of the unfinished portion must be agreed in the session lifecycle review before enabling that action during a workout.
+- Replacing the active workout requires a discard-progress confirmation. It cannot silently create a second active draft.
+- A plan reset preserves completed history. An existing session must retain its source plan/day references, even when that plan is archived.
+
+Reload, account switching, offline first-start, abandonment and cross-device behavior belong to GT-07.01/GT-07.03. The existing finalized-only Workout table remains the implemented baseline while those choices are pending.
+
+## Proposed schema and migration work
+
+1. Add Workout.location. Backfill from each workout's referenced Plan.template.location before making it required. Keep historical values independent of future profile changes.
+2. Add nullable WorkoutExercise.sourcePlanItemId with a restricted PlanItem relation. Existing historical rows retain null where the original slot cannot be established. Validate new source items against the workout's source day/template.
+3. Add a REPS member to LoggingMethod and update the session resolver and relevant seed mapping. Main reps-only exercises use actual reps and completion. Warm-up/cool-down completion behavior is selected by the section.
+4. Preserve the existing WorkoutExercise.stageId and trackStageId, per-set target/actual columns, targetSnapshot, timeZone, doneAt and activityDate. These already provide the basic history fields.
+5. Active-session persistence changes depend on GT-07.01. Do not add an active status to finalized Workout rows before that review. Rest-day walking requires no source/session migration in this release.
+
+Create the location, source-item and reps-only migrations with their dependent implementation tasks. Additional lifecycle migrations follow the GT-07.01 persistence review. Schema and data changes require a reviewed migration and representative-data verification.
+
+## Prototype and screen changes required
+
+| Screen | Accepted direction and pending adjustments |
+| --- | --- |
+| 11 Today | Load the real scheduled workout and resolved exercise targets. Show Start or Resume. Keep Gym available and explain Home availability. Show walking guidance without a recordable session on rest days. |
+| 12 Active workout | Use the real sections and snapshot exercises. Show accepted actual-value controls by logging method, captured location, one timer that pauses away from the screen, and clear done states. |
+| 13 Workout list | Show the same session snapshot and recorded progress, with navigation back to the selected item. |
+| 14 Workout summary | Summarize recorded activity from the completed session. Streaks, best lifts and the animated body map remain separate pending product/provider work. |
+| 15 Exercise details | Reuse the implemented details page and its distinct progression and exercise-stage actions. Preserve workout context on Back when the entry point is an active session. |
+
+The prototype retains sample exercises, sample streaks and static summary values. They are visual references. Implemented screens must use real account/session data and truthful empty states.
+
+## Acceptance examples for implementation
+
+- Swapping the scheduled weekdays before Start changes which workout Today shows.
+- Changing a target before Start changes the new session prescription.
+- Changing a target after completing a set keeps that completed set's original target and actual values.
+- A completed set at 0 kg remains distinct from an unset weight.
+- Reopening a workout list resumes the same session and timer.
+- Advancing a track after a finalized workout leaves its recorded exercise and target references intact.
+- A user cannot read, edit or upload another account's session.
+- A session started in one time zone retains that zone even if the phone’s zone changes before Finish. Derive each activity date from its timestamp in the captured session zone.
+- Completing sets on both sides of midnight preserves their respective activity dates in the session zone. Workout-day qualification remains a separate progress-rule dependency.
+- Two minutes on the workout screen, five minutes away, then three more minutes on the workout screen produces five minutes of active duration across ten minutes of wall-clock time.
+- Leaving and returning repeatedly preserves one session, its logged sets and its accumulated timer.
+- On a rest day, Today shows walking guidance without creating a workout or offering a walking-session Start action.
+
+## Rules consulted
+
+React feature boundaries and routing ownership, NestJS feature/application boundaries, Prisma model and history-reference integrity, and runtime/business validation. Existing project decisions govern the draft rules.
+
+## Prototype verification
+
+The active-workout prototype now starts its timer at zero, pauses on leaving the screen, pauses when hidden, and resumes the same accumulated duration on return. Main reps-only entries show reps and completion controls without weight fields. Warm-up/cool-down entries retain their completion controls. These are prototype behaviors. Production workout implementation follows GT-06.02–GT-06.08.
