@@ -6,7 +6,7 @@
 
 **Board issue type** Task
 
-**Status** Todo
+**Status** Done
 
 **Iteration** Sprint 3 (December 17–30, 2026)
 
@@ -30,6 +30,8 @@
 ## Verification
 
 Verify the criteria through normal app/API entry points. Add acceptance and relevant risk checks with implementation. For UI work, match the current prototype and accepted updates, reuse shared controls and typography, and inspect 320px, 390px, and desktop widths. Decision tasks produce an accepted decision record.
+
+The active workout now logs actual reps and kg per set in the account-owned phone draft, with 0 kg distinct from an unset value. Reps-only exercises omit weight; warm-up and cool-down movements use a completion toggle. Users can add or delete sets. Invalid entries show field errors without replacing valid saved activity. The controls follow the workout prototype and use existing shadcn inputs and buttons. Browser coverage checks logging, reload, invalid values, 0 kg, and 320px/390px/desktop reflow. Final upload remains in GT-07.
 
 [Current spec](../../../../epic-1/Gym-Tracker-Spec-v3.md) · [Current decisions](../../../../epic-3/epic-3-decisions.md) · [Risk review](../../../../epic-3/epic-3-risk-review.md) · [Prototype change checklist](../../../../epic-2/prototype/v3-update-checklist.md)
 

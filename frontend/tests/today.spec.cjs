@@ -210,6 +210,124 @@ test('Start snapshots one workout, and Resume reopens it after reload', async ({
   expect((await savedDraft(page)).id).toBe(first.id);
 });
 
+test('logs actual sets and completion-only movements in the phone draft', async ({
+  page,
+}) => {
+  const logWeek = {
+    ...week,
+    days: week.days.map((day) => ({
+      ...day,
+      sections: day.sections.map((section) => {
+        if (section.name === 'WARMUP')
+          return {
+            ...section,
+            items: [
+              {
+                id: 'warmup-slot',
+                exercise: {
+                  id: 'warmup-exercise',
+                  name: 'Cat-cow',
+                  targetType: 'REPS',
+                },
+                dose: { reps: 10 },
+                stage: null,
+              },
+            ],
+          };
+        if (section.name === 'MAIN')
+          return {
+            ...section,
+            items: [
+              section.items[0],
+              {
+                id: 'crunch-slot',
+                targetId: 'saved-crunch-target',
+                exercise: {
+                  id: 'crunch-exercise',
+                  name: 'Crunches',
+                  targetType: 'REPS',
+                },
+                dose: { targetSets: [{ reps: 15, weightKg: null }] },
+                stage: null,
+              },
+            ],
+          };
+        return section;
+      }),
+    })),
+  };
+  await openToday(page, () => ({ json: { success: true, data: logWeek } }));
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await expect(page.getByRole('heading', { name: 'Cat-cow' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Mark as done' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Mark as done' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Done', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Machine chest press' }),
+  ).toBeVisible();
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  await page.getByRole('spinbutton', { name: 'Set 1 reps' }).fill('-2');
+  await expect(
+    page.getByText('Enter a whole number of reps above zero.'),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Log set 1' }).click();
+  expect(
+    (await savedDraft(page)).sections[1].items[0].sets[0].doneAt,
+  ).toBeNull();
+  await page.getByRole('spinbutton', { name: 'Set 1 reps' }).fill('8');
+  await page.getByRole('spinbutton', { name: 'Set 1 weight in kg' }).fill('0');
+  await page.getByRole('button', { name: 'Log set 1' }).click();
+  await expect(page.getByRole('button', { name: 'Unlog set 1' })).toBeVisible();
+  await expect
+    .poll(
+      async () =>
+        (await savedDraft(page)).sections[1].items[0].sets[0].actualWeightKg,
+    )
+    .toBe('0');
+  await page.getByRole('spinbutton', { name: 'Set 1 weight in kg' }).fill('-1');
+  await expect(
+    page.getByText('Enter a weight from 0 to 99999.99 kg.'),
+  ).toBeVisible();
+  expect(
+    (await savedDraft(page)).sections[1].items[0].sets[0].actualWeightKg,
+  ).toBe('0');
+  await page.getByRole('spinbutton', { name: 'Set 1 weight in kg' }).fill('0');
+  await page.getByRole('button', { name: 'Add set' }).click();
+  await expect(
+    page.getByRole('spinbutton', { name: 'Set 2 reps' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Delete set 2' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('heading', { name: 'Crunches' })).toBeVisible();
+  await expect(page.getByRole('spinbutton', { name: /weight/i })).toHaveCount(
+    0,
+  );
+  await page.getByRole('spinbutton', { name: 'Set 1 reps' }).fill('17');
+  await page.getByRole('button', { name: 'Log set 1' }).click();
+  await page.getByRole('link', { name: 'Pause and exit' }).click();
+  await page.reload();
+  await page.getByRole('button', { name: 'Resume workout' }).click();
+  await expect(page.getByRole('heading', { name: 'Crunches' })).toBeVisible();
+  const saved = await savedDraft(page);
+  expect(saved.sections[0].items[0].doneAt).not.toBeNull();
+  expect(saved.sections[1].items[0].sets[0].actualReps).toBe(8);
+  expect(saved.sections[1].items[0].sets[0].targetWeightKg).toBe('12.5');
+  expect(saved.sections[1].items[0].sets[0].actualWeightKg).toBe('0');
+  expect(saved.sections[1].items[0].doneAt).not.toBeNull();
+  expect(saved.sections[1].items[1].sets[0].actualReps).toBe(17);
+  expect(saved.sections[1].items[1].sets[0].actualWeightKg).toBeNull();
+});
+
 test('An offline first start keeps a local target snapshot without saving progression', async ({
   page,
   context,

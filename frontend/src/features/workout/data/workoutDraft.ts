@@ -2,7 +2,7 @@ import type { Movement, Week, WorkoutDay } from '../../plan/data/week';
 
 export type LoggingMethod = 'REPS_WEIGHT' | 'REPS' | 'DONE_ONLY';
 
-type WorkoutSetDraft = {
+export type WorkoutSetDraft = {
   id: string;
   position: number;
   targetReps: number | null;
@@ -143,4 +143,10 @@ export function currentWorkoutExercise(draft: WorkoutDraft) {
     .flatMap((section) => section.items)
     .filter((item): item is WorkoutExerciseDraft => 'sourcePlanItemId' in item);
   return items.find((item) => item.id === draft.currentExerciseId) ?? items[0];
+}
+
+export function workoutExerciseDone(exercise: WorkoutExerciseDraft) {
+  return exercise.loggingMethod === 'DONE_ONLY'
+    ? exercise.doneAt !== null
+    : exercise.sets.length > 0 && exercise.sets.every((set) => set.doneAt);
 }

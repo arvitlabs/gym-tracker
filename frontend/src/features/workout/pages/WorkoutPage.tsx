@@ -2,14 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useOutletContext } from 'react-router';
 import {
   ArrowLeft,
+  Check,
   ChevronLeft,
   ChevronRight,
   Dumbbell,
   List,
   MapPin,
+  Plus,
   Trash2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
   Dialog,
   DialogContent,
@@ -22,11 +25,20 @@ import type { Account } from '../../account/data/session';
 import { target } from '../../plan/data/week';
 import {
   activeWorkout,
+  addWorkoutSet,
   discardWorkout,
+  removeWorkoutSet,
   saveActiveDuration,
+  saveWorkoutSet,
   selectWorkoutExercise,
+  toggleWorkoutItem,
 } from '../data/activeWorkout';
-import type { WorkoutDraft } from '../data/workoutDraft';
+import {
+  workoutExerciseDone,
+  type WorkoutDraft,
+  type WorkoutExerciseDraft,
+  type WorkoutSetDraft,
+} from '../data/workoutDraft';
 
 const labels: Record<string, string> = {
   WARMUP: 'Warm-up',
@@ -43,6 +55,44 @@ function clock(seconds: number) {
   );
 }
 
+type SetInputs = { reps: string; weight: string };
+
+function setInputs(set: WorkoutSetDraft): SetInputs {
+  return {
+    reps: String(set.actualReps ?? set.targetReps ?? ''),
+    weight: set.actualWeightKg ?? set.targetWeightKg ?? '',
+  };
+}
+
+function valuesFor(exercise: WorkoutExerciseDraft, inputs: SetInputs) {
+  const reps = inputs.reps.trim();
+  const weight = inputs.weight.trim();
+  const errors: { reps?: string; weight?: string } = {};
+  if (
+    reps &&
+    (!/^\d+$/.test(reps) ||
+      !Number.isSafeInteger(Number(reps)) ||
+      Number(reps) < 1)
+  )
+    errors.reps = 'Enter a whole number of reps above zero.';
+  if (
+    exercise.loggingMethod === 'REPS_WEIGHT' &&
+    weight &&
+    !/^(?:0|[1-9]\d{0,4})(?:\.\d{1,2})?$/.test(weight)
+  )
+    errors.weight = 'Enter a weight from 0 to 99999.99 kg.';
+  return {
+    values: {
+      reps: reps && !errors.reps ? Number(reps) : null,
+      weightKg:
+        exercise.loggingMethod === 'REPS_WEIGHT' && weight && !errors.weight
+          ? weight
+          : null,
+    },
+    errors,
+  };
+}
+
 export default function WorkoutPage() {
   const { userId } = useOutletContext<Account>();
   const navigate = useNavigate();
@@ -53,6 +103,10 @@ export default function WorkoutPage() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [error, setError] = useState('');
   const [selectionError, setSelectionError] = useState('');
+  const [edits, setEdits] = useState<Record<string, SetInputs>>({});
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [loggingError, setLoggingError] = useState('');
+  const [saving, setSaving] = useState(false);
   const elapsed = useRef(0);
   const lastSaved = useRef(0);
   const started = useRef<number | null>(null);
@@ -155,6 +209,84 @@ export default function WorkoutPage() {
     });
   }
 
+  function changeSet(
+    exercise: WorkoutExerciseDraft,
+    set: WorkoutSetDraft,
+    field: keyof SetInputs,
+    value: string,
+  ) {
+    if (!draft) return;
+    const next = { ...(edits[set.id] ?? setInputs(set)), [field]: value };
+    setEdits((previous) => ({ ...previous, [set.id]: next }));
+    const parsed = valuesFor(exercise, next);
+    setFieldErrors((previous) => ({
+      ...previous,
+      [set.id + '-reps']: parsed.errors.reps ?? '',
+      [set.id + '-weight']: parsed.errors.weight ?? '',
+    }));
+    if (parsed.errors.reps || parsed.errors.weight) return;
+    setLoggingError('');
+    void saveWorkoutSet(userId, draft.id, exercise.id, set.id, parsed.values)
+      .then((updated) => setDraft(updated))
+      .catch(() => setLoggingError('Could not save this set. Try again.'));
+  }
+
+  async function logSet(exercise: WorkoutExerciseDraft, set: WorkoutSetDraft) {
+    if (!draft || saving) return;
+    const parsed = valuesFor(exercise, edits[set.id] ?? setInputs(set));
+    const errors = {
+      reps:
+        parsed.errors.reps ??
+        (set.doneAt || parsed.values.reps !== null
+          ? ''
+          : 'Enter actual reps before logging.'),
+      weight:
+        parsed.errors.weight ??
+        (set.doneAt ||
+        exercise.loggingMethod !== 'REPS_WEIGHT' ||
+        parsed.values.weightKg !== null
+          ? ''
+          : 'Enter actual weight before logging.'),
+    };
+    setFieldErrors((previous) => ({
+      ...previous,
+      [set.id + '-reps']: errors.reps,
+      [set.id + '-weight']: errors.weight,
+    }));
+    if (errors.reps || errors.weight) return;
+    setSaving(true);
+    setLoggingError('');
+    try {
+      setDraft(
+        await saveWorkoutSet(
+          userId,
+          draft.id,
+          exercise.id,
+          set.id,
+          parsed.values,
+          set.doneAt ? 'unlog' : 'log',
+        ),
+      );
+    } catch {
+      setLoggingError('Could not save this set. Try again.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function changeItem(action: () => Promise<WorkoutDraft>) {
+    if (saving) return;
+    setSaving(true);
+    setLoggingError('');
+    try {
+      setDraft(await action());
+    } catch {
+      setLoggingError('Could not save your workout. Try again.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <main className="min-h-dvh bg-workout pb-12 font-body text-workout-text">
       <header className="sticky top-0 z-10 border-b border-workout-border bg-workout px-4 pt-[env(safe-area-inset-top)]">
@@ -242,6 +374,162 @@ export default function WorkoutPage() {
                   'Complete this movement'}
               </p>
             </div>
+            {current.item.loggingMethod === 'DONE_ONLY' ? (
+              <Button
+                variant={current.item.doneAt ? 'default' : 'outline'}
+                aria-pressed={Boolean(current.item.doneAt)}
+                disabled={saving}
+                onClick={() =>
+                  void changeItem(() =>
+                    toggleWorkoutItem(userId, draft.id, current.item.id),
+                  )
+                }
+                className={`min-h-14 w-full border-workout-accent text-body font-bold ${current.item.doneAt ? 'bg-workout-accent text-[#1A0E06]' : 'bg-panel-workout text-workout-accent'}`}
+              >
+                <Check aria-hidden />
+                {current.item.doneAt ? 'Done' : 'Mark as done'}
+              </Button>
+            ) : (
+              <div className="space-y-2" aria-label="Log sets">
+                <div
+                  className={`grid items-center gap-1 px-1 text-label font-semibold text-workout-muted uppercase ${current.item.loggingMethod === 'REPS_WEIGHT' ? 'grid-cols-[28px_minmax(0,1fr)_minmax(0,1fr)_44px_44px]' : 'grid-cols-[28px_minmax(0,1fr)_44px_44px]'}`}
+                >
+                  <span className="text-center">Set</span>
+                  {current.item.loggingMethod === 'REPS_WEIGHT' && (
+                    <span>kg</span>
+                  )}
+                  <span>Reps</span>
+                  <span className="text-center">Done</span>
+                  <span />
+                </div>
+                {current.item.sets.map((set) => {
+                  const input = edits[set.id] ?? setInputs(set);
+                  const repsError = fieldErrors[set.id + '-reps'];
+                  const weightError = fieldErrors[set.id + '-weight'];
+                  const weighted = current.item.loggingMethod === 'REPS_WEIGHT';
+                  return (
+                    <div
+                      key={set.id}
+                      className="rounded-xl bg-panel-workout p-1"
+                    >
+                      <div
+                        className={`grid items-center gap-1 ${weighted ? 'grid-cols-[28px_minmax(0,1fr)_minmax(0,1fr)_44px_44px]' : 'grid-cols-[28px_minmax(0,1fr)_44px_44px]'}`}
+                      >
+                        <span className="text-center font-display text-body font-bold">
+                          {set.position}
+                        </span>
+                        {weighted && (
+                          <Input
+                            type="number"
+                            inputMode="decimal"
+                            step="0.01"
+                            min="0"
+                            aria-label={`Set ${set.position} weight in kg`}
+                            aria-invalid={Boolean(weightError)}
+                            aria-describedby={
+                              weightError ? set.id + '-weight-error' : undefined
+                            }
+                            value={input.weight}
+                            onChange={(event) =>
+                              changeSet(
+                                current.item,
+                                set,
+                                'weight',
+                                event.target.value,
+                              )
+                            }
+                            className="h-11 bg-workout px-2 text-body md:text-body"
+                          />
+                        )}
+                        <Input
+                          type="number"
+                          inputMode="numeric"
+                          step="1"
+                          min="1"
+                          aria-label={`Set ${set.position} reps`}
+                          aria-invalid={Boolean(repsError)}
+                          aria-describedby={
+                            repsError ? set.id + '-reps-error' : undefined
+                          }
+                          value={input.reps}
+                          onChange={(event) =>
+                            changeSet(
+                              current.item,
+                              set,
+                              'reps',
+                              event.target.value,
+                            )
+                          }
+                          className="h-11 bg-workout px-2 text-body md:text-body"
+                        />
+                        <Button
+                          size="icon"
+                          variant={set.doneAt ? 'default' : 'outline'}
+                          disabled={saving}
+                          aria-label={
+                            set.doneAt
+                              ? `Unlog set ${set.position}`
+                              : `Log set ${set.position}`
+                          }
+                          aria-pressed={Boolean(set.doneAt)}
+                          onClick={() => void logSet(current.item, set)}
+                          className={`size-11 border-workout-border ${set.doneAt ? 'bg-workout-accent text-[#1A0E06]' : 'bg-panel-workout text-workout-text'}`}
+                        >
+                          <Check aria-hidden />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          disabled={saving}
+                          aria-label={`Delete set ${set.position}`}
+                          onClick={() =>
+                            void changeItem(() =>
+                              removeWorkoutSet(
+                                userId,
+                                draft.id,
+                                current.item.id,
+                                set.id,
+                              ),
+                            )
+                          }
+                          className="size-11 text-workout-muted"
+                        >
+                          <Trash2 aria-hidden />
+                        </Button>
+                      </div>
+                      {weightError && (
+                        <p
+                          id={set.id + '-weight-error'}
+                          className="mt-1 text-body text-red-300"
+                        >
+                          {weightError}
+                        </p>
+                      )}
+                      {repsError && (
+                        <p
+                          id={set.id + '-reps-error'}
+                          className="mt-1 text-body text-red-300"
+                        >
+                          {repsError}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+                <Button
+                  variant="outline"
+                  disabled={saving}
+                  onClick={() =>
+                    void changeItem(() =>
+                      addWorkoutSet(userId, draft.id, current.item.id),
+                    )
+                  }
+                  className="min-h-11 w-full border-dashed border-workout-border bg-panel-workout text-body text-workout-text"
+                >
+                  <Plus aria-hidden /> Add set
+                </Button>
+              </div>
+            )}
             <div className="flex gap-3">
               <Button
                 variant="outline"
@@ -272,10 +560,24 @@ export default function WorkoutPage() {
             {selectionError}
           </p>
         )}
-        <p className="text-body text-workout-muted">
-          Set logging is not available yet. You can leave and resume this
-          workout on this phone.
-        </p>
+        {loggingError && (
+          <p role="alert" className="text-body text-red-300">
+            {loggingError}
+          </p>
+        )}
+        {current && (
+          <p role="status" className="text-body text-workout-muted">
+            {
+              draft.sections
+                .flatMap((section) => section.items)
+                .filter(
+                  (item) =>
+                    'sourcePlanItemId' in item && workoutExerciseDone(item),
+                ).length
+            }{' '}
+            of {movements.length} exercises done
+          </p>
+        )}
         <Button
           variant="ghost"
           className="min-h-12 text-body text-workout-muted"
