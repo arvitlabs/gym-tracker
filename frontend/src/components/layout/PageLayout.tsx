@@ -4,6 +4,7 @@ import { Link, Outlet, useMatches, useSearchParams } from 'react-router';
 export type PageHeader = {
   title: string;
   backTo?: string;
+  workoutBackTo?: string;
   recoveryBackTo?: string;
 };
 
@@ -13,11 +14,13 @@ export function RouteHeader() {
   const routeParams = matches.at(-1)?.params ?? {};
   const meta = matches.at(-1)?.handle as PageHeader | undefined;
   if (!meta) return null;
-  const { title, backTo, recoveryBackTo } = meta;
+  const { title, backTo, recoveryBackTo, workoutBackTo } = meta;
   const back =
-    recoveryBackTo && params.get('purpose') === 'recovery'
-      ? recoveryBackTo
-      : backTo;
+    workoutBackTo && params.get('from') === 'workout'
+      ? workoutBackTo
+      : recoveryBackTo && params.get('purpose') === 'recovery'
+        ? recoveryBackTo
+        : backTo;
   return (
     <header className="border-b border-[#3A3B35] bg-[#131411] px-4 pt-[env(safe-area-inset-top)] text-[#F3F1EA]">
       <div className="mx-auto flex min-h-14 max-w-screen-lg items-center gap-3 py-1">

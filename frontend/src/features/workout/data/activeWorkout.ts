@@ -9,15 +9,23 @@ import type { Week } from '../../plan/data/week';
 import {
   createWorkoutDraft,
   workoutExerciseDone,
+  type CompletedWorkout,
   type WorkoutDraft,
   type WorkoutExerciseDraft,
 } from './workoutDraft';
 
 type StoredDraft = { userId: string; draft: WorkoutDraft };
+type StoredCompleted = {
+  key: string;
+  userId: string;
+  workout: CompletedWorkout;
+};
 const db = new Dexie('gym-tracker-workouts') as Dexie & {
   drafts: EntityTable<StoredDraft, 'userId'>;
+  completed: EntityTable<StoredCompleted, 'key'>;
 };
 db.version(1).stores({ drafts: 'userId' });
+db.version(2).stores({ drafts: 'userId', completed: 'key, userId' });
 
 function changed() {
   window.dispatchEvent(new Event('gym-workout-updated'));
@@ -25,6 +33,45 @@ function changed() {
 
 export async function activeWorkout(userId: string) {
   return (await db.drafts.get(userId))?.draft ?? null;
+}
+
+export async function completedWorkout(userId: string, workoutId: string) {
+  return (await db.completed.get(`${userId}:${workoutId}`))?.workout ?? null;
+}
+
+export async function finishWorkout(
+  userId: string,
+  workoutId: string,
+  activeMs: number,
+) {
+  if (!Number.isFinite(activeMs) || activeMs < 0)
+    throw new Error('Workout time is invalid.');
+  const completed = await db.transaction(
+    'rw',
+    db.drafts,
+    db.completed,
+    async () => {
+      const key = `${userId}:${workoutId}`;
+      const existing = await db.completed.get(key);
+      if (existing) return existing.workout;
+      const saved = await db.drafts.get(userId);
+      if (!saved || saved.draft.id !== workoutId)
+        throw new Error('This workout is no longer active.');
+      const durationMs = Math.max(saved.draft.activeMs, activeMs);
+      const workout: CompletedWorkout = {
+        ...saved.draft,
+        activeMs: durationMs,
+        endedAt: new Date().toISOString(),
+        durationSeconds: Math.floor(durationMs / 1000),
+        syncStatus: 'PENDING',
+      };
+      await db.completed.put({ key, userId, workout });
+      await db.drafts.delete(userId);
+      return workout;
+    },
+  );
+  changed();
+  return completed;
 }
 
 async function ensureTargets(userId: string, week: Week, dayId: string) {

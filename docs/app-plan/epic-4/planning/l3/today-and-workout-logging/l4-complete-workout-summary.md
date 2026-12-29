@@ -6,7 +6,7 @@
 
 **Board issue type** Task
 
-**Status** Todo
+**Status** In progress
 
 **Iteration** Sprint 3 (December 17–30, 2026)
 
@@ -29,6 +29,8 @@
 ## Verification
 
 Verify the criteria through normal app/API entry points. Add acceptance and relevant risk checks with implementation. For UI work, match the current prototype and accepted updates, reuse shared controls and typography, and inspect 320px, 390px, and desktop widths. Decision tasks produce an accepted decision record.
+
+The workout screen now offers Finish on the last exercise, with confirmation for incomplete activity. It atomically moves the account-owned draft into a completed phone-local record and opens a summary calculated from logged sets, completed exercises, primary muscle areas, valid kg volume, and active timer duration. The summary explicitly says server upload is not available yet. GT-07.01, GT-07.03 and GT-07.05 still need to settle and implement upload, acknowledgment, and retry before this task is fully done.
 
 [Current spec](../../../../epic-1/Gym-Tracker-Spec-v3.md) · [Current decisions](../../../../epic-3/epic-3-decisions.md) · [Risk review](../../../../epic-3/epic-3-risk-review.md) · [Prototype change checklist](../../../../epic-2/prototype/v3-update-checklist.md)
 

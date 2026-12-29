@@ -51,6 +51,12 @@ export type WorkoutDraft = {
   }[];
 };
 
+export type CompletedWorkout = WorkoutDraft & {
+  endedAt: string;
+  durationSeconds: number;
+  syncStatus: 'PENDING';
+};
+
 function loggingMethod(section: string, targetType?: string): LoggingMethod {
   if (section !== 'MAIN') return 'DONE_ONLY';
   if (targetType === 'WEIGHT_REPS') return 'REPS_WEIGHT';

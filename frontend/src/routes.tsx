@@ -6,6 +6,7 @@ import AccountSummary from './features/account/pages/AccountSummary';
 import WeekPage from './features/plan/pages/WeekPage';
 import TodayPage from './features/today/pages/TodayPage';
 import WorkoutPage from './features/workout/pages/WorkoutPage';
+import WorkoutCompletePage from './features/workout/pages/WorkoutCompletePage';
 import SavedPlanPage from './features/onboarding/pages/SavedPlanPage';
 import PageLayout from './components/layout/PageLayout';
 import SignUpPage from './features/account/pages/SignUpPage';
@@ -142,6 +143,10 @@ export const router = createBrowserRouter([
     children: [
       { path: '/workout', element: <WorkoutPage /> },
       {
+        path: '/workout/complete/:workoutId',
+        element: <WorkoutCompletePage />,
+      },
+      {
         element: (
           <AppLayout>
             <WeekSync />
@@ -157,7 +162,11 @@ export const router = createBrowserRouter([
           {
             path: '/plan/exercises/:itemId',
             element: <ExerciseDetailsPage />,
-            handle: { title: 'Exercise details', backTo: '/plan' },
+            handle: {
+              title: 'Exercise details',
+              backTo: '/plan',
+              workoutBackTo: '/workout',
+            },
           },
           {
             path: '/plan/exercises/:itemId/progression',

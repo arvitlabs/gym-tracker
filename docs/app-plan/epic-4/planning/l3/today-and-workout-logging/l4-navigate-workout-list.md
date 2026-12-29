@@ -6,7 +6,7 @@
 
 **Board issue type** Task
 
-**Status** Todo
+**Status** Done
 
 **Iteration** Sprint 3 (December 17–30, 2026)
 
@@ -28,6 +28,8 @@
 ## Verification
 
 Verify the criteria through normal app/API entry points. Add acceptance and relevant risk checks with implementation. For UI work, match the current prototype and accepted updates, reuse shared controls and typography, and inspect 320px, 390px, and desktop widths. Decision tasks produce an accepted decision record.
+
+The active workout opens a bottom sheet using the prototype's section order, color-coded completion rings, section counts, and per-exercise set progress. Selecting an item updates the saved current exercise while retaining logged values. The list uses the session snapshot rather than re-reading a changed plan. Browser coverage checks section order, completed and partial statuses, jumping between items, and preserved actual reps and kg.
 
 [Current spec](../../../../epic-1/Gym-Tracker-Spec-v3.md) · [Current decisions](../../../../epic-3/epic-3-decisions.md) · [Risk review](../../../../epic-3/epic-3-risk-review.md) · [Prototype change checklist](../../../../epic-2/prototype/v3-update-checklist.md)
 

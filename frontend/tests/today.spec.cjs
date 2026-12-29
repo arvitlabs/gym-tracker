@@ -266,7 +266,30 @@ test('logs actual sets and completion-only movements in the phone draft', async 
   await expect(
     page.getByRole('button', { name: 'Done', exact: true }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'All exercises' }).click();
+  const workoutList = page.getByRole('dialog', { name: 'Today’s workout' });
+  await expect(workoutList).toBeVisible();
+  await expect
+    .poll(() =>
+      workoutList.evaluate((element) =>
+        Math.abs(window.innerHeight - element.getBoundingClientRect().bottom),
+      ),
+    )
+    .toBeLessThan(2);
+  await expect(workoutList.getByText('Warm-up')).toBeVisible();
+  await expect(workoutList.getByText('Main')).toBeVisible();
+  await expect(
+    workoutList.getByRole('button', { name: /Cat-cow/ }),
+  ).toBeVisible();
+  await workoutList
+    .getByRole('button', { name: /Machine chest press/ })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: 'Machine chest press' }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: /How to do this exercise/ }).click();
+  await expect(page).toHaveURL(/\/plan\/exercises\/press-slot\?from=workout$/);
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Machine chest press' }),
   ).toBeVisible();
@@ -306,6 +329,42 @@ test('logs actual sets and completion-only movements in the phone draft', async 
   await expect(
     page.getByRole('spinbutton', { name: 'Set 2 reps' }),
   ).toBeVisible();
+  await page.getByRole('button', { name: 'All exercises' }).click();
+  const partialList = page.getByRole('dialog', { name: 'Today’s workout' });
+  await expect(partialList.locator('section h2')).toHaveText([
+    'Warm-up',
+    'Main',
+  ]);
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await expect(
+      partialList.getByRole('button', { name: /Machine chest press/ }),
+    ).toBeVisible();
+  }
+  await expect(
+    partialList.getByRole('button', { name: /Cat-cow, done/ }),
+  ).toBeVisible();
+  await expect(
+    partialList.getByRole('button', {
+      name: /Machine chest press, not done, 1\/2 sets/,
+    }),
+  ).toBeVisible();
+  await partialList.getByRole('button', { name: /Crunches/ }).click();
+  await expect(page.getByRole('heading', { name: 'Crunches' })).toBeVisible();
+  await page.getByRole('button', { name: 'All exercises' }).click();
+  await page
+    .getByRole('dialog', { name: 'Today’s workout' })
+    .getByRole('button', { name: /Machine chest press/ })
+    .click();
+  await expect(
+    page.getByRole('spinbutton', { name: 'Set 1 reps' }),
+  ).toHaveValue('8');
+  await expect(
+    page.getByRole('spinbutton', { name: 'Set 1 weight in kg' }),
+  ).toHaveValue('0');
   await page.getByRole('button', { name: 'Delete set 2' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByRole('heading', { name: 'Crunches' })).toBeVisible();
@@ -326,6 +385,49 @@ test('logs actual sets and completion-only movements in the phone draft', async 
   expect(saved.sections[1].items[0].doneAt).not.toBeNull();
   expect(saved.sections[1].items[1].sets[0].actualReps).toBe(17);
   expect(saved.sections[1].items[1].sets[0].actualWeightKg).toBeNull();
+});
+
+test('Finish confirms partial activity and shows the saved-on-phone summary', async ({
+  page,
+}) => {
+  await openToday(page, () => ({ json: { success: true, data: week } }));
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Finish workout' }),
+  ).toHaveCount(0);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Finish workout' }),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.getByRole('button', { name: 'Finish workout' }).click();
+  await expect(
+    page.getByRole('dialog', { name: 'You’ve still got exercises left' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Keep going' }).click();
+  await page.getByRole('button', { name: 'Previous' }).click();
+  await page.getByRole('spinbutton', { name: 'Set 1 reps' }).fill('8');
+  await page.getByRole('spinbutton', { name: 'Set 1 weight in kg' }).fill('15');
+  await page.getByRole('button', { name: 'Log set 1' }).click();
+  const active = await savedDraft(page);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Finish workout' }).click();
+  await page.getByRole('button', { name: 'Finish anyway' }).click();
+  await expect(page).toHaveURL(new RegExp(`/workout/complete/${active.id}$`));
+  await expect(page.getByText('1 of 2 exercises completed')).toBeVisible();
+  await expect(page.getByText('120')).toBeVisible();
+  await expect(
+    page.getByText('Server upload is not available yet.', { exact: false }),
+  ).toBeVisible();
+  expect(await savedDraft(page)).toBeUndefined();
+  await page.reload();
+  await expect(page.getByText('1 of 2 exercises completed')).toBeVisible();
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
 });
 
 test('An offline first start keeps a local target snapshot without saving progression', async ({

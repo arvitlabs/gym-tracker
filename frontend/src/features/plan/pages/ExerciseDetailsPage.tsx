@@ -1,6 +1,11 @@
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useEffect, useState } from 'react';
-import { Link, useOutletContext, useParams } from 'react-router';
+import {
+  Link,
+  useOutletContext,
+  useParams,
+  useSearchParams,
+} from 'react-router';
 import { Video } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,6 +24,8 @@ const sectionNames: Record<string, string> = {
 export default function ExerciseDetailsPage() {
   const { userId } = useOutletContext<{ userId: string }>();
   const { itemId = '' } = useParams();
+  const [searchParams] = useSearchParams();
+  const fromWorkout = searchParams.get('from') === 'workout';
   const online = useOnlineStatus();
   const [data, setData] = useState<ExerciseDetails>();
   const [error, setError] = useState('');
@@ -53,8 +60,8 @@ export default function ExerciseDetailsPage() {
         <Button className="min-h-12" onClick={reload}>
           Retry
         </Button>
-        <Link to="/plan" className="underline">
-          Back to plan
+        <Link to={fromWorkout ? '/workout' : '/plan'} className="underline">
+          {fromWorkout ? 'Back to workout' : 'Back to plan'}
         </Link>
       </main>
     );
