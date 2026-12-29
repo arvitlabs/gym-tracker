@@ -46,3 +46,7 @@ Each seed exercise retains an optional MuscleWiki page URL and separate matching
 ## GT-06.01 — Workout session contract review
 
 The [contract draft](workout-session-contract.md) reconciles GT-03 with the workout screens and existing history schema. The user approved actual reps and completion for main exercises without weights, completion-only shared warm-ups/stretches, and the phone’s time zone captured at session start. The timer pauses away from the active workout screen or while the app is hidden, then resumes on return. durationSeconds records accumulated active time. Rest-day walking is a suggestion only for the first release and does not create a workout session. Proposed migrations and screen changes are listed in the draft. GT-06.01 is accepted. GT-07.01 will settle the remaining offline and upload lifecycle choices.
+
+## GT-06.03 — Active workout draft
+
+The user chose phone-local unfinished workouts, completed-only uploads, and no automatic abandonment. A second Start resumes the existing account-owned draft. Online Start saves a missing default progression target; offline Start keeps an ID-free target snapshot for later credit resolution. GT-07.01 still owns the completed upload and retry contract.

@@ -29,6 +29,7 @@ type Dose = {
 };
 export type Movement = {
   id: string;
+  targetId?: string | null;
   exercise: {
     id: string;
     name: string;
@@ -39,6 +40,7 @@ export type Movement = {
   };
   dose: Dose | null;
   stage: {
+    id?: string;
     position: number;
     restSec: number;
     effort: string;
@@ -57,7 +59,12 @@ export type WorkoutDay = {
   }[];
 };
 
-export type Week = { planId: string; version: number; days: WorkoutDay[] };
+export type Week = {
+  planId: string;
+  version: number;
+  location?: 'GYM' | 'HOME';
+  days: WorkoutDay[];
+};
 export type SwapRequest = {
   requestId: string;
   planId: string;

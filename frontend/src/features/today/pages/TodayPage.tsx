@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useOutletContext } from 'react-router';
+import { Link, Navigate, useNavigate, useOutletContext } from 'react-router';
 import {
   CalendarDays,
   ChevronRight,
@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/button';
 import type { Account } from '../../account/data/session';
 import { useWeekSchedule } from '../../plan/data/useWeekSchedule';
 import { target, weekdays } from '../../plan/data/week';
+import { activeWorkout, startWorkout } from '../../workout/data/activeWorkout';
+import type { WorkoutDraft } from '../../workout/data/workoutDraft';
 
 const sectionNames: Record<string, string> = {
   WARMUP: 'Warm-up',
@@ -25,8 +27,51 @@ function today() {
 
 export default function TodayPage() {
   const { userId, name } = useOutletContext<Account>();
+  const navigate = useNavigate();
   const { days, state, retry, offline, queued } = useWeekSchedule(userId);
   const [now, setNow] = useState(today);
+  const [draft, setDraft] = useState<WorkoutDraft | null | undefined>();
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState('');
+
+  useEffect(() => {
+    let mounted = true;
+    const read = () => {
+      void activeWorkout(userId)
+        .then((value) => {
+          if (mounted) setDraft(value);
+        })
+        .catch(() => {
+          if (mounted) setStartError('Could not check your saved workout.');
+        });
+    };
+    read();
+    window.addEventListener('gym-workout-updated', read);
+    return () => {
+      mounted = false;
+      window.removeEventListener('gym-workout-updated', read);
+    };
+  }, [userId]);
+
+  async function begin(dayId: string, weekday: string) {
+    if (starting) return;
+    if (draft) return navigate('/workout');
+    setStarting(true);
+    setStartError('');
+    try {
+      await startWorkout(userId, dayId, weekday);
+      navigate('/workout');
+    } catch (error) {
+      setStartError(
+        error instanceof Error
+          ? error.message
+          : 'Could not start your workout. Try again.',
+      );
+      retry();
+    } finally {
+      setStarting(false);
+    }
+  }
 
   useEffect(() => {
     const update = () => setNow(today());
@@ -88,6 +133,21 @@ export default function TodayPage() {
           {offline
             ? 'Showing your saved plan offline.'
             : 'Schedule changes are syncing.'}
+        </p>
+      )}
+      {draft && (!scheduled || draft.sourceDayId !== scheduled.id) && (
+        <Button
+          asChild
+          className="min-h-14 w-full bg-workout-accent text-body font-bold text-[#1A0E06]"
+        >
+          <Link to="/workout">
+            <Play aria-hidden /> Resume {draft.focus} workout
+          </Link>
+        </Button>
+      )}
+      {startError && (
+        <p role="alert" className="text-body text-red-300">
+          {startError}
         </p>
       )}
       {(state === 'loading' || state === 'refreshing') && !days && (
@@ -195,13 +255,21 @@ export default function TodayPage() {
             ))}
             <div className="border-t border-workout-border p-4 sm:p-5">
               <Button
-                disabled
-                className="min-h-14 w-full bg-workout-accent text-body font-bold text-[#1A0E06] disabled:opacity-70"
+                disabled={draft === undefined || starting}
+                onClick={() => void begin(scheduled.id, scheduled.weekday)}
+                className="min-h-14 w-full bg-workout-accent text-body font-bold text-[#1A0E06]"
               >
-                <Play aria-hidden /> Start workout
+                <Play aria-hidden />{' '}
+                {draft
+                  ? 'Resume workout'
+                  : starting
+                    ? 'Starting…'
+                    : 'Start workout'}
               </Button>
               <p className="mt-2 text-center text-body text-workout-muted">
-                Workout starting and logging arrive in the next story.
+                {draft
+                  ? 'Your current workout is saved on this phone.'
+                  : 'Your location and exercise targets are saved when you start.'}
               </p>
             </div>
           </section>

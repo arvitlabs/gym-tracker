@@ -5,6 +5,7 @@ import AppLayout from './components/layout/AppLayout';
 import AccountSummary from './features/account/pages/AccountSummary';
 import WeekPage from './features/plan/pages/WeekPage';
 import TodayPage from './features/today/pages/TodayPage';
+import WorkoutPage from './features/workout/pages/WorkoutPage';
 import SavedPlanPage from './features/onboarding/pages/SavedPlanPage';
 import PageLayout from './components/layout/PageLayout';
 import SignUpPage from './features/account/pages/SignUpPage';
@@ -139,6 +140,7 @@ export const router = createBrowserRouter([
   {
     element: <RequireSession key="app" mode="active" />,
     children: [
+      { path: '/workout', element: <WorkoutPage /> },
       {
         element: (
           <AppLayout>

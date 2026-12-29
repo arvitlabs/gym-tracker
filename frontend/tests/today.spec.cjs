@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-/* global document, window */
+/* global document, window, indexedDB */
 
 test.use({ timezoneId: 'UTC' });
 
@@ -27,6 +27,7 @@ async function openToday(page, reply) {
 const week = {
   planId: 'active-plan',
   version: 1,
+  location: 'GYM',
   days: [
     {
       id: 'day-1',
@@ -45,12 +46,20 @@ const week = {
           items: [
             {
               id: 'press-slot',
+              targetId: 'saved-target',
               exercise: {
                 id: 'press',
                 name: 'Machine chest press',
                 targetType: 'WEIGHT_REPS',
               },
               dose: { targetSets: [{ reps: 10, weightKg: '12.5' }] },
+              stage: {
+                id: 'track-stage',
+                position: 1,
+                restSec: 90,
+                effort: 'Easy',
+                notes: null,
+              },
             },
           ],
         },
@@ -77,7 +86,7 @@ test('Today shows the current resolved workout and rest-day walking only', async
   await expect(page.getByRole('heading', { name: 'Cool-down' })).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Start workout' }),
-  ).toBeDisabled();
+  ).toBeEnabled();
   await expect(page.getByText('Your offline moves are synced.')).toHaveCount(0);
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 800 });
@@ -95,6 +104,225 @@ test('Today shows the current resolved workout and rest-day walking only', async
   await expect(page.getByRole('button', { name: 'Start workout' })).toHaveCount(
     0,
   );
+});
+
+async function savedDraft(page) {
+  return page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('gym-tracker-workouts');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const row = await new Promise((resolve, reject) => {
+      const request = db
+        .transaction('drafts')
+        .objectStore('drafts')
+        .get('today-account');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return row?.draft;
+  });
+}
+
+test('Start snapshots one workout, and Resume reopens it after reload', async ({
+  page,
+}) => {
+  let schedule = week;
+  await openToday(page, () => ({ json: { success: true, data: schedule } }));
+  await page
+    .getByRole('button', { name: 'Start workout' })
+    .evaluate((button) => {
+      button.click();
+      button.click();
+    });
+  await expect(page).toHaveURL(/\/workout$/);
+  await expect(page.getByText('Machine chest press')).toBeVisible();
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await expect(
+      page.getByRole('timer', { name: 'Workout time' }),
+    ).toBeVisible();
+  }
+  const first = await savedDraft(page);
+  expect(first.location).toBe('GYM');
+  expect(first.timeZone).toBe('UTC');
+  expect(first.sourceDayId).toBe('day-1');
+  const exercise = first.sections[1].items[0];
+  expect(exercise.sourcePlanItemId).toBe('press-slot');
+  expect(exercise.trackStageId).toBe('track-stage');
+  expect(exercise.progressionTargetId).toBe('saved-target');
+  expect(exercise.sets[0].targetWeightKg).toBe('12.5');
+  schedule = {
+    ...week,
+    days: week.days.map((day) => ({
+      ...day,
+      focus: 'Changed plan',
+      sections: day.sections.map((section) => ({
+        ...section,
+        items:
+          section.name === 'MAIN'
+            ? section.items.map((item) => ({
+                ...item,
+                exercise: { ...item.exercise, name: 'Changed exercise' },
+              }))
+            : section.items,
+      })),
+    })),
+  };
+  await page.getByRole('link', { name: 'Pause and exit' }).click();
+  await page.getByRole('button', { name: 'Resume workout' }).click();
+  await page.reload();
+  await expect(page.getByText('Machine chest press')).toBeVisible();
+  expect((await savedDraft(page)).id).toBe(first.id);
+  expect((await savedDraft(page)).sections[1].items[0].nameSnapshot).toBe(
+    'Machine chest press',
+  );
+  await page.getByRole('button', { name: 'Discard workout' }).click();
+  await page.getByRole('button', { name: 'Keep workout' }).click();
+  expect((await savedDraft(page)).id).toBe(first.id);
+});
+
+test('An offline first start keeps a local target snapshot without saving progression', async ({
+  page,
+  context,
+}) => {
+  const noSavedTarget = {
+    ...week,
+    days: week.days.map((day) => ({
+      ...day,
+      sections: day.sections.map((section) => ({
+        ...section,
+        items:
+          section.name === 'MAIN'
+            ? section.items.map((item) => ({ ...item, targetId: null }))
+            : section.items,
+      })),
+    })),
+  };
+  let progressionWrites = 0;
+  await openToday(page, () => ({
+    json: { success: true, data: noSavedTarget },
+  }));
+  await page.route('**/api/plans/active/items/*/progression', (route) => {
+    progressionWrites++;
+    return route.fulfill({ status: 500 });
+  });
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await expect(page).toHaveURL(/\/workout$/);
+  const exercise = (await savedDraft(page)).sections[1].items[0];
+  expect(exercise.progressionTargetId).toBeNull();
+  expect(exercise.sets[0].targetWeightKg).toBe('12.5');
+  expect(progressionWrites).toBe(0);
+});
+
+test('Workout timer pauses away from its screen and resumes the saved active time', async ({
+  page,
+}) => {
+  await openToday(page, () => ({ json: { success: true, data: week } }));
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await expect(page).toHaveURL(/\/workout$/);
+  await page.clock.runFor(2200);
+  await expect(page.locator('[role="timer"]')).toHaveText('00:02');
+  await page.getByRole('button', { name: 'All exercises' }).click();
+  await expect(
+    page.getByRole('dialog', { name: 'Today’s workout' }),
+  ).toBeVisible();
+  await page.clock.runFor(2000);
+  await expect(page.locator('[role="timer"]')).toHaveText('00:02');
+  await page
+    .getByRole('dialog', { name: 'Today’s workout' })
+    .getByRole('button', { name: 'Machine chest press' })
+    .click();
+  await page.getByRole('link', { name: 'Pause and exit' }).click();
+  await page.clock.runFor(3000);
+  await page.getByRole('button', { name: 'Resume workout' }).click();
+  await expect(page.getByRole('timer', { name: 'Workout time' })).toHaveText(
+    '00:02',
+  );
+  await page.clock.runFor(1100);
+  await expect(page.getByRole('timer', { name: 'Workout time' })).toHaveText(
+    '00:03',
+  );
+});
+
+test('Start saves a missing default progression before freezing its targets', async ({
+  page,
+}) => {
+  let reads = 0;
+  let saved = 0;
+  await openToday(page, () => {
+    reads++;
+    return {
+      json: {
+        success: true,
+        data: {
+          ...week,
+          days: week.days.map((day) => ({
+            ...day,
+            sections: day.sections.map((section) => ({
+              ...section,
+              items:
+                section.name === 'MAIN'
+                  ? section.items.map((item) => ({
+                      ...item,
+                      targetId: reads >= 3 ? 'new-target' : null,
+                      dose:
+                        reads >= 3
+                          ? { targetSets: [{ reps: 12, weightKg: null }] }
+                          : item.dose,
+                    }))
+                  : section.items,
+            })),
+          })),
+        },
+      },
+    };
+  });
+  await page.route(
+    '**/api/plans/active/items/press-slot/progression',
+    (route) => {
+      if (route.request().method() === 'POST') {
+        saved++;
+        return route.fulfill({
+          json: { success: true, data: { saved: true } },
+        });
+      }
+      return route.fulfill({
+        json: {
+          success: true,
+          data: {
+            exerciseId: 'press',
+            name: 'Machine chest press',
+            targetType: 'WEIGHT_REPS',
+            defaults: { sets: 1, reps: 12 },
+            version: 0,
+            currentTargetId: 'new-target',
+            targets: [
+              {
+                id: 'new-target',
+                sessionsToStay: 4,
+                sessions: 0,
+                sets: [{ reps: 12, weightKg: null }],
+              },
+            ],
+          },
+        },
+      });
+    },
+  );
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await expect(page).toHaveURL(/\/workout$/);
+  expect(saved).toBe(1);
+  const exercise = (await savedDraft(page)).sections[1].items[0];
+  expect(exercise.progressionTargetId).toBe('new-target');
+  expect(exercise.sets[0].targetReps).toBe(12);
+  expect(exercise.sets[0].targetWeightKg).toBeNull();
 });
 
 test('Today separates missing plan from failed read and offers retry', async ({

@@ -1,6 +1,6 @@
 # GT-06.01 — Workout session contract review
 
-Status — Accepted for GT-06.01. Offline lifecycle and upload decisions continue in GT-07.01.
+Status — Accepted for GT-06.01. The initial GT-06.03 draft-lifecycle choices are recorded below. Upload details continue in GT-07.01.
 
 Reviewed against the current Prisma schema, the GT-03 plan resolver and progression APIs, the December specification and decisions, the earlier workout-history rules, and prototype screens 11–15. The user accepted the logging, time-zone, pause/resume timer and rest-day rules recorded below. The implementation plan identifies dependencies for subsequent tasks.
 
@@ -19,6 +19,13 @@ Reviewed against the current Prisma schema, the GT-03 plan resolver and progress
 - Capture the phone’s IANA time zone at Start and keep it for the session, including when the phone’s time zone changes later.
 - Pause the timer when the user leaves the active workout screen or hides the app. Resume the same timer on returning. Keep recorded activity intact during the pause.
 - Save durationSeconds as accumulated active timer time. startedAt and endedAt describe the full chronological span and can differ from that active duration.
+
+## GT-06.03 draft lifecycle decisions
+
+- Keep one unfinished workout on the phone in account-scoped local storage. Upload only after Finish. A second Start resumes that same draft, including after reload; starting a different workout requires explicit discard confirmation.
+- Keep an unfinished draft until the user finishes or explicitly discards it. There is no automatic 24-hour close.
+- When online, save a missing default exercise progression target before freezing the workout snapshot. When offline, allow a local snapshot without a saved target ID; later upload must initialize or match the target before awarding progression credit. It must never award credit to a temporary GET-only target ID.
+- GT-07.01 still needs to define completed-payload acknowledgment, retry and retention details. GT-07.03 completes app-termination recovery and timer durability.
 
 ## Rest-day walking
 
@@ -50,7 +57,7 @@ At Start, construct one account-owned session snapshot with a client-generated U
 
 The source PlanItem ID identifies the workout slot. The actual exercise ID identifies the exercise resolved for this session. Both are needed when the track later advances.
 
-For an exercise with no saved progression, Start must establish a stable default target before granting progression credit. The current progression GET generates a temporary default target ID and does not save it. Start must not treat that temporary ID as an existing persisted target. Decide the online initialization and offline first-start equivalent together with GT-07.01.
+For an exercise with no saved progression, online Start saves the default target and then reloads the resolved week. Offline Start keeps the target ID null and copies the current prescription. Credit awaits the upload flow in GT-07.
 
 ## Changes during a workout
 
@@ -62,7 +69,7 @@ Use stable item and target IDs instead of array positions.
 - Replacing the active workout requires a discard-progress confirmation. It cannot silently create a second active draft.
 - A plan reset preserves completed history. An existing session must retain its source plan/day references, even when that plan is archived.
 
-Reload, account switching, offline first-start, abandonment and cross-device behavior belong to GT-07.01/GT-07.03. The existing finalized-only Workout table remains the implemented baseline while those choices are pending.
+The accepted first-release draft lives on one phone and is keyed by account. GT-07.01/GT-07.03 finish account reauthentication, abandonment, retry and recovery behavior. The server Workout table remains finalized-only.
 
 ## Proposed schema and migration work
 
@@ -70,7 +77,9 @@ Reload, account switching, offline first-start, abandonment and cross-device beh
 2. Add nullable WorkoutExercise.sourcePlanItemId with a restricted PlanItem relation. Existing historical rows retain null where the original slot cannot be established. Validate new source items against the workout's source day/template.
 3. Add a REPS member to LoggingMethod and update the session resolver and relevant seed mapping. Main reps-only exercises use actual reps and completion. Warm-up/cool-down completion behavior is selected by the section.
 4. Preserve the existing WorkoutExercise.stageId and trackStageId, per-set target/actual columns, targetSnapshot, timeZone, doneAt and activityDate. These already provide the basic history fields.
-5. Active-session persistence changes depend on GT-07.01. Do not add an active status to finalized Workout rows before that review. Rest-day walking requires no source/session migration in this release.
+5. Active drafts use account-scoped IndexedDB. The finalized Workout table does not gain an active status. Rest-day walking requires no source/session migration in this release.
+
+GT-06.03 adds migrations for location, source PlanItem and REPS. It removes the old WorkoutExercise constraint that prevented storing both an exercise-stage reference and a progression-target reference. Upload validation against source plan/day/template still belongs to GT-07.
 
 Create the location, source-item and reps-only migrations with their dependent implementation tasks. Additional lifecycle migrations follow the GT-07.01 persistence review. Schema and data changes require a reviewed migration and representative-data verification.
 

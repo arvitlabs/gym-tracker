@@ -64,6 +64,7 @@ export default function RequireSession({
     pathname !== '/plan' &&
     pathname !== '/profile' &&
     pathname !== '/home' &&
+    pathname !== '/workout' &&
     !/^\/plan\/exercises\/[^/]+(?:\/progression)?$/.test(pathname)
   )
     return <Navigate to="/plan" replace />;

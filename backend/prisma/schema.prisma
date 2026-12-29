@@ -11,6 +11,7 @@ datasource db {
 
 enum LoggingMethod {
   REPS_WEIGHT
+  REPS
   DONE_ONLY
 }
 
@@ -360,6 +361,7 @@ model PlanItem {
 
   @@unique([sectionId, position])
   personalOrders PlanItemOrder[]
+  workoutExercises WorkoutExercise[]
 
   @@index([groupId, dayId])
 }
@@ -501,6 +503,7 @@ model Workout {
   plan            Plan                    @relation(fields: [planId, userId], references: [id, userId], onDelete: Restrict)
   sourceDayId     String                  @db.Uuid
   sourceDay       PlanDay                 @relation(fields: [sourceDayId, planId], references: [id, planId], onDelete: Restrict)
+  location        Location
   startedAt       DateTime                @db.Timestamptz(3)
   endedAt         DateTime                @db.Timestamptz(3)
   durationSeconds Int
@@ -521,6 +524,8 @@ model WorkoutExercise {
   workout         Workout        @relation(fields: [workoutId], references: [id], onDelete: Restrict)
   exerciseId      String         @db.Uuid
   exercise        Exercise       @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  sourcePlanItemId String?        @db.Uuid
+  sourcePlanItem   PlanItem?      @relation(fields: [sourcePlanItemId], references: [id], onDelete: Restrict)
   nameSnapshot    String
   muscleSnapshot  String[]
   sectionName     String

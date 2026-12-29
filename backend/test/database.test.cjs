@@ -59,7 +59,7 @@ test('database enforces one active plan and rolls back invalid day swaps', async
     );
     const workout = randomUUID();
     await db.query(
-      `INSERT INTO "Workout" (id,"userId","planId","sourceDayId","startedAt","endedAt","durationSeconds","timeZone","payloadHash") VALUES ($1,$2,$3,$4,now(),now(),0,'UTC','test')`,
+      `INSERT INTO "Workout" (id,"userId","planId","sourceDayId","location","startedAt","endedAt","durationSeconds","timeZone","payloadHash") VALUES ($1,$2,$3,$4,'GYM',now(),now(),0,'UTC','test')`,
       [workout, user, plan, day1],
     );
     await db.query('SAVEPOINT history');

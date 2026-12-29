@@ -78,7 +78,8 @@ test('first plan is atomic, account-scoped and safe to retry', async () => {
     } = require('../dist/features/plan/persistence/active-plan.repository');
     const activePlan = new ActivePlanService(new ActivePlanRepository(db));
     await assert.rejects(activePlan.getWeek(other.id), { status: 404 });
-    const { days } = await activePlan.getWeek(user.id);
+    const { days, location } = await activePlan.getWeek(user.id);
+    assert.equal(location, 'GYM');
     assert.deepEqual(
       days.map((d) => d.focus),
       result.days.map((d) => d.focus),
@@ -94,6 +95,8 @@ test('first plan is atomic, account-scoped and safe to retry', async () => {
     );
     const chest = days[0].sections[1].items[0];
     assert.equal(chest.stage.position, 1);
+    assert.match(chest.stage.id, /^[0-9a-f-]{36}$/);
+    assert.equal(chest.targetId, null);
     const upper = await db.track.findFirstOrThrow({
       where: { musclePart: { code: 'CHEST_UPPER' }, location: 'GYM' },
     });
@@ -247,6 +250,7 @@ async function checkReset(db, service, owner, other) {
       userId: owner,
       planId: old.planId,
       sourceDayId: old.days[0].id,
+      location: 'GYM',
       startedAt: new Date(),
       endedAt: new Date(),
       durationSeconds: 10,
@@ -360,6 +364,10 @@ async function checkProgression(db, planService, owner, other) {
   assert.deepEqual(saved.targets[0].sets, first.sets);
   assert.equal(saved.targets[1].sets[0].weightKg, 15);
   assert.equal(
+    (await planService.getWeek(owner)).days[0].sections[1].items[0].targetId,
+    first.id,
+  );
+  assert.equal(
     (await planService.getWeek(owner)).days[0].sections[1].items[0].dose
       .targetSets[0].weightKg,
     '0',
@@ -371,6 +379,7 @@ async function checkProgression(db, planService, owner, other) {
       userId: owner,
       planId: week.planId,
       sourceDayId: week.days[0].id,
+      location: 'GYM',
       startedAt: new Date(),
       endedAt: new Date(),
       durationSeconds: 60,
@@ -450,6 +459,7 @@ async function checkProgression(db, planService, owner, other) {
         userId: owner,
         planId: week.planId,
         sourceDayId: week.days[0].id,
+        location: 'GYM',
         startedAt: new Date(),
         endedAt: new Date(),
         durationSeconds: 60,

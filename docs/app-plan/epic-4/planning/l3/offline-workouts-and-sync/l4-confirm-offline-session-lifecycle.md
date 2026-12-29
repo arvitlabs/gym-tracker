@@ -20,6 +20,8 @@
 
 **Depends on** GT-06.01 and existing GT-03 offline schedule behavior. Earlier finalized-only upload rules remain historical input until reconciled.
 
+**Decided during GT-06.03:** Unfinished drafts stay on the phone until Finish or explicit discard; only finished workouts upload. Online first Start saves a missing default progression target. Offline first Start keeps an ID-free target snapshot for later credit resolution. Complete the payload acknowledgment, changed-payload, retry, retention and reauthentication choices before ingestion.
+
 ## Acceptance criteria
 
 - Given the current decision log lists unresolved lifecycle rules, when planning is completed, then the user's choices are recorded with acceptance examples for reload, midnight crossing, abandonment, reconnect, and plan replacement.
