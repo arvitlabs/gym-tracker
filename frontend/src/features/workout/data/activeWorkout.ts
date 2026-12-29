@@ -115,6 +115,27 @@ export async function saveActiveDuration(
   });
 }
 
+export async function selectWorkoutExercise(
+  userId: string,
+  workoutId: string,
+  exerciseId: string,
+) {
+  await db.transaction('rw', db.drafts, async () => {
+    const saved = await db.drafts.get(userId);
+    if (!saved || saved.draft.id !== workoutId)
+      throw new Error('This workout is no longer active.');
+    const exists = saved.draft.sections.some((section) =>
+      section.items.some(
+        (item) => 'sourcePlanItemId' in item && item.id === exerciseId,
+      ),
+    );
+    if (!exists) throw new Error('Exercise not found in this workout.');
+    saved.draft.currentExerciseId = exerciseId;
+    await db.drafts.put(saved);
+  });
+  changed();
+}
+
 export async function discardWorkout(userId: string, id: string) {
   await db.transaction('rw', db.drafts, async () => {
     const saved = await db.drafts.get(userId);

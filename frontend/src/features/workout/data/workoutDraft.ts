@@ -12,7 +12,7 @@ type WorkoutSetDraft = {
   doneAt: string | null;
 };
 
-type WorkoutExerciseDraft = {
+export type WorkoutExerciseDraft = {
   id: string;
   sourcePlanItemId: string;
   exerciseId: string;
@@ -42,6 +42,7 @@ export type WorkoutDraft = {
   startedAt: string;
   timeZone: string;
   activeMs: number;
+  currentExerciseId?: string | null;
   sections: {
     id: string;
     name: string;
@@ -95,6 +96,32 @@ export function createWorkoutDraft(
   timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone,
 ): WorkoutDraft {
   if (!timeZone) throw new Error('Your phone time zone is unavailable.');
+  const sections = day.sections.map((section, sectionIndex) => ({
+    id: section.id,
+    name: section.name,
+    position: sectionIndex + 1,
+    items: section.items.map((item) => {
+      if ('cue' in item) return { id: item.id, cue: item.cue };
+      const method = loggingMethod(section.name, item.exercise.targetType);
+      return {
+        id: crypto.randomUUID(),
+        sourcePlanItemId: item.id,
+        exerciseId: item.exercise.id,
+        nameSnapshot: item.exercise.name,
+        muscleSnapshot: structuredClone(item.exercise.targets ?? []),
+        targetType: item.exercise.targetType ?? null,
+        trackStageId: item.stage?.id ?? null,
+        progressionTargetId: item.targetId ?? null,
+        targetSnapshot: structuredClone(item.dose),
+        loggingMethod: method,
+        doneAt: null,
+        sets: targetSets(item, method),
+      };
+    }),
+  }));
+  const first = sections
+    .flatMap((section) => section.items)
+    .find((item) => 'sourcePlanItemId' in item);
   return {
     id: crypto.randomUUID(),
     userId,
@@ -106,28 +133,14 @@ export function createWorkoutDraft(
     startedAt: startedAt.toISOString(),
     timeZone,
     activeMs: 0,
-    sections: day.sections.map((section, sectionIndex) => ({
-      id: section.id,
-      name: section.name,
-      position: sectionIndex + 1,
-      items: section.items.map((item) => {
-        if ('cue' in item) return { id: item.id, cue: item.cue };
-        const method = loggingMethod(section.name, item.exercise.targetType);
-        return {
-          id: crypto.randomUUID(),
-          sourcePlanItemId: item.id,
-          exerciseId: item.exercise.id,
-          nameSnapshot: item.exercise.name,
-          muscleSnapshot: structuredClone(item.exercise.targets ?? []),
-          targetType: item.exercise.targetType ?? null,
-          trackStageId: item.stage?.id ?? null,
-          progressionTargetId: item.targetId ?? null,
-          targetSnapshot: structuredClone(item.dose),
-          loggingMethod: method,
-          doneAt: null,
-          sets: targetSets(item, method),
-        };
-      }),
-    })),
+    currentExerciseId: first?.id ?? null,
+    sections,
   };
+}
+
+export function currentWorkoutExercise(draft: WorkoutDraft) {
+  const items = draft.sections
+    .flatMap((section) => section.items)
+    .filter((item): item is WorkoutExerciseDraft => 'sourcePlanItemId' in item);
+  return items.find((item) => item.id === draft.currentExerciseId) ?? items[0];
 }

@@ -30,7 +30,7 @@
 
 Verify the criteria through normal app/API entry points. Add acceptance and relevant risk checks with implementation. For UI work, match the current prototype and accepted updates, reuse shared controls and typography, and inspect 320px, 390px, and desktop widths. Decision tasks produce an accepted decision record.
 
-Today now reads the account's active schedule, shows its current resolved exercises and targets, and presents walking guidance only on rest days. Start is displayed but stays disabled until GT-06.03 creates a real workout session; Resume depends on that session lifecycle. The location remains Gym while Home content is unavailable. Browser coverage includes training, rest, read failure, retry, missing plan and narrow layouts.
+Today reads the account's active schedule and previews one exercise: the first main exercise before Start, or the saved current exercise when resuming. It shows walking guidance on rest days. Start and Resume open the phone-local workout created in GT-06.03. The location remains Gym while Home content is unavailable. Browser coverage includes training, rest, read failure, retry, missing plan and narrow layouts.
 
 [Current spec](../../../../epic-1/Gym-Tracker-Spec-v3.md) · [Current decisions](../../../../epic-3/epic-3-decisions.md) · [Risk review](../../../../epic-3/epic-3-risk-review.md) · [Prototype change checklist](../../../../epic-2/prototype/v3-update-checklist.md)
 

@@ -11,15 +11,12 @@ import {
 import { Button } from '@/components/ui/button';
 import type { Account } from '../../account/data/session';
 import { useWeekSchedule } from '../../plan/data/useWeekSchedule';
-import { target, weekdays } from '../../plan/data/week';
+import { target, weekdays, type Movement } from '../../plan/data/week';
 import { activeWorkout, startWorkout } from '../../workout/data/activeWorkout';
-import type { WorkoutDraft } from '../../workout/data/workoutDraft';
-
-const sectionNames: Record<string, string> = {
-  WARMUP: 'Warm-up',
-  MAIN: 'Main workout',
-  COOLDOWN: 'Cool-down',
-};
+import {
+  currentWorkoutExercise,
+  type WorkoutDraft,
+} from '../../workout/data/workoutDraft';
 
 function today() {
   return new Date();
@@ -97,11 +94,26 @@ export default function TodayPage() {
   const tomorrow = days?.find(
     (day) => day.weekday === weekdays[now.getDay() % 7].toUpperCase(),
   );
-  const count = scheduled?.sections.reduce(
-    (total, section) =>
-      total + section.items.filter((item) => 'exercise' in item).length,
-    0,
-  );
+  const firstPlanned =
+    scheduled?.sections
+      .find((section) => section.name === 'MAIN')
+      ?.items.find((item): item is Movement => 'exercise' in item) ??
+    scheduled?.sections
+      .flatMap((section) => section.items)
+      .find((item): item is Movement => 'exercise' in item);
+  const current = draft ? currentWorkoutExercise(draft) : null;
+  const focus = draft?.focus ?? scheduled?.focus;
+  const count = draft
+    ? (draft.sections
+        .find((section) => section.name === 'MAIN')
+        ?.items.filter((item) => 'sourcePlanItemId' in item).length ?? 0)
+    : (scheduled?.sections
+        .find((section) => section.name === 'MAIN')
+        ?.items.filter((item) => 'exercise' in item).length ?? 0);
+  const previewName = current?.nameSnapshot ?? firstPlanned?.exercise.name;
+  const previewTarget = current
+    ? target(current.targetSnapshot)
+    : target(firstPlanned?.dose ?? null);
 
   return (
     <main className="mx-auto max-w-lg space-y-5 px-5 pt-5 pb-10">
@@ -117,11 +129,13 @@ export default function TodayPage() {
           Hey, {name}
         </h2>
         <p className="mt-2 text-body text-workout-muted">
-          {!days
-            ? 'Checking your plan for today…'
-            : scheduled
-              ? 'Your workout for today is ready.'
-              : 'Make time to recover today.'}
+          {draft
+            ? 'Pick up where you left off.'
+            : !days
+              ? 'Checking your plan for today…'
+              : scheduled
+                ? 'Your workout for today is ready.'
+                : 'Make time to recover today.'}
         </p>
       </div>
 
@@ -134,16 +148,6 @@ export default function TodayPage() {
             ? 'Showing your saved plan offline.'
             : 'Schedule changes are syncing.'}
         </p>
-      )}
-      {draft && (!scheduled || draft.sourceDayId !== scheduled.id) && (
-        <Button
-          asChild
-          className="min-h-14 w-full bg-workout-accent text-body font-bold text-[#1A0E06]"
-        >
-          <Link to="/workout">
-            <Play aria-hidden /> Resume {draft.focus} workout
-          </Link>
-        </Button>
       )}
       {startError && (
         <p role="alert" className="text-body text-red-300">
@@ -170,7 +174,7 @@ export default function TodayPage() {
           </Button>
         </div>
       )}
-      {state === 'empty' && (
+      {state === 'empty' && !draft && (
         <div className="grid gap-3 rounded-2xl border border-workout-border bg-panel-workout p-5 text-body">
           <p>You have no active plan yet.</p>
           <Button asChild className="min-h-12 bg-workout-accent text-[#1A0E06]">
@@ -179,25 +183,24 @@ export default function TodayPage() {
         </div>
       )}
 
-      {days &&
-        state !== 'empty' &&
-        (scheduled ? (
+      {(draft || (days && state !== 'empty')) &&
+        (focus ? (
           <section
             aria-labelledby="today-focus"
             className="overflow-hidden rounded-2xl border border-workout-border bg-panel-workout"
           >
             <div className="p-4 sm:p-5">
               <p className="text-label font-bold tracking-wider text-workout-accent uppercase">
-                Today · {weekday}
+                {draft ? 'Workout in progress' : 'Today · ' + weekday}
               </p>
               <h3
                 id="today-focus"
                 className="mt-1 font-display text-week-title font-bold uppercase"
               >
-                {scheduled.focus}
+                {focus}
               </h3>
               <p className="mt-1 text-body text-workout-muted">
-                {count} {count === 1 ? 'exercise' : 'exercises'} · Gym
+                {count} main {count === 1 ? 'exercise' : 'exercises'} · Gym
               </p>
             </div>
             <div className="border-t border-workout-border px-4 py-3 sm:px-5">
@@ -209,54 +212,40 @@ export default function TodayPage() {
                 Home workouts will be available when the home plan is ready.
               </p>
             </div>
-            {scheduled.sections.map((section) => (
-              <section
-                key={section.id}
-                className="border-t border-workout-border px-4 py-3 sm:px-5"
+            {previewName && (
+              <Link
+                to={draft ? '/workout' : '/plan/exercises/' + firstPlanned!.id}
+                className="flex min-h-16 items-center gap-3 border-t border-workout-border px-4 py-3 text-body focus-visible:outline-2 focus-visible:outline-workout-accent sm:px-5"
               >
-                <h4 className="mb-2 text-label font-bold tracking-wider text-workout-accent uppercase">
-                  {sectionNames[section.name] ?? section.name}
-                </h4>
-                <ul className="grid gap-2">
-                  {section.items.map((item) => (
-                    <li
-                      key={item.id}
-                      className="min-w-0 rounded-xl bg-workout p-3"
-                    >
-                      {'exercise' in item ? (
-                        <Link
-                          to={'/plan/exercises/' + item.id}
-                          className="flex min-h-11 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-workout-accent"
-                        >
-                          <Dumbbell
-                            className="size-5 shrink-0 text-workout-accent"
-                            aria-hidden
-                          />
-                          <span className="min-w-0 flex-1">
-                            <span className="block text-body font-semibold">
-                              {item.exercise.name}
-                            </span>
-                            <span className="block text-body text-workout-muted">
-                              {target(item.dose)}
-                            </span>
-                          </span>
-                          <ChevronRight
-                            className="size-5 shrink-0 text-workout-muted"
-                            aria-hidden
-                          />
-                        </Link>
-                      ) : (
-                        <p className="text-body">{item.cue}</p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
+                <Dumbbell
+                  className="size-6 shrink-0 text-workout-accent"
+                  aria-hidden
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-label font-semibold text-workout-muted">
+                    {draft ? 'Up now' : 'Starts with'}
+                  </span>
+                  <span className="block font-semibold">{previewName}</span>
+                  {previewTarget && (
+                    <span className="block text-workout-muted">
+                      {previewTarget}
+                    </span>
+                  )}
+                </span>
+                <ChevronRight
+                  className="size-5 shrink-0 text-workout-muted"
+                  aria-hidden
+                />
+              </Link>
+            )}
             <div className="border-t border-workout-border p-4 sm:p-5">
               <Button
                 disabled={draft === undefined || starting}
-                onClick={() => void begin(scheduled.id, scheduled.weekday)}
+                onClick={() => {
+                  if (draft) navigate('/workout');
+                  else if (scheduled)
+                    void begin(scheduled.id, scheduled.weekday);
+                }}
                 className="min-h-14 w-full bg-workout-accent text-body font-bold text-[#1A0E06]"
               >
                 <Play aria-hidden />{' '}
@@ -288,6 +277,26 @@ export default function TodayPage() {
             </p>
           </section>
         ))}
+
+      {draft && !scheduled && days && state !== 'empty' && (
+        <section className="rounded-2xl border border-workout-border bg-panel-workout p-5">
+          <Footprints className="mb-3 size-8 text-workout-accent" aria-hidden />
+          <h3 className="font-display text-week-title font-bold uppercase">
+            Rest day
+          </h3>
+          <p className="mt-2 text-body text-workout-muted">
+            Take an easy walk if you feel like it. There is no scheduled workout
+            to log today.
+          </p>
+        </section>
+      )}
+
+      {draft && scheduled && draft.sourceDayId !== scheduled.id && (
+        <p className="text-body text-workout-muted">
+          Today’s {scheduled.focus} plan is ready after you finish or discard
+          your current workout.
+        </p>
+      )}
 
       {days && state !== 'empty' && (
         <Link

@@ -61,6 +61,17 @@ const week = {
                 notes: null,
               },
             },
+            {
+              id: 'fly-slot',
+              targetId: 'saved-fly-target',
+              exercise: {
+                id: 'fly',
+                name: 'Pec deck',
+                targetType: 'WEIGHT_REPS',
+              },
+              dose: { targetSets: [{ reps: 12, weightKg: '10' }] },
+              stage: null,
+            },
           ],
         },
         {
@@ -82,8 +93,10 @@ test('Today shows the current resolved workout and rest-day walking only', async
   ).toBeVisible();
   await expect(page.getByText('Machine chest press')).toBeVisible();
   await expect(page.getByText('10 reps @ 12.5 kg')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Warm-up' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Cool-down' })).toBeVisible();
+  await expect(page.getByText('Starts with')).toBeVisible();
+  await expect(page.getByText('Pec deck')).toHaveCount(0);
+  await expect(page.getByText('Move gently')).toHaveCount(0);
+  await expect(page.getByText('Stretch gently')).toHaveCount(0);
   await expect(
     page.getByRole('button', { name: 'Start workout' }),
   ).toBeEnabled();
@@ -157,6 +170,11 @@ test('Start snapshots one workout, and Resume reopens it after reload', async ({
   expect(exercise.trackStageId).toBe('track-stage');
   expect(exercise.progressionTargetId).toBe('saved-target');
   expect(exercise.sets[0].targetWeightKg).toBe('12.5');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('heading', { name: 'Pec deck' })).toBeVisible();
+  await expect
+    .poll(async () => (await savedDraft(page)).currentExerciseId)
+    .toBe(first.sections[1].items[1].id);
   schedule = {
     ...week,
     days: week.days.map((day) => ({
@@ -175,9 +193,14 @@ test('Start snapshots one workout, and Resume reopens it after reload', async ({
     })),
   };
   await page.getByRole('link', { name: 'Pause and exit' }).click();
+  await expect(page.getByText('Up now')).toBeVisible();
+  await expect(page.getByText('Pec deck')).toBeVisible();
+  await expect(page.getByText('Machine chest press')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText('Pec deck')).toBeVisible();
   await page.getByRole('button', { name: 'Resume workout' }).click();
   await page.reload();
-  await expect(page.getByText('Machine chest press')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pec deck' })).toBeVisible();
   expect((await savedDraft(page)).id).toBe(first.id);
   expect((await savedDraft(page)).sections[1].items[0].nameSnapshot).toBe(
     'Machine chest press',
@@ -199,7 +222,10 @@ test('An offline first start keeps a local target snapshot without saving progre
         ...section,
         items:
           section.name === 'MAIN'
-            ? section.items.map((item) => ({ ...item, targetId: null }))
+            ? section.items.map((item) => ({
+                ...item,
+                targetId: item.id === 'press-slot' ? null : item.targetId,
+              }))
             : section.items,
       })),
     })),
@@ -271,9 +297,14 @@ test('Start saves a missing default progression before freezing its targets', as
                 section.name === 'MAIN'
                   ? section.items.map((item) => ({
                       ...item,
-                      targetId: reads >= 3 ? 'new-target' : null,
+                      targetId:
+                        item.id === 'press-slot'
+                          ? reads >= 3
+                            ? 'new-target'
+                            : null
+                          : item.targetId,
                       dose:
-                        reads >= 3
+                        item.id === 'press-slot' && reads >= 3
                           ? { targetSets: [{ reps: 12, weightKg: null }] }
                           : item.dose,
                     }))

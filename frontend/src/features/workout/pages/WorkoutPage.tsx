@@ -24,6 +24,7 @@ import {
   activeWorkout,
   discardWorkout,
   saveActiveDuration,
+  selectWorkoutExercise,
 } from '../data/activeWorkout';
 import type { WorkoutDraft } from '../data/workoutDraft';
 
@@ -51,6 +52,7 @@ export default function WorkoutPage() {
   const [listOpen, setListOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [error, setError] = useState('');
+  const [selectionError, setSelectionError] = useState('');
   const elapsed = useRef(0);
   const lastSaved = useRef(0);
   const started = useRef<number | null>(null);
@@ -59,7 +61,17 @@ export default function WorkoutPage() {
     let mounted = true;
     activeWorkout(userId)
       .then((value) => {
-        if (mounted) setDraft(value);
+        if (!mounted) return;
+        if (value?.currentExerciseId) {
+          const exercises = value.sections.flatMap((section) =>
+            section.items.filter((item) => 'sourcePlanItemId' in item),
+          );
+          const index = exercises.findIndex(
+            (item) => item.id === value.currentExerciseId,
+          );
+          setSelectedIndex(Math.max(index, 0));
+        }
+        setDraft(value);
       })
       .catch(() => {
         if (mounted) setError('Could not open your saved workout.');
@@ -131,6 +143,17 @@ export default function WorkoutPage() {
     section.items.flatMap((item) => ('cue' in item ? [] : [{ section, item }])),
   );
   const current = movements[Math.min(selectedIndex, movements.length - 1)];
+  function chooseExercise(index: number) {
+    const next = movements[index];
+    if (!draft || !next) return;
+    setSelectedIndex(index);
+    setSelectionError('');
+    void selectWorkoutExercise(userId, draft.id, next.item.id).catch(() => {
+      setSelectionError(
+        'Could not save your place. Please choose the exercise again.',
+      );
+    });
+  }
 
   return (
     <main className="min-h-dvh bg-workout pb-12 font-body text-workout-text">
@@ -224,7 +247,7 @@ export default function WorkoutPage() {
                 variant="outline"
                 className="min-h-12 flex-1 border-workout-border bg-panel-workout text-body"
                 disabled={selectedIndex === 0}
-                onClick={() => setSelectedIndex(selectedIndex - 1)}
+                onClick={() => chooseExercise(selectedIndex - 1)}
               >
                 <ChevronLeft aria-hidden />
                 Previous
@@ -232,7 +255,7 @@ export default function WorkoutPage() {
               <Button
                 className="min-h-12 flex-1 bg-workout-accent text-body text-[#1A0E06]"
                 disabled={selectedIndex >= movements.length - 1}
-                onClick={() => setSelectedIndex(selectedIndex + 1)}
+                onClick={() => chooseExercise(selectedIndex + 1)}
               >
                 Next
                 <ChevronRight aria-hidden />
@@ -242,6 +265,11 @@ export default function WorkoutPage() {
         ) : (
           <p role="alert" className="text-body">
             This workout has no exercises to show.
+          </p>
+        )}
+        {selectionError && (
+          <p role="alert" className="text-body text-red-300">
+            {selectionError}
           </p>
         )}
         <p className="text-body text-workout-muted">
@@ -291,7 +319,7 @@ export default function WorkoutPage() {
                         variant="outline"
                         className="h-auto min-h-12 justify-start whitespace-normal border-workout-border bg-workout p-3 text-left text-body"
                         onClick={() => {
-                          setSelectedIndex(index);
+                          chooseExercise(index);
                           setListOpen(false);
                         }}
                       >

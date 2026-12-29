@@ -30,7 +30,7 @@
 
 Verify the criteria through normal app/API entry points. Add acceptance and relevant risk checks with implementation. For UI work, match the current prototype and accepted updates, reuse shared controls and typography, and inspect 320px, 390px, and desktop widths. Decision tasks produce an accepted decision record.
 
-The account's resolved scheduled day now starts a single phone-local draft with location, time zone, stage and progression IDs, source item IDs, full prescriptions, and separate target/actual sets. Start resumes an existing draft and requires explicit confirmation to discard it. Online starts persist missing default targets before snapshotting; offline starts keep the prescription without a target ID. The workout screen shows the frozen sections and targets; set logging and final upload follow later tasks.
+The account's resolved scheduled day now starts a single phone-local draft with location, time zone, stage and progression IDs, source item IDs, full prescriptions, and separate target/actual sets. Start resumes an existing draft and requires explicit confirmation to discard it. The currently selected exercise is saved in the draft so Today and Resume return to that exercise. Online starts persist missing default targets before snapshotting; offline starts keep the prescription without a target ID. The workout screen shows the frozen sections and targets; set logging and final upload follow later tasks.
 
 [Current spec](../../../../epic-1/Gym-Tracker-Spec-v3.md) · [Current decisions](../../../../epic-3/epic-3-decisions.md) · [Risk review](../../../../epic-3/epic-3-risk-review.md) · [Prototype change checklist](../../../../epic-2/prototype/v3-update-checklist.md)
 
