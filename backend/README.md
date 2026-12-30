@@ -20,3 +20,9 @@ Copy `.env.example` to `.env` in `backend/` and replace the placeholder with you
 Successful login and refresh return HTTP 200 with the same success envelope. Its data contains `name`, `destination`, and `accessToken`. The refresh credential is delivered in a Secure, HttpOnly cookie. Invalid credentials or an expired refresh cookie return HTTP 401 with success false, null data, and an error containing code and message. Account sign-out returns 204. Login and signup each allow 30 requests per IP per minute.
 
 Account routes use `/api/accounts`. Configure a distinct `ACCOUNT_SIGNING_KEY` per deployed environment (64 random hex characters). The local dev server can generate an ephemeral key. Until SMS verification is integrated, only development accepts the signup code `000000`. Existing local users must log in again after the route change because the refresh cookie path changed.
+
+## Workout upload
+
+`POST /api/workouts` saves one finished workout for the signed-in account. Sending the same workout again returns the first acknowledgment; the same ID with different content returns 409. The [workout session contract](../docs/app-plan/epic-3/workout-session-contract.md#upload-and-sync-lifecycle--gt-0701) describes the payload and rules.
+
+Database sessions use UTC, because the Prisma adapter sends timestamps without a time zone. Rows written earlier by a server in another time zone keep the offset they were stored with.

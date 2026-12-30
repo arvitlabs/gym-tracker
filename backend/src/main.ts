@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import {
   ApiResponseInterceptor,
   ApiErrorFilter,
@@ -10,7 +11,9 @@ import { AppModule } from './app.module';
 import { configureSessionSigning } from './features/account/helpers/account-session';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  // A finished workout with many extra sets can exceed the 100 KB default.
+  app.useBodyParser('json', { limit: '256kb' });
   configureSessionSigning();
   app.useGlobalInterceptors(new ApiResponseInterceptor());
   app.useGlobalFilters(new ApiErrorFilter());
