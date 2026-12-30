@@ -31,7 +31,7 @@ export class AccountRepository {
       return await this.db.$transaction(async (tx) => {
         const user = await tx.user.create({
           data: { phone, name, passwordHash, phoneVerifiedAt: new Date() },
-          select: { id: true, securityStamp: true, ...accountViewSelect },
+          select: { securityStamp: true, ...accountViewSelect },
         });
         const grant = await tx.refreshToken.create({
           data: {

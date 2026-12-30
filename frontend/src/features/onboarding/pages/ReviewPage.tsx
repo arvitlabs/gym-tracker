@@ -3,7 +3,7 @@ import { generatePlan } from '../data/first-plan';
 import { useContext, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
-import { OnboardingContext } from '../OnboardingLayout';
+import { OnboardingContext } from '../OnboardingProvider';
 import OnboardingStep from '../components/OnboardingStep';
 
 export default function ReviewPage() {

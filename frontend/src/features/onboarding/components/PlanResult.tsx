@@ -1,6 +1,6 @@
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import type { loadPlan } from '../data/first-plan';
-import { ArrowDownUp, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Paper from '@mui/material/Paper';
@@ -99,14 +99,15 @@ export default function PlanResult({
           >
             Looks good
           </Button>
-          <Button
-            disabled
-            variant="outline"
-            className="min-h-[52px] w-full rounded-[14px] border-[#3A3B35] bg-transparent [font-size:var(--text-body)] font-semibold text-[#F3F1EA] disabled:opacity-75"
-          >
-            <ArrowDownUp aria-hidden="true" />
-            Reorder days
-          </Button>
+          {saved && (
+            <Button
+              asChild
+              variant="outline"
+              className="min-h-12 rounded-xl border-[#3A3B35] bg-transparent text-workout-text"
+            >
+              <Link to="/plan">View weekly plan</Link>
+            </Button>
+          )}
           <p
             id="preview-actions"
             className="text-center text-caption text-[#A3A197]"

@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import OnboardingStep from '../components/OnboardingStep';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
-import { OnboardingContext, type BodyGoal } from '../OnboardingLayout';
+import { OnboardingContext, type BodyGoal } from '../OnboardingProvider';
 import { signOut } from '../../account/data/session';
 import { toast } from 'sonner';
 

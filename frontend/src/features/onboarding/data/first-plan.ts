@@ -1,5 +1,5 @@
 import { sessionRequest } from '../../account/data/session';
-import type { OnboardingAnswers } from '../OnboardingLayout';
+import type { OnboardingAnswers } from '../OnboardingProvider';
 
 export function generatePlan(a: OnboardingAnswers) {
   return sessionRequest('/onboarding/plan', {

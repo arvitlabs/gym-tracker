@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { Navigate } from 'react-router';
 import PlanResult from '../components/PlanResult';
-import { OnboardingContext } from '../OnboardingLayout';
+import { OnboardingContext } from '../OnboardingProvider';
 import { getSamplePlanResult } from '../data/sample-plan-result';
 
 export default function PlanPreviewPage() {
