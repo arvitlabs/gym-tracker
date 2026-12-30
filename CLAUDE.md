@@ -10,7 +10,7 @@ Before changing code, use the central AI rules in `/Users/alluririshivarma/Docum
 
 ## Where things are
 
-- **Decisions:** `docs/app-plan/epic-3/epic-3-decisions.md`. `AGENTS.md` uses the older path `docs/epic-3-decisions.md`.
+- **Decisions:** `docs/app-plan/epic-3/epic-3-decisions.md`.
 - **Workout and session contract:** `docs/app-plan/epic-3/workout-session-contract.md`.
 - **Choices made against the shared AI rules:** `docs/ai-rule-decisions.md`. Record new ones there.
 - **Spec and data model:** `docs/app-plan/epic-1/Gym-Tracker-Spec-v3.md` and `docs/app-plan/epic-3/data/model/v1-2026-12-07/`. The decision log wins where they differ.
