@@ -57,6 +57,10 @@ export class ExerciseProgressionRepository {
                 repMin: true,
                 repMax: true,
                 timeSec: true,
+                restSec: true,
+                effortNote: true,
+                moveOnRule: true,
+                notes: true,
                 exercise: {
                   select: { id: true, name: true, targetType: true },
                 },
