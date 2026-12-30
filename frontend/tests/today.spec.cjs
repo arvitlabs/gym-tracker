@@ -305,10 +305,10 @@ test('logs actual sets and completion-only movements in the phone draft', async 
   await expect(workoutList.getByText('Warm-up')).toBeVisible();
   await expect(workoutList.getByText('Main')).toBeVisible();
   await expect(
-    workoutList.getByRole('button', { name: /Cat-cow/ }),
+    workoutList.getByRole('button', { name: /^Cat-cow/ }),
   ).toBeVisible();
   await workoutList
-    .getByRole('button', { name: /Machine chest press/ })
+    .getByRole('button', { name: /^Machine chest press/ })
     .click();
   await expect(
     page.getByRole('heading', { name: 'Machine chest press' }),
@@ -367,7 +367,7 @@ test('logs actual sets and completion-only movements in the phone draft', async 
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
     await expect(
-      partialList.getByRole('button', { name: /Machine chest press/ }),
+      partialList.getByRole('button', { name: /^Machine chest press/ }),
     ).toBeVisible();
   }
   await expect(
@@ -383,7 +383,7 @@ test('logs actual sets and completion-only movements in the phone draft', async 
   await page.getByRole('button', { name: 'All exercises' }).click();
   await page
     .getByRole('dialog', { name: 'Today’s workout' })
-    .getByRole('button', { name: /Machine chest press/ })
+    .getByRole('button', { name: /^Machine chest press/ })
     .click();
   await expect(
     page.getByRole('spinbutton', { name: 'Set 1 reps' }),
@@ -515,6 +515,11 @@ test('Workout timer pauses away from its screen and resumes the saved active tim
   page,
 }) => {
   await openToday(page, () => ({ json: { success: true, data: week } }));
+  await expect(
+    page.getByRole('button', { name: 'Start workout' }),
+  ).toBeEnabled();
+  // Only runFor moves the clock, so a slow machine cannot add seconds.
+  await page.clock.pauseAt(new Date('2027-01-04T12:10:00Z'));
   await page.getByRole('button', { name: 'Start workout' }).click();
   await expect(page).toHaveURL(/\/workout$/);
   const workoutId = (await savedDraft(page)).id;
@@ -552,7 +557,7 @@ test('Workout timer pauses away from its screen and resumes the saved active tim
   await expect(page.locator('[role="timer"]')).toHaveText('00:03');
   await page
     .getByRole('dialog', { name: 'Today’s workout' })
-    .getByRole('button', { name: 'Machine chest press' })
+    .getByRole('button', { name: /^Machine chest press/ })
     .click();
   await page.getByRole('link', { name: /How to do this exercise/ }).click();
   await page.clock.runFor(2000);
@@ -714,4 +719,49 @@ test('Today separates missing plan from failed read and offers retry', async ({
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText('You have no active plan yet.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Set up a plan' })).toBeVisible();
+});
+
+test('the way back to a workout survives nested screens and an offline finish', async ({
+  page,
+  context,
+}) => {
+  const plan = structuredClone(week);
+  for (const item of plan.days.flatMap((day) =>
+    day.sections.flatMap((section) => section.items),
+  ))
+    if (item.exercise)
+      Object.assign(item.exercise, { instructions: [], commonMistakes: [] });
+  await openToday(page, () => ({ json: { success: true, data: plan } }));
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await page.getByRole('button', { name: 'Log set 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Unlog set 1' }).waitFor();
+  // Clearing the value of a logged set also removes its completion.
+  await page.getByRole('spinbutton', { name: 'Set 1 reps' }).fill('');
+  await expect(
+    page.getByRole('button', { name: 'Log set 1', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('spinbutton', { name: 'Set 1 reps' }).fill('9');
+  await page.getByRole('button', { name: 'Log set 1', exact: true }).click();
+  await context.setOffline(true);
+  await page.getByRole('link', { name: /How to do this exercise/ }).click();
+  // A running workout keeps its exercises, so stages cannot change from here.
+  await expect(
+    page.getByRole('heading', { name: 'Machine chest press' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Exercise stages' }),
+  ).toHaveCount(0);
+  await page.getByRole('link', { name: /^Exercise progression/ }).click();
+  await expect(page).toHaveURL(/progression\?from=workout$/);
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
+  await expect(page).toHaveURL(/\/workout$/);
+  await page.getByRole('button', { name: 'All exercises' }).click();
+  await page.getByRole('button', { name: /^Back to/ }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Finish workout' }).click();
+  await page.getByRole('button', { name: 'Finish anyway' }).click();
+  await expect(page.getByRole('heading', { name: 'Done.' })).toBeVisible();
+  await expect(page).toHaveURL(/\/workout\/complete\//);
+  expect(await completedWorkouts(page)).toHaveLength(1);
 });
