@@ -117,3 +117,46 @@ React feature boundaries and routing ownership, NestJS feature/application bound
 ## Prototype verification
 
 The active-workout prototype now starts its timer at zero, pauses on leaving the screen, pauses when hidden, and resumes the same accumulated duration on return. Main reps-only entries show reps and completion controls without weight fields. Warm-up/cool-down entries retain their completion controls. These are prototype behaviors. Production workout implementation follows GT-06.02–GT-06.08.
+
+## Upload and sync lifecycle — GT-07.01
+
+Accepted December 30, 2026. This section replaces the GT-07 items listed as open above.
+
+### Upload
+
+`POST /api/workouts` accepts one finished workout. The account comes from the access token and is never part of the payload. The payload carries the session ID, plan and day IDs, location, start and end times, active seconds, time zone, and every exercise in the session with its sets. Untouched exercises are included so workout-day rules can use the full count.
+
+| Case | Result |
+| --- | --- |
+| New session ID | Save the workout, exercises, sets and credits in one transaction, then acknowledge. |
+| Same ID, same payload | Return the original acknowledgment and change nothing. |
+| Same ID, different payload, or an ID owned by another account | 409. The original stays as it was. |
+| Reference that does not belong to the account, plan, day or exercise, or inconsistent activity | 400. Nothing is saved. |
+
+The server derives each activity date from its completion time in the captured time zone. It accepts archived plans and earlier exercise stages, because a late upload describes the plan as it was at Start.
+
+### Session credit
+
+A main exercise earns one credit when the number of logged sets reaches its target set count. Actual reps and weight do not matter. A deleted target set must be replaced by another logged set. One workout gives at most one credit per exercise.
+
+An exercise started offline without a saved target is resolved at upload. The server creates the default target from the snapshot if the user has none, or uses a saved target with the same sets. If saved targets differ from the snapshot, the workout is saved without credit.
+
+### Phone queue
+
+- Finish moves the draft into the account's queue as pending. It stays there until the server acknowledges it.
+- The app uploads after Finish, on opening, on reconnecting, on returning to the app, and every minute while open.
+- Network failures, server errors and rate limits keep the workout pending. A 400, 409, 413 or 422 marks it failed with the reason. Failed workouts stay on the phone and retry only when the user asks.
+- An expired login leaves the queue untouched. Uploading resumes after the same account signs in. Another account can neither see nor upload it.
+- Confirmed workouts are removed from the phone 30 days after acknowledgment. Pending and failed workouts are never removed automatically.
+
+### Unfinished workouts
+
+An unfinished workout stays until the user finishes or discards it, including across midnight and after a plan swap or reset. Today shows the day it started. Finishing it later keeps each set's own completion time and activity date.
+
+### Acceptance examples
+
+- Finish offline, close the app and reopen it: the summary opens and the workout is still pending.
+- The server saves the workout but the reply is lost: the retry returns the same acknowledgment and one workout exists.
+- Sets logged at 23:50 and 00:10 keep their two activity dates.
+- Reset the plan before a pending workout uploads: the upload succeeds against the archived plan.
+- Sign out with a pending workout and sign in as someone else: nothing uploads. Sign back in as the first account: it uploads once.
