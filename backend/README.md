@@ -26,3 +26,7 @@ Account routes use `/api/accounts`. Configure a distinct `ACCOUNT_SIGNING_KEY` p
 `POST /api/workouts` saves one finished workout for the signed-in account. Sending the same workout again returns the first acknowledgment; the same ID with different content returns 409. The [workout session contract](../docs/app-plan/epic-3/workout-session-contract.md#upload-and-sync-lifecycle--gt-0701) describes the payload and rules.
 
 Database sessions use UTC, because the Prisma adapter sends timestamps without a time zone. Rows written earlier by a server in another time zone keep the offset they were stored with.
+
+## Workout history
+
+`GET /api/workouts` lists the signed-in account's saved workouts, newest first, 20 at a time. Pass `before=<workout ID>` with the returned `next` value to continue.
