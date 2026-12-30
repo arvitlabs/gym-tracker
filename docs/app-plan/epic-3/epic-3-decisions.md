@@ -28,7 +28,7 @@ Before implementing posture, pain, mobility or breathing personalization, agree 
 
 ## Resolve during schema review
 
-- The new documents specify streaks/freezes, while earlier decisions use workout-day goals. Confirm which behavior governs.
+- Streaks and freezes are replaced by workout-day goals. See GT-08.01 below.
 - The new signup model requires unique email and phone/password access. Confirm how existing optional-email and OTP behavior should evolve.
 - The new content tables illustrate readable string IDs. Reconcile these with the earlier UUID policy and existing database IDs.
 - Specify historical exercise/target snapshots, timezone/date ownership, immutable stage references, and retry/conflict handling.
@@ -56,3 +56,27 @@ The user chose phone-local unfinished workouts, completed-only uploads, and no a
 The user chose three rules. Logging every target set earns session credit, whatever the actual reps or weight. The phone keeps a confirmed workout for 30 days after the server accepts it. Signing out with an unfinished or unsynced workout asks for confirmation first.
 
 The [workout session contract](workout-session-contract.md#upload-and-sync-lifecycle--gt-0701) records the upload payload, acknowledgment, conflicts, retries and acceptance examples. Earlier choices still apply: unfinished workouts stay on the phone, only finished workouts upload, and nothing closes automatically.
+
+## GT-08.01 — Progress, history and profile rules — December 30, 2026
+
+The user chose workout-day goals instead of the December spec's streaks and freezes. This replaces the earlier rule that counted half of all saved exercises, including warm-ups and stretches.
+
+- **Goal.** The active plan sets it. The five-day plan means 5 workout days a week, Monday to Sunday, and 20 a calendar month. Past periods use the plan that was active at their end.
+- **Workout day.** A local date counts when at least half of the workout's main exercises have activity on that date. Activity is one logged set, or the done mark for a completion-only main exercise. Warm-ups and stretches never matter. Each date counts once.
+- **Target hit.** A main exercise hits its target when every target set is logged with at least its target reps and weight. When no target weight was set, only reps are compared. Session credit keeps its own rule and ignores reps and weight.
+- **Today.** After the scheduled workout is finished, Today shows it as done with a link to the summary and offers no second Start that day.
+- **Profile.** Height, weight, age, goal and experience can be edited. Saving never changes the current plan, exercise stages, targets or history. Location and training days are shown as read-only.
+- **Body map.** Workout Complete shows the trained muscles on a front and back figure.
+- **Later.** Personal bests, body-weight logging and workout reminders.
+
+Progress is calculated from saved workouts. Nothing stores a counter.
+
+| Example | Result |
+| --- | --- |
+| Rest day with no workout | Nothing is missed. The week still shows, for example, 3 of 5. |
+| Missed training day | The count stays the same. Nothing resets. |
+| Legs with 3 of 5 main exercises logged and no warm-up | The date counts. |
+| Legs with 2 of 5 main exercises logged | The date does not count. |
+| Two workouts on one date | The date counts once. |
+| 5 main exercises, 3 logged before midnight and 2 after | Only the first date counts. |
+| Target 3 × 10 at 40 kg, logged 10, 10 and 9 | Below target. It still earns session credit. |

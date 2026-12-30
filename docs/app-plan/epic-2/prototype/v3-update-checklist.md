@@ -13,7 +13,7 @@ Keep the existing HTML prototype as a visual reference. This checklist records t
 - 15 Exercise Detail. Display the relevant track's stage chain alongside exercise instructions and media.
 - 17 Past-workout detail. Show the session location and the exercise, stage, and targets actually used at the time.
 - 18 Profile. Show default location and the active day-count plan. Experience represents the starting-stage choice.
-- 14 Workout Complete and 16 Progress. Reconcile the December spec's streaks, freezes, best lifts, and body-weight trend with the earlier workout-day-goal decision and the final phase split before updating these screens.
+- 14 Workout Complete and 16 Progress. Reconcile the December spec's streaks, freezes, best lifts, and body-weight trend with the earlier workout-day-goal decision and the final phase split before updating these screens. Settled in GT-08.01: replace streaks and freezes with workout-day goals on screens 11, 14 and 16, keep the body map, and leave out personal bests, body-weight logging and reminders.
 
 ## Resolution example
 
@@ -21,7 +21,6 @@ A Chest + Abs day contains an Upper chest slot. At Gym, Stage 1 may resolve to i
 
 ## Decisions to resolve before implementation
 
-- The December spec reintroduces streaks and freezes. Earlier decisions replaced them with weekly/monthly workout-day goals. Confirm the intended progress behavior.
 - Signup in the December documents requires a unique email and phone/password login. Reconcile this with the earlier optional-email and OTP rules.
 - Confirm available locations and unsupported-home messaging during the gym-only first build.
 - Finalize phasing for flagged routines, extra target types, body-weight logging, and best lifts.

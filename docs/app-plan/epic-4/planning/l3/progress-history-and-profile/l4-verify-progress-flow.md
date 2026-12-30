@@ -18,7 +18,7 @@
 
 **Scope** Exercise the full path from finishing a workout to seeing it in history and progress, using the real API and a temporary database. Cover offline completion, late upload, account switching, month and week boundaries, and time zones. Compare every new screen with the prototype.
 
-**Depends on** GT-08.02 to GT-08.06.
+**Depends on** GT-08.02 to GT-08.06, and GT-08.08.
 
 ## Acceptance criteria
 

@@ -14,9 +14,9 @@
 
 **Done when** Progress shows saved history and the accepted progress measure, a past workout shows its recorded targets and actual sets, Today reflects a finished workout, and profile changes persist without altering the plan or history.
 
-**Scope** Prototype screens 16 Progress, 17 Past workout and 18 Profile, plus the progress parts of 11 Today and 14 Workout Complete. Includes the account-scoped reads and the profile update they need.
+**Scope** Prototype screens 16 Progress, 17 Past workout and 18 Profile, plus the progress parts of 11 Today and 14 Workout Complete, including its body map. Includes the account-scoped reads and the profile update they need.
 
-**Draft task estimate** 28 focused hours, matching the release baseline for this area. Refine during sprint selection.
+**Draft task estimate** 31 focused hours: the 28-hour release baseline plus 3 for the body map. Refine during sprint selection.
 
 **First end-to-end slice** Finish a workout → open Progress → see it at the top of history → open it → see each target beside the recorded sets.
 
@@ -28,16 +28,20 @@
 4. [GT-08.04 — Show weekly and monthly workout progress](l4-show-workout-day-progress.md)
 5. [GT-08.05 — Show progress on Today and after a finished workout](l4-show-progress-on-today.md)
 6. [GT-08.06 — View and edit the profile](l4-edit-profile.md)
-7. [GT-08.07 — Verify history, progress and profile on phones](l4-verify-progress-flow.md)
+7. [GT-08.08 — Show trained muscles on a body map](l4-show-body-map.md)
+8. [GT-08.07 — Verify history, progress and profile on phones](l4-verify-progress-flow.md)
 
-## Open questions for GT-08.01
+## Accepted rules
 
-1. **Streak or workout-day goals.** The December spec has streaks with freezes. The earlier decisions replaced them with workout days per week and month. Suggested: workout-day goals.
-2. **Which workouts count.** The earlier rule needs activity in half of all exercises, including warm-ups and stretches. Finishing all 5 main exercises of a 16-exercise day would not count. Suggested: half of the main exercises.
-3. **When a target is hit.** Suggested: every target set is logged with at least the target reps and weight. Session credit keeps its own rule and ignores reps and weight.
-4. **Today after a finished workout.** Suggested: show it as done with a link to the summary, and do not offer Start again.
-5. **Editable profile fields.** Suggested: body stats, goal and experience, with the current plan kept. Location and training days stay read-only while only the five-day gym plan exists.
-6. **Left for later.** Suggested: personal bests, the body map, body-weight logging and workout reminders.
+Settled on December 30, 2026 in GT-08.01 and recorded in the decision log.
+
+1. **Progress.** Workout-day goals: 5 days a week and 20 a month on the five-day plan. No streaks or freezes.
+2. **Workout day.** At least half of the main exercises have activity on that date. Warm-ups and stretches do not matter.
+3. **Target hit.** Every target set is logged with at least the target reps and weight.
+4. **Today.** A finished workout shows as done with a link to its summary and no second Start.
+5. **Profile.** Height, weight, age, goal and experience are editable. The current plan stays the same.
+6. **Included.** The body map on Workout Complete.
+7. **Later.** Personal bests, body-weight logging and workout reminders.
 
 ## AI rules to apply
 
