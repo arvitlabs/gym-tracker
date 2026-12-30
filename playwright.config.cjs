@@ -15,5 +15,13 @@ module.exports = defineConfig({
       reuseExistingServer: false,
       env: { VITE_TEST_API_PORT: '3101' },
     },
+    {
+      // Only the production build has the offline service worker. Build it first.
+      command:
+        'npm run preview --workspace @gym-tracker/frontend -- --port 4175 --strictPort',
+      url: 'http://127.0.0.1:4175',
+      reuseExistingServer: false,
+      env: { VITE_TEST_API_PORT: '3101' },
+    },
   ],
 });

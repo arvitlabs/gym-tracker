@@ -1,0 +1,291 @@
+const { test, expect } = require('@playwright/test');
+const { randomBytes, randomUUID, scryptSync } = require('node:crypto');
+const { Client } = require('pg');
+/* global document, indexedDB */
+
+// Runs the production build against the real API and the disposable database.
+test.use({ baseURL: 'http://127.0.0.1:4175', timezoneId: 'Asia/Kolkata' });
+
+const answers = {
+  heightCm: 175,
+  weightKg: 70,
+  age: 27,
+  gender: 'Male',
+  goal: 'BUILD_MUSCLE',
+  experience: 'BEGINNER',
+  location: 'GYM',
+  trainingDays: 5,
+  painAreas: [],
+  postureConcerns: [],
+  timeZone: 'Asia/Kolkata',
+};
+
+let db;
+test.beforeAll(async () => {
+  const url = process.env.TEST_DATABASE_URL;
+  expect(new URL(url).pathname).toMatch(/^\/gymtracker_test_[a-z0-9]+$/);
+  db = new Client({ connectionString: url });
+  await db.connect();
+});
+test.afterAll(() => db?.end());
+
+async function createAccount(request) {
+  const id = randomUUID();
+  const password = randomBytes(12).toString('hex');
+  const phone =
+    '98' + String(parseInt(id.slice(0, 7), 16) % 1e8).padStart(8, '0');
+  const salt = randomBytes(16).toString('hex');
+  const hash = scryptSync(password, salt, 64).toString('hex');
+  await db.query(
+    'INSERT INTO "User" (id, phone, name, "passwordHash", "phoneVerifiedAt", "securityStamp") VALUES ($1, $2, $3, $4, now(), $5)',
+    [id, '+91' + phone, 'Tester', `scrypt:${salt}:${hash}`, randomUUID()],
+  );
+  const headers = { 'X-Gym-Request': '1' };
+  const login = await request.post('/api/accounts/login', {
+    headers,
+    data: { phone: '+91' + phone, password },
+  });
+  const { accessToken } = (await login.json()).data;
+  const plan = await request.post('/api/onboarding/plan', {
+    headers: { ...headers, Authorization: 'Bearer ' + accessToken },
+    data: answers,
+  });
+  expect(plan.ok(), await plan.text()).toBe(true);
+  return { id, phone, password };
+}
+
+async function signIn(page, account) {
+  await page.getByLabel('Phone number').fill(account.phone);
+  await page.getByLabel('Password', { exact: true }).fill(account.password);
+  await page.getByRole('button', { name: 'Log in', exact: true }).click();
+  // Sign-in returns to the page that asked for it.
+  await expect(page).not.toHaveURL(/\/log-in$/);
+}
+
+const uploaded = async (account) =>
+  (
+    await db.query(
+      'SELECT id, "durationSeconds" FROM "Workout" WHERE "userId" = $1',
+      [account.id],
+    )
+  ).rows;
+
+const phoneRows = (page, store) =>
+  page.evaluate(async (name) => {
+    const open = indexedDB.open('gym-tracker-workouts');
+    await new Promise((done) => (open.onsuccess = done));
+    const rows = open.result.transaction(name).objectStore(name).getAll();
+    await new Promise((done) => (rows.onsuccess = done));
+    open.result.close();
+    return rows.result;
+  }, store);
+
+// Logs every set of the first weighted exercise, then finishes early.
+async function logWorkout(page, beforeFinish = async () => {}) {
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await expect(page).toHaveURL(/\/workout$/);
+  await page.getByRole('button', { name: 'Mark as done' }).click();
+  const [{ draft }] = await phoneRows(page, 'drafts');
+  const exercise = draft.sections
+    .flatMap((section) => section.items)
+    .find((item) => item.loggingMethod === 'REPS_WEIGHT');
+  const pick = async (name) => {
+    await page.getByRole('button', { name: 'All exercises' }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: new RegExp('^' + name + ', ') })
+      .first()
+      .click();
+  };
+  const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  await pick(escape(exercise.nameSnapshot));
+  for (const { position } of exercise.sets) {
+    await page
+      .getByRole('spinbutton', { name: `Set ${position} weight in kg` })
+      .fill(String(position * 2.5));
+    await page
+      .getByRole('spinbutton', { name: `Set ${position} reps` })
+      .fill('6');
+    await page.getByRole('button', { name: `Log set ${position}` }).click();
+    await expect(
+      page.getByRole('button', { name: `Unlog set ${position}` }),
+    ).toBeVisible();
+  }
+  await beforeFinish(exercise);
+  const last = draft.sections.flatMap((section) => section.items).at(-1);
+  await pick(escape(last.nameSnapshot ?? ''));
+  await page.getByRole('button', { name: 'Finish workout' }).click();
+  await page.getByRole('button', { name: 'Finish anyway' }).click();
+  await expect(page).toHaveURL(/\/workout\/complete\//);
+  return { id: draft.id, exercise };
+}
+
+async function openDownloaded(page, account) {
+  // A recent Monday always has a workout in the published plan.
+  const monday = new Date();
+  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7) - 7);
+  monday.setUTCHours(6, 0, 0, 0);
+  await page.clock.setFixedTime(monday);
+  await page.goto('/log-in');
+  await signIn(page, account);
+  await page.goto('/home');
+  await expect(
+    page.getByRole('button', { name: 'Start workout' }),
+  ).toBeEnabled();
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await page.reload();
+  await expect
+    .poll(() =>
+      page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
+    )
+    .toBe(true);
+  await expect(
+    page.getByRole('button', { name: 'Start workout' }),
+  ).toBeEnabled();
+}
+
+test('an offline workout survives reopening and a lost reply, then exists once', async ({
+  page,
+  context,
+  playwright,
+}) => {
+  const request = await playwright.request.newContext({
+    baseURL: 'http://127.0.0.1:4175',
+  });
+  const account = await createAccount(request);
+  await openDownloaded(page, account);
+  await context.setOffline(true);
+  await page.reload();
+  const { id, exercise } = await logWorkout(page, async (logged) => {
+    await page.reload();
+    await expect(
+      page.getByRole('heading', { name: logged.nameSnapshot }),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Unlog set/ })).toHaveCount(
+      logged.sets.length,
+    );
+    await expect(
+      page.getByRole('spinbutton', { name: 'Set 1 weight in kg' }),
+    ).toHaveValue('2.5');
+    await page.getByRole('link', { name: /How to do this exercise/ }).click();
+    await expect(
+      page.getByRole('heading', { name: logged.nameSnapshot }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('main').locator('ol > li').first(),
+    ).toBeVisible();
+    await page.getByRole('banner').getByRole('link').click();
+    await expect(page.getByRole('button', { name: 'Log set 1' })).toHaveCount(
+      0,
+    );
+  });
+  await expect(page.getByText(/when you’re back online/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/when you’re back online/)).toBeVisible();
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  expect(await uploaded(account)).toHaveLength(0);
+
+  // The server commits, but the phone never receives the reply.
+  let lost = 0;
+  await context.route('**/api/workouts', async (route) => {
+    lost++;
+    await route.fetch();
+    await route.abort();
+  });
+  await context.setOffline(false);
+  await expect.poll(() => uploaded(account)).toHaveLength(1);
+  await expect(page.getByText('Waiting to upload.')).toBeVisible();
+  expect(lost).toBeGreaterThan(0);
+  expect((await phoneRows(page, 'completed'))[0].workout.syncStatus).toBe(
+    'PENDING',
+  );
+  await context.unroute('**/api/workouts');
+  await page.reload();
+  await expect(
+    page.getByText('Saved to your account.', { exact: true }),
+  ).toBeVisible();
+
+  const [{ workout }] = await phoneRows(page, 'completed');
+  expect(await uploaded(account)).toEqual([
+    { id, durationSeconds: workout.durationSeconds },
+  ]);
+  const sets = await db.query(
+    'SELECT id, "actualReps", "actualWeightKg"::float8 AS weight, "doneAt" FROM "WorkoutSet" WHERE "workoutExerciseId" = $1 ORDER BY position',
+    [exercise.id],
+  );
+  const local = workout.sections
+    .flatMap((section) => section.items)
+    .find((item) => item.id === exercise.id);
+  expect(
+    sets.rows.map((set) => ({ ...set, doneAt: set.doneAt.toISOString() })),
+  ).toEqual(
+    local.sets.map((set) => ({
+      id: set.id,
+      actualReps: set.actualReps,
+      weight: Number(set.actualWeightKg),
+      doneAt: set.doneAt,
+    })),
+  );
+  const credits = await db.query(
+    'SELECT 1 FROM "ExerciseSessionCredit" WHERE "workoutId" = $1',
+    [id],
+  );
+  expect(credits.rowCount).toBe(1);
+  await request.dispose();
+});
+
+test('an expired login and another account leave the queue with its owner', async ({
+  page,
+  context,
+  playwright,
+}) => {
+  const requests = await Promise.all(
+    [1, 2].map(() =>
+      playwright.request.newContext({ baseURL: 'http://127.0.0.1:4175' }),
+    ),
+  );
+  const [owner, other] = await Promise.all(requests.map(createAccount));
+  await openDownloaded(page, owner);
+  await context.setOffline(true);
+  const { id } = await logWorkout(page);
+  await db.query(
+    'UPDATE "RefreshToken" SET "revokedAt" = now() WHERE "userId" = $1',
+    [owner.id],
+  );
+  await db.query('UPDATE "User" SET "securityStamp" = $2 WHERE id = $1', [
+    owner.id,
+    randomUUID(),
+  ]);
+  await context.setOffline(false);
+  await expect(page).toHaveURL(/\/log-in$/);
+  expect(await phoneRows(page, 'completed')).toHaveLength(1);
+
+  await signIn(page, other);
+  await page.goto('/home');
+  await expect(
+    page.getByRole('heading', { name: 'Hey, Tester' }),
+  ).toBeVisible();
+  await expect(page.getByText(/Waiting to upload/)).toHaveCount(0);
+  await page.goto('/workout/complete/' + id);
+  await expect(page.getByText(/not available on this phone/)).toBeVisible();
+  expect(await uploaded(other)).toHaveLength(0);
+  expect(await uploaded(owner)).toHaveLength(0);
+  await page.goto('/profile');
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/\/log-in$/);
+
+  await signIn(page, owner);
+  await expect.poll(() => uploaded(owner)).toHaveLength(1);
+  await expect
+    .poll(
+      async () => (await phoneRows(page, 'completed'))[0].workout.syncStatus,
+    )
+    .toBe('SYNCED');
+  expect(await uploaded(other)).toHaveLength(0);
+  await Promise.all(requests.map((request) => request.dispose()));
+});
