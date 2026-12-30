@@ -6,7 +6,7 @@
 
 **Board issue type** Task
 
-**Status** Todo
+**Status** Done
 
 **Iteration** Sprint 3 (December 17–30, 2026)
 
@@ -30,6 +30,8 @@
 ## Verification
 
 Verify the criteria through normal app/API entry points. Add acceptance and relevant risk checks with implementation. For UI work, match the current prototype and accepted updates, reuse shared controls and typography, and inspect 320px, 390px, and desktop widths. Decision tasks produce an accepted decision record.
+
+Today resumes the account's single phone-local draft at its saved exercise. The workout timer accumulates active milliseconds once, pauses while the exercise list is open, on another app screen, or while the document is hidden, then resumes from the saved duration. Browser coverage checks logged set values and session identity across repeated Resume actions, the exercise guide, hidden-page time, and unchanged saved duration while away. Completed-session upload and retry remain in GT-07.
 
 [Current spec](../../../../epic-1/Gym-Tracker-Spec-v3.md) · [Current decisions](../../../../epic-3/epic-3-decisions.md) · [Risk review](../../../../epic-3/epic-3-risk-review.md) · [Prototype change checklist](../../../../epic-2/prototype/v3-update-checklist.md)
 

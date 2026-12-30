@@ -473,28 +473,100 @@ test('Workout timer pauses away from its screen and resumes the saved active tim
   await openToday(page, () => ({ json: { success: true, data: week } }));
   await page.getByRole('button', { name: 'Start workout' }).click();
   await expect(page).toHaveURL(/\/workout$/);
+  const workoutId = (await savedDraft(page)).id;
+  await page.getByRole('spinbutton', { name: 'Set 1 reps' }).fill('9');
+  await page.getByRole('button', { name: 'Log set 1' }).click();
   await page.clock.runFor(2200);
   await expect(page.locator('[role="timer"]')).toHaveText('00:02');
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', {
+      configurable: true,
+      value: true,
+    });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.clock.runFor(2000);
+  await expect(page.getByRole('timer', { name: 'Workout time' })).toHaveText(
+    '00:02',
+  );
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', {
+      configurable: true,
+      value: false,
+    });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.clock.runFor(1100);
+  await expect(page.getByRole('timer', { name: 'Workout time' })).toHaveText(
+    '00:03',
+  );
   await page.getByRole('button', { name: 'All exercises' }).click();
   await expect(
     page.getByRole('dialog', { name: 'Today’s workout' }),
   ).toBeVisible();
   await page.clock.runFor(2000);
-  await expect(page.locator('[role="timer"]')).toHaveText('00:02');
+  await expect(page.locator('[role="timer"]')).toHaveText('00:03');
   await page
     .getByRole('dialog', { name: 'Today’s workout' })
     .getByRole('button', { name: 'Machine chest press' })
     .click();
-  await page.getByRole('link', { name: 'Pause and exit' }).click();
-  await page.clock.runFor(3000);
-  await page.getByRole('button', { name: 'Resume workout' }).click();
-  await expect(page.getByRole('timer', { name: 'Workout time' })).toHaveText(
-    '00:02',
-  );
-  await page.clock.runFor(1100);
+  await page.getByRole('link', { name: /How to do this exercise/ }).click();
+  await page.clock.runFor(2000);
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('timer', { name: 'Workout time' })).toHaveText(
     '00:03',
   );
+  await page.clock.runFor(1100);
+  await expect(page.getByRole('timer', { name: 'Workout time' })).toHaveText(
+    '00:04',
+  );
+  const readSeconds = async () => {
+    const [minutes, seconds] = (
+      await page.getByRole('timer', { name: 'Workout time' }).textContent()
+    )
+      .split(':')
+      .map(Number);
+    return minutes * 60 + seconds;
+  };
+  await page.getByRole('link', { name: 'Pause and exit' }).click();
+  await expect
+    .poll(async () => Math.floor((await savedDraft(page)).activeMs / 1000))
+    .toBeGreaterThanOrEqual(4);
+  const firstPauseMs = (await savedDraft(page)).activeMs;
+  await page.clock.runFor(3000);
+  expect((await savedDraft(page)).activeMs).toBe(firstPauseMs);
+  await page.getByRole('button', { name: 'Resume workout' }).click();
+  const resumedSeconds = await readSeconds();
+  expect(resumedSeconds).toBeGreaterThanOrEqual(
+    Math.floor(firstPauseMs / 1000),
+  );
+  expect(resumedSeconds).toBeLessThanOrEqual(
+    Math.floor(firstPauseMs / 1000) + 1,
+  );
+  await expect(
+    page.getByRole('spinbutton', { name: 'Set 1 reps' }),
+  ).toHaveValue('9');
+  expect((await savedDraft(page)).id).toBe(workoutId);
+  await page.clock.runFor(1100);
+  const afterResumeSeconds = await readSeconds();
+  expect(afterResumeSeconds - resumedSeconds).toBeGreaterThanOrEqual(1);
+  expect(afterResumeSeconds - resumedSeconds).toBeLessThanOrEqual(2);
+  await page.getByRole('link', { name: 'Pause and exit' }).click();
+  await expect
+    .poll(async () => (await savedDraft(page)).activeMs)
+    .toBeGreaterThan(firstPauseMs);
+  const secondPauseMs = (await savedDraft(page)).activeMs;
+  await page.clock.runFor(3000);
+  expect((await savedDraft(page)).activeMs).toBe(secondPauseMs);
+  await page.getByRole('button', { name: 'Resume workout' }).click();
+  const secondResumeSeconds = await readSeconds();
+  expect(secondResumeSeconds).toBeGreaterThanOrEqual(
+    Math.floor(secondPauseMs / 1000),
+  );
+  expect(secondResumeSeconds).toBeLessThanOrEqual(
+    Math.floor(secondPauseMs / 1000) + 1,
+  );
+  expect((await savedDraft(page)).id).toBe(workoutId);
 });
 
 test('Start saves a missing default progression before freezing its targets', async ({
