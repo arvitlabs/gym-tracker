@@ -12,9 +12,9 @@ export const weekdays = [
 type Dose = {
   targetSets?: { reps: number; weightKg: string | null }[];
   reps?: number;
-  repMin?: number;
-  repMax?: number;
-  timeSec?: number;
+  repMin?: number | null;
+  repMax?: number | null;
+  timeSec?: number | null;
   timeMinSec?: number;
   timeMaxSec?: number;
   breaths?: number;
@@ -27,6 +27,23 @@ type Dose = {
   note?: string;
   weightKg?: string;
 };
+const sections: Record<string, { title: string; color: string }> = {
+  WARMUP: { title: 'Warm-up', color: 'var(--color-workout-warmup)' },
+  MAIN: { title: 'Main', color: 'var(--color-workout-accent)' },
+  COOLDOWN: { title: 'Stretch', color: 'var(--color-workout-cooldown)' },
+};
+export function sectionInfo(name: string) {
+  return sections[name] ?? { ...sections.MAIN, title: name };
+}
+
+// Warm-ups and stretches are completion-only, so only main exercises progress.
+export function hasProgression(section: string, targetType?: string) {
+  return (
+    section === 'MAIN' &&
+    ['WEIGHT_REPS', 'REPS', 'REPS_PER_SIDE'].includes(targetType ?? '')
+  );
+}
+
 export type Movement = {
   id: string;
   targetId?: string | null;
@@ -86,21 +103,31 @@ export async function swapDays(
   await sessionRequest('/plans/active/week/swap', request, userId);
 }
 
-function range(low?: number, high?: number) {
+function range(low?: number | null, high?: number | null) {
   return low === high || !high ? low : low + '–' + high;
+}
+
+/** Consecutive equal sets as one label, such as “3 × 10 reps @ 40 kg”. */
+export function setGroups(
+  sets: { reps: number; weightKg: number | string | null }[],
+  unset = '',
+) {
+  const groups: { count: number; label: string }[] = [];
+  for (const { reps, weightKg } of sets) {
+    const label =
+      reps + ' reps' + (weightKg === null ? unset : ` @ ${weightKg} kg`);
+    const last = groups.at(-1);
+    if (last?.label === label) last.count++;
+    else groups.push({ count: 1, label });
+  }
+  return groups.map(({ count, label }) =>
+    count > 1 ? `${count} × ${label}` : label,
+  );
 }
 
 export function target(d: Dose | null) {
   if (!d) return '';
-  if (d.targetSets)
-    return d.targetSets
-      .map(
-        (set) =>
-          set.reps +
-          ' reps' +
-          (set.weightKg !== null ? ' @ ' + set.weightKg + ' kg' : ''),
-      )
-      .join(' · ');
+  if (d.targetSets) return setGroups(d.targetSets).join(' · ');
   const details = [];
   if (d.positions) details.push(d.positions + ' positions');
   if (d.sets) details.push(d.sets + (d.sets === 1 ? ' set' : ' sets'));

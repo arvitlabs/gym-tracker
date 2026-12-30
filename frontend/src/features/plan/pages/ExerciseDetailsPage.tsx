@@ -6,20 +6,14 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router';
-import { Video } from 'lucide-react';
+import { Video, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   loadExerciseDetails,
   type ExerciseDetails,
 } from '../data/exerciseDetails';
-import { target } from '../data/week';
+import { hasProgression, sectionInfo, target } from '../data/week';
 import ExerciseStages from '../components/ExerciseStages';
-
-const sectionNames: Record<string, string> = {
-  WARMUP: 'Warm-up',
-  MAIN: 'Main',
-  COOLDOWN: 'Stretch',
-};
 
 export default function ExerciseDetailsPage() {
   const { userId } = useOutletContext<{ userId: string }>();
@@ -72,9 +66,6 @@ export default function ExerciseDetailsPage() {
       </main>
     );
   const { exercise } = data;
-  const hasTargets = ['WEIGHT_REPS', 'REPS', 'REPS_PER_SIDE'].includes(
-    exercise.targetType ?? '',
-  );
   return (
     <main className="mx-auto grid w-full max-w-lg gap-5 p-5 pb-10 text-body">
       <div className="grid aspect-video place-content-center gap-2 rounded-2xl border border-workout-border bg-panel-workout px-5 text-center text-workout-muted">
@@ -91,8 +82,8 @@ export default function ExerciseDetailsPage() {
         </p>
       )}
       <header className="grid gap-2">
-        <p className="text-caption text-workout-accent">
-          {data.focus} · {sectionNames[data.section] ?? data.section}
+        <p className="text-caption font-semibold uppercase tracking-widest text-workout-accent">
+          {data.focus} · {sectionInfo(data.section).title}
         </p>
         <h2 className="font-display text-title font-bold uppercase">
           {exercise.name}
@@ -106,7 +97,7 @@ export default function ExerciseDetailsPage() {
         if (!targets?.length) return null;
         return (
           <section key={role} className="grid gap-2">
-            <h3 className="text-body font-semibold">
+            <h3 className="text-caption font-semibold uppercase tracking-widest text-workout-muted">
               {role === 'PRIMARY' ? 'Primary muscles' : 'Supporting muscles'}
             </h3>
             <div className="flex flex-wrap gap-2">
@@ -128,21 +119,31 @@ export default function ExerciseDetailsPage() {
           {data.stage.notes && ' · ' + data.stage.notes}
         </p>
       )}
-      {data.stage && (
+      {/* Changing stage is not available while a workout is running. */}
+      {data.stage && !fromWorkout && (
         <ExerciseStages key={exercise.id} itemId={itemId} onChanged={reload} />
       )}
-      {hasTargets && (
+      {hasProgression(data.section, exercise.targetType) && (
         <Button
           asChild
-          className="h-auto min-h-12 whitespace-normal bg-workout-accent text-body text-[#1A0E06]"
+          className="h-auto min-h-13 whitespace-normal rounded-xl bg-workout-accent text-body font-semibold text-workout-on-accent"
         >
-          <Link to={'/plan/exercises/' + itemId + '/progression'}>
+          <Link
+            to={
+              '/plan/exercises/' +
+              itemId +
+              '/progression' +
+              (fromWorkout ? '?from=workout' : '')
+            }
+          >
             Exercise progression · Sets, reps and weight
           </Link>
         </Button>
       )}
       <section className="grid gap-3">
-        <h3 className="text-body font-semibold">How to do it</h3>
+        <h3 className="text-caption font-semibold uppercase tracking-widest text-workout-muted">
+          How to do it
+        </h3>
         {exercise.instructions.length ? (
           <ol className="list-decimal space-y-2 pl-5">
             {exercise.instructions.map((instruction, index) => (
@@ -157,10 +158,18 @@ export default function ExerciseDetailsPage() {
       </section>
       {exercise.commonMistakes.length > 0 && (
         <section className="grid gap-3">
-          <h3 className="text-body font-semibold">Common mistakes</h3>
-          <ul className="list-disc space-y-2 pl-5">
+          <h3 className="text-caption font-semibold uppercase tracking-widest text-workout-muted">
+            Common mistakes
+          </h3>
+          <ul className="grid gap-2">
             {exercise.commonMistakes.map((mistake, index) => (
-              <li key={index}>{mistake}</li>
+              <li key={index} className="flex gap-2.5 text-workout-soft">
+                <X
+                  aria-hidden
+                  className="mt-1 size-4 shrink-0 text-workout-warning"
+                />
+                {mistake}
+              </li>
             ))}
           </ul>
         </section>

@@ -11,6 +11,13 @@ import type { CompletedWorkout, WorkoutExerciseDraft } from './workoutDraft';
 // Retrying these responses with the same workout cannot succeed.
 const rejected = [400, 409, 413, 422];
 
+// Field-level validation text is written for developers.
+function rejection(message: string) {
+  return /\b(must|should) /.test(message)
+    ? 'The server could not read this workout’s details.'
+    : message;
+}
+
 export function uploadPayload(workout: CompletedWorkout) {
   return {
     id: workout.id,
@@ -79,7 +86,7 @@ async function upload(userId: string) {
           break;
         await setSyncState(userId, workout.id, {
           syncStatus: 'FAILED',
-          syncError: error.message,
+          syncError: rejection(error.message),
         });
         result.failed++;
       }

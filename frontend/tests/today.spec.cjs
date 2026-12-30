@@ -308,10 +308,10 @@ test('logs actual sets and completion-only movements in the phone draft', async 
   await expect(workoutList.getByText('Warm-up')).toBeVisible();
   await expect(workoutList.getByText('Main')).toBeVisible();
   await expect(
-    workoutList.getByRole('button', { name: /Cat-cow/ }),
+    workoutList.getByRole('button', { name: /^Cat-cow/ }),
   ).toBeVisible();
   await workoutList
-    .getByRole('button', { name: /Machine chest press/ })
+    .getByRole('button', { name: /^Machine chest press/ })
     .click();
   await expect(
     page.getByRole('heading', { name: 'Machine chest press' }),
@@ -370,7 +370,7 @@ test('logs actual sets and completion-only movements in the phone draft', async 
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
     await expect(
-      partialList.getByRole('button', { name: /Machine chest press/ }),
+      partialList.getByRole('button', { name: /^Machine chest press/ }),
     ).toBeVisible();
   }
   await expect(
@@ -386,7 +386,7 @@ test('logs actual sets and completion-only movements in the phone draft', async 
   await page.getByRole('button', { name: 'All exercises' }).click();
   await page
     .getByRole('dialog', { name: 'Today’s workout' })
-    .getByRole('button', { name: /Machine chest press/ })
+    .getByRole('button', { name: /^Machine chest press/ })
     .click();
   await expect(
     page.getByRole('spinbutton', { name: 'Set 1 reps' }),
@@ -568,7 +568,7 @@ test('Workout timer pauses away from its screen and resumes the saved active tim
   await expect(page.locator('[role="timer"]')).toHaveText('00:03');
   await page
     .getByRole('dialog', { name: 'Today’s workout' })
-    .getByRole('button', { name: 'Machine chest press' })
+    .getByRole('button', { name: /^Machine chest press/ })
     .click();
   await page.getByRole('link', { name: /How to do this exercise/ }).click();
   await page.clock.runFor(2000);
@@ -748,13 +748,14 @@ test('a rejected upload stays on the phone and retries only when asked', async (
   await openToday(page, () => ({ json: { success: true, data: week } }));
   let uploads = 0;
   let accept = false;
+  let rejection = { status: 409, message: 'Already saved.' };
   await page.route('**/api/workouts', (route) => {
     uploads++;
     return accept
       ? route.fulfill({ json: { success: true, data: {} } })
       : route.fulfill({
-          status: 409,
-          json: { success: false, error: { message: 'Already saved.' } },
+          status: rejection.status,
+          json: { success: false, error: { message: rejection.message } },
         });
   });
   await finishFirstSet(page);
@@ -770,12 +771,17 @@ test('a rejected upload stays on the phone and retries only when asked', async (
   await page.setViewportSize({ width: 320, height: 800 });
   await page.getByRole('link', { name: /Upload failed/ }).click();
   expect(uploads).toBe(1);
+  // Field-level validation text never reaches the user.
+  rejection = { status: 400, message: 'exercises.0.id must be a UUID' };
+  await page.getByRole('button', { name: 'Try upload again' }).click();
+  await expect(page.getByText(/could not read this workout/)).toBeVisible();
+  await expect(page.getByText(/must be a UUID/)).toHaveCount(0);
   accept = true;
   await page.getByRole('button', { name: 'Try upload again' }).click();
   await expect(
     page.getByText('Saved to your account.', { exact: true }),
   ).toBeVisible();
-  expect(uploads).toBe(2);
+  expect(uploads).toBe(3);
 });
 
 test('server trouble keeps a workout queued, and confirmed copies expire after 30 days', async ({
@@ -931,4 +937,49 @@ test('workout controls are tappable and show keyboard focus on a small phone', a
       problems.push(control);
   }
   expect(problems).toEqual([]);
+});
+
+test('the way back to a workout survives nested screens and an offline finish', async ({
+  page,
+  context,
+}) => {
+  const plan = structuredClone(week);
+  for (const item of plan.days.flatMap((day) =>
+    day.sections.flatMap((section) => section.items),
+  ))
+    if (item.exercise)
+      Object.assign(item.exercise, { instructions: [], commonMistakes: [] });
+  await openToday(page, () => ({ json: { success: true, data: plan } }));
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await page.getByRole('button', { name: 'Log set 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Unlog set 1' }).waitFor();
+  // Clearing the value of a logged set also removes its completion.
+  await page.getByRole('spinbutton', { name: 'Set 1 reps' }).fill('');
+  await expect(
+    page.getByRole('button', { name: 'Log set 1', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('spinbutton', { name: 'Set 1 reps' }).fill('9');
+  await page.getByRole('button', { name: 'Log set 1', exact: true }).click();
+  await context.setOffline(true);
+  await page.getByRole('link', { name: /How to do this exercise/ }).click();
+  // A running workout keeps its exercises, so stages cannot change from here.
+  await expect(
+    page.getByRole('heading', { name: 'Machine chest press' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Exercise stages' }),
+  ).toHaveCount(0);
+  await page.getByRole('link', { name: /^Exercise progression/ }).click();
+  await expect(page).toHaveURL(/progression\?from=workout$/);
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
+  await expect(page).toHaveURL(/\/workout$/);
+  await page.getByRole('button', { name: 'All exercises' }).click();
+  await page.getByRole('button', { name: /^Back to/ }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Finish workout' }).click();
+  await page.getByRole('button', { name: 'Finish anyway' }).click();
+  await expect(page.getByRole('heading', { name: 'Done.' })).toBeVisible();
+  await expect(page).toHaveURL(/\/workout\/complete\//);
+  expect(await completedWorkouts(page)).toHaveLength(1);
 });

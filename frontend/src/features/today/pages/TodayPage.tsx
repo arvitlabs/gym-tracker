@@ -102,6 +102,10 @@ export default function TodayPage() {
     scheduled?.sections
       .flatMap((section) => section.items)
       .find((item): item is Movement => 'exercise' in item);
+  const number =
+    weekdays
+      .filter((name) => days?.some((day) => day.weekday === name.toUpperCase()))
+      .indexOf(weekday) + 1;
   const current = draft ? currentWorkoutExercise(draft) : null;
   const dayName = (date: Date) =>
     new Intl.DateTimeFormat(undefined, {
@@ -136,7 +140,7 @@ export default function TodayPage() {
             day: 'numeric',
           }).format(now)}
         </p>
-        <h2 className="mt-2 font-display text-display uppercase">
+        <h2 className="mt-1 font-display text-week-title font-bold uppercase">
           Hey, {name}
         </h2>
         <p className="mt-2 text-body text-workout-muted">
@@ -191,7 +195,10 @@ export default function TodayPage() {
       {state === 'empty' && !draft && (
         <div className="grid gap-3 rounded-2xl border border-workout-border bg-panel-workout p-5 text-body">
           <p>You have no active plan yet.</p>
-          <Button asChild className="min-h-12 bg-workout-accent text-[#1A0E06]">
+          <Button
+            asChild
+            className="min-h-12 bg-workout-accent text-workout-on-accent"
+          >
             <Link to="/onboarding">Set up a plan</Link>
           </Button>
         </div>
@@ -205,7 +212,9 @@ export default function TodayPage() {
           >
             <div className="p-4 sm:p-5">
               <p className="text-label font-bold tracking-wider text-workout-accent uppercase">
-                {draft ? 'Workout in progress' : 'Today · ' + weekday}
+                {draft
+                  ? 'Workout in progress'
+                  : `Today · Day ${number} of ${days?.length}`}
               </p>
               <h3
                 id="today-focus"
@@ -215,8 +224,12 @@ export default function TodayPage() {
               </h3>
               <p className="mt-1 text-body text-workout-muted">
                 {count} main {count === 1 ? 'exercise' : 'exercises'} · Gym
-                {startedDay && ` · Started ${startedDay}`}
               </p>
+              {startedDay && (
+                <p className="text-body text-workout-muted">
+                  Started {startedDay}
+                </p>
+              )}
             </div>
             <div className="border-t border-workout-border px-4 py-3 sm:px-5">
               <div className="flex items-center gap-2 text-body font-semibold">
@@ -261,9 +274,9 @@ export default function TodayPage() {
                   else if (scheduled)
                     void begin(scheduled.id, scheduled.weekday);
                 }}
-                className="min-h-14 w-full bg-workout-accent text-body font-bold text-[#1A0E06]"
+                className="min-h-15 w-full rounded-2xl bg-workout-accent font-display text-title font-bold uppercase text-workout-on-accent hover:bg-workout-accent/90"
               >
-                <Play aria-hidden />{' '}
+                <Play aria-hidden fill="currentColor" className="size-5" />{' '}
                 {draft
                   ? 'Resume workout'
                   : starting
@@ -320,7 +333,16 @@ export default function TodayPage() {
         >
           <span className="flex items-center gap-2">
             <CalendarDays className="size-5 text-workout-accent" aria-hidden />
-            {tomorrow ? 'Tomorrow · ' + tomorrow.focus : 'View your week'}
+            {tomorrow ? (
+              <>
+                <span className="text-label tracking-wider text-workout-muted uppercase">
+                  Tomorrow
+                </span>{' '}
+                <span className="font-semibold">{tomorrow.focus}</span>
+              </>
+            ) : (
+              'View your week'
+            )}
           </span>
           <ChevronRight className="size-5 shrink-0" aria-hidden />
         </Link>

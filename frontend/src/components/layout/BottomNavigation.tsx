@@ -1,18 +1,12 @@
-import {
-  CalendarDays,
-  ChartNoAxesColumn,
-  House,
-  Play,
-  UserRound,
-} from 'lucide-react';
+import { Calendar, ChartLine, House, Play, UserRound } from 'lucide-react';
 import { NavLink } from 'react-router';
 import { Button } from '@/components/ui/button';
 
 const tabs = [
   { label: 'Today', icon: House, to: '/home' },
-  { label: 'Plan', icon: CalendarDays, to: '/plan' },
+  { label: 'Plan', icon: Calendar, to: '/plan' },
   { label: 'Start', icon: Play, to: null },
-  { label: 'Progress', icon: ChartNoAxesColumn, to: null },
+  { label: 'Progress', icon: ChartLine, to: null },
   { label: 'Profile', icon: UserRound, to: '/profile' },
 ];
 
@@ -30,12 +24,13 @@ export default function BottomNavigation() {
               <span
                 className={
                   start
-                    ? '-mt-[26px] grid size-[58px] place-items-center rounded-full bg-workout-accent text-[#1A0E06] ring-[6px] ring-workout'
+                    ? '-mt-[26px] grid size-[58px] place-items-center rounded-full bg-workout-accent text-workout-on-accent ring-[6px] ring-workout'
                     : ''
                 }
               >
                 <Icon
                   aria-hidden="true"
+                  className="size-6"
                   fill={start ? 'currentColor' : 'none'}
                 />
               </span>
@@ -61,7 +56,7 @@ export default function BottomNavigation() {
               variant="ghost"
               className={
                 style +
-                ' h-auto px-0 disabled:opacity-100 [&_svg]:size-6 ' +
+                ' h-auto px-0 disabled:opacity-100 ' +
                 (start ? 'pt-0 text-workout-text' : 'py-2')
               }
             >

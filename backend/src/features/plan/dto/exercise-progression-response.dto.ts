@@ -23,6 +23,11 @@ export type ExerciseProgressionView = {
       repMin: number | null;
       repMax: number | null;
       timeSec: number | null;
+      restSec: number;
+      effort: string;
+      notes: string | null;
+      // Top of the rep range on every set, for this many sessions in a row.
+      moveOn: { sessions: number; weeks: number } | null;
     }[];
   } | null;
 };

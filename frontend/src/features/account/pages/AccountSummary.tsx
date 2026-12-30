@@ -3,6 +3,7 @@ import { useNavigate, useOutletContext, useLocation, Link } from 'react-router';
 import { signOut, type Account } from '../data/session';
 import { hasPendingMoves } from '../../plan/data/offlineWeek';
 import { unsavedWorkouts } from '../../workout/data/workoutSync';
+import { Button } from '@/components/ui/button';
 import { ChoiceDialog } from '@/components/ui/choice-dialog';
 import { toast } from 'sonner';
 
@@ -47,7 +48,7 @@ export default function AccountSummary() {
   }
 
   return (
-    <main className="flex-1 bg-[#131411] px-5 py-8 text-[#F3F1EA]">
+    <main className="flex-1 bg-workout px-5 py-8 text-workout-text">
       <section className="mx-auto flex max-w-sm flex-col gap-5">
         <p className="text-body">
           {account.offline
@@ -61,8 +62,9 @@ export default function AccountSummary() {
             View your week
           </Link>
         )}
-        <button
-          className="min-h-12 rounded-xl border text-body"
+        <Button
+          variant="outline"
+          className="min-h-12 rounded-xl border-workout-border-strong bg-transparent text-body hover:bg-panel-workout hover:text-workout-text"
           onClick={async () => {
             const message = await unsavedWorkouts(account.userId).then(
               warning,
@@ -74,7 +76,7 @@ export default function AccountSummary() {
           }}
         >
           Sign out
-        </button>
+        </Button>
       </section>
       <ChoiceDialog
         open={confirm !== null}

@@ -158,6 +158,13 @@ export function currentWorkoutExercise(draft: WorkoutDraft) {
   return items.find((item) => item.id === draft.currentExerciseId) ?? items[0];
 }
 
+/** Every exercise in order with its section, without the text cues. */
+export function workoutMovements(draft: WorkoutDraft) {
+  return draft.sections.flatMap((section) =>
+    section.items.flatMap((item) => ('cue' in item ? [] : [{ section, item }])),
+  );
+}
+
 export function workoutExerciseDone(exercise: WorkoutExerciseDraft) {
   return exercise.loggingMethod === 'DONE_ONLY'
     ? exercise.doneAt !== null

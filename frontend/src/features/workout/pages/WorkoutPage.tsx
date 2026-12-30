@@ -5,22 +5,13 @@ import {
   ChevronLeft,
   ChevronRight,
   List,
-  Plus,
   RotateCcw,
   Trash2,
   X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import type { Account } from '../../account/data/session';
-import { target } from '../../plan/data/week';
+import { sectionInfo, target } from '../../plan/data/week';
 import {
   activeWorkout,
   addWorkoutSet,
@@ -32,26 +23,18 @@ import {
   selectWorkoutExercise,
   toggleWorkoutItem,
 } from '../data/activeWorkout';
+import ConfirmSheet from '../components/ConfirmSheet';
+import SetLogger, { setInputs, type SetInputs } from '../components/SetLogger';
+import WorkoutList from '../components/WorkoutList';
+import WorkoutProgress from '../components/WorkoutProgress';
 import {
   maxReps,
-  maxSets,
   workoutExerciseDone,
+  workoutMovements,
   type WorkoutDraft,
   type WorkoutExerciseDraft,
   type WorkoutSetDraft,
 } from '../data/workoutDraft';
-
-const labels: Record<string, string> = {
-  WARMUP: 'Warm-up',
-  MAIN: 'Main',
-  COOLDOWN: 'Stretch',
-};
-
-const sectionColors: Record<string, string> = {
-  WARMUP: '#5AC8FA',
-  MAIN: '#FF7A3D',
-  COOLDOWN: '#C3A6FF',
-};
 
 function clock(seconds: number) {
   const minutes = Math.floor(seconds / 60);
@@ -60,15 +43,6 @@ function clock(seconds: number) {
     ':' +
     String(seconds % 60).padStart(2, '0')
   );
-}
-
-type SetInputs = { reps: string; weight: string };
-
-function setInputs(set: WorkoutSetDraft): SetInputs {
-  return {
-    reps: String(set.actualReps ?? set.targetReps ?? ''),
-    weight: set.actualWeightKg ?? set.targetWeightKg ?? '',
-  };
 }
 
 function valuesFor(exercise: WorkoutExerciseDraft, inputs: SetInputs) {
@@ -203,15 +177,13 @@ export default function WorkoutPage() {
     return (
       <main className="mx-auto grid max-w-lg gap-4 p-5 text-body" role="alert">
         <p>{error}</p>
-        <Button asChild>
+        <Button asChild className="min-h-12 text-body">
           <Link to="/home">Back to Today</Link>
         </Button>
       </main>
     );
   if (!draft) return null;
-  const movements = draft.sections.flatMap((section) =>
-    section.items.flatMap((item) => ('cue' in item ? [] : [{ section, item }])),
-  );
+  const movements = workoutMovements(draft);
   const current = movements[Math.min(selectedIndex, movements.length - 1)];
   function chooseExercise(index: number) {
     const next = movements[index];
@@ -303,6 +275,16 @@ export default function WorkoutPage() {
     }
   }
 
+  async function discard() {
+    if (!draft) return;
+    try {
+      await discardWorkout(userId, draft.id);
+      navigate('/home', { replace: true });
+    } catch {
+      setDiscardError('Could not discard this workout. Try again.');
+    }
+  }
+
   async function finish() {
     if (!draft || finishing || saving) return;
     setFinishing(true);
@@ -336,8 +318,10 @@ export default function WorkoutPage() {
         (entry) => entry.item.id === current.item.id,
       ) + 1
     : 0;
+  const remaining = movements.length - completedCount;
   const nextMovement = movements[selectedIndex + 1];
-  const sectionColor = sectionColors[currentSection] ?? sectionColors.MAIN;
+  const { title: sectionTitle, color: sectionColor } =
+    sectionInfo(currentSection);
 
   return (
     <main className="flex h-dvh flex-col overflow-hidden bg-workout font-body text-workout-text">
@@ -377,48 +361,12 @@ export default function WorkoutPage() {
               <List aria-hidden />
             </Button>
           </div>
-          <div
-            className="flex gap-1.5"
-            role="progressbar"
-            aria-label="Workout progress"
-            aria-valuemin={0}
-            aria-valuemax={movements.length}
-            aria-valuenow={completedCount}
-          >
-            {draft.sections.map((section) => {
-              const group = movements.filter(
-                (entry) => entry.section.id === section.id,
-              );
-              if (!group.length) return null;
-              return (
-                <div
-                  key={section.id}
-                  className="flex min-w-0 gap-0.5"
-                  style={{ flex: group.length }}
-                >
-                  {group.map((entry) => (
-                    <span
-                      key={entry.item.id}
-                      className="h-1.5 min-w-0 flex-1 rounded-full"
-                      style={{
-                        backgroundColor:
-                          workoutExerciseDone(entry.item) ||
-                          current?.item.id === entry.item.id
-                            ? (sectionColors[section.name] ??
-                              sectionColors.MAIN)
-                            : '#2E2F2A',
-                      }}
-                    />
-                  ))}
-                </div>
-              );
-            })}
-          </div>
+          <WorkoutProgress draft={draft} currentId={current?.item.id} />
           {current && (
             <div className="flex justify-between gap-3 text-label font-bold tracking-wider uppercase">
               <span style={{ color: sectionColor }}>
-                {labels[currentSection] ?? currentSection} · {sectionPosition}{' '}
-                of {currentSectionMovements.length}
+                {sectionTitle} · {sectionPosition} of{' '}
+                {currentSectionMovements.length}
               </span>
               <span className="text-workout-muted">
                 {completedCount}/{movements.length} done
@@ -427,7 +375,11 @@ export default function WorkoutPage() {
           )}
         </div>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      {/* A new exercise starts at the top. */}
+      <div
+        key={current?.item.id}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+      >
         <div className="mx-auto max-w-lg space-y-4 px-5 pt-1 pb-5">
           {current ? (
             <section aria-label="Current exercise" className="space-y-3.5">
@@ -437,7 +389,7 @@ export default function WorkoutPage() {
                   'Movement demonstration pending for ' +
                   current.item.nameSnapshot
                 }
-                className={`relative grid place-items-center overflow-hidden rounded-[20px] border border-workout-border bg-[repeating-linear-gradient(45deg,#1E1F1B_0_14px,#1A1B17_14px_28px)] text-body text-workout-muted ${current.item.loggingMethod === 'DONE_ONLY' ? 'min-h-[18rem]' : 'min-h-[13rem]'}`}
+                className={`relative grid place-items-center overflow-hidden rounded-[20px] border border-workout-border bg-[repeating-linear-gradient(45deg,var(--color-panel-workout)_0_14px,#1A1B17_14px_28px)] text-body text-workout-muted ${current.item.loggingMethod === 'DONE_ONLY' ? 'min-h-[18rem]' : 'min-h-[13rem]'}`}
               >
                 <span className="flex flex-col items-center gap-2 text-center">
                   <RotateCcw className="size-8" aria-hidden />
@@ -451,15 +403,14 @@ export default function WorkoutPage() {
                     className="absolute top-3 left-3 rounded-full px-3 py-1 text-label font-bold uppercase text-workout"
                     style={{ backgroundColor: sectionColor }}
                   >
-                    Starting {labels[currentSection] ?? currentSection} ·{' '}
-                    {currentSectionMovements.length}{' '}
+                    Starting {sectionTitle} · {currentSectionMovements.length}{' '}
                     {currentSection === 'MAIN' ? 'exercises' : 'moves'}
                   </span>
                 )}
               </div>
               <Link
                 to={`/plan/exercises/${current.item.sourcePlanItemId}?from=workout`}
-                className="flex min-h-13 items-center justify-between gap-3 rounded-[14px] border border-[#3A3B35] bg-panel-workout px-4 py-3 text-body text-workout-text focus-visible:outline-2 focus-visible:outline-workout-accent"
+                className="flex min-h-13 items-center justify-between gap-3 rounded-[14px] border border-workout-border-strong bg-panel-workout px-4 py-3 text-body text-workout-text focus-visible:outline-2 focus-visible:outline-workout-accent"
               >
                 <span className="min-w-0">
                   <span className="block font-semibold">
@@ -496,161 +447,46 @@ export default function WorkoutPage() {
                       toggleWorkoutItem(userId, draft.id, current.item.id),
                     )
                   }
-                  className="min-h-15 w-full border text-body font-bold"
+                  className="min-h-15 w-full rounded-2xl border-[1.5px] text-body font-bold"
                   style={{
                     backgroundColor: current.item.doneAt
                       ? sectionColor
                       : 'transparent',
                     borderColor: sectionColor,
-                    color: current.item.doneAt ? '#131411' : sectionColor,
+                    color: current.item.doneAt
+                      ? 'var(--color-workout)'
+                      : sectionColor,
                   }}
                 >
                   <Check aria-hidden />
                   {current.item.doneAt ? 'Done' : 'Mark as done'}
                 </Button>
               ) : (
-                <div className="space-y-2" aria-label="Log sets">
-                  <div
-                    className={`grid items-center gap-1 px-1 text-label font-semibold text-workout-muted uppercase ${current.item.loggingMethod === 'REPS_WEIGHT' ? 'grid-cols-[28px_minmax(0,1fr)_minmax(0,1fr)_44px_44px]' : 'grid-cols-[28px_minmax(0,1fr)_44px_44px]'}`}
-                  >
-                    <span className="text-center">Set</span>
-                    {current.item.loggingMethod === 'REPS_WEIGHT' && (
-                      <span>kg</span>
-                    )}
-                    <span>Reps</span>
-                    <span className="text-center">Done</span>
-                    <span />
-                  </div>
-                  {current.item.sets.map((set) => {
-                    const input = edits[set.id] ?? setInputs(set);
-                    const repsError = fieldErrors[set.id + '-reps'];
-                    const weightError = fieldErrors[set.id + '-weight'];
-                    const weighted =
-                      current.item.loggingMethod === 'REPS_WEIGHT';
-                    return (
-                      <div
-                        key={set.id}
-                        className="rounded-xl bg-panel-workout p-1"
-                      >
-                        <div
-                          className={`grid items-center gap-1 ${weighted ? 'grid-cols-[28px_minmax(0,1fr)_minmax(0,1fr)_44px_44px]' : 'grid-cols-[28px_minmax(0,1fr)_44px_44px]'}`}
-                        >
-                          <span className="text-center font-display text-body font-bold">
-                            {set.position}
-                          </span>
-                          {weighted && (
-                            <Input
-                              type="number"
-                              inputMode="decimal"
-                              step="0.01"
-                              min="0"
-                              aria-label={`Set ${set.position} weight in kg`}
-                              aria-invalid={Boolean(weightError)}
-                              aria-describedby={
-                                weightError
-                                  ? set.id + '-weight-error'
-                                  : undefined
-                              }
-                              value={input.weight}
-                              onChange={(event) =>
-                                changeSet(
-                                  current.item,
-                                  set,
-                                  'weight',
-                                  event.target.value,
-                                )
-                              }
-                              className="h-11 bg-workout px-2 text-body md:text-body"
-                            />
-                          )}
-                          <Input
-                            type="number"
-                            inputMode="numeric"
-                            step="1"
-                            min="1"
-                            aria-label={`Set ${set.position} reps`}
-                            aria-invalid={Boolean(repsError)}
-                            aria-describedby={
-                              repsError ? set.id + '-reps-error' : undefined
-                            }
-                            value={input.reps}
-                            onChange={(event) =>
-                              changeSet(
-                                current.item,
-                                set,
-                                'reps',
-                                event.target.value,
-                              )
-                            }
-                            className="h-11 bg-workout px-2 text-body md:text-body"
-                          />
-                          <Button
-                            size="icon"
-                            variant={set.doneAt ? 'default' : 'outline'}
-                            disabled={saving}
-                            aria-label={
-                              set.doneAt
-                                ? `Unlog set ${set.position}`
-                                : `Log set ${set.position}`
-                            }
-                            aria-pressed={Boolean(set.doneAt)}
-                            onClick={() => void logSet(current.item, set)}
-                            className={`size-11 rounded-[10px] ${set.doneAt ? 'border-workout-accent bg-workout-accent text-[#1A0E06] hover:bg-workout-accent/90' : 'border-[#3A3B35] bg-transparent text-workout-muted hover:bg-workout-border hover:text-workout-text'}`}
-                          >
-                            <Check aria-hidden />
-                          </Button>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            disabled={saving}
-                            aria-label={`Delete set ${set.position}`}
-                            onClick={() =>
-                              void changeItem(() =>
-                                removeWorkoutSet(
-                                  userId,
-                                  draft.id,
-                                  current.item.id,
-                                  set.id,
-                                ),
-                              )
-                            }
-                            className="size-11 text-workout-muted"
-                          >
-                            <Trash2 aria-hidden />
-                          </Button>
-                        </div>
-                        {weightError && (
-                          <p
-                            id={set.id + '-weight-error'}
-                            className="mt-1 text-body text-red-300"
-                          >
-                            {weightError}
-                          </p>
-                        )}
-                        {repsError && (
-                          <p
-                            id={set.id + '-reps-error'}
-                            className="mt-1 text-body text-red-300"
-                          >
-                            {repsError}
-                          </p>
-                        )}
-                      </div>
-                    );
-                  })}
-                  <Button
-                    variant="outline"
-                    disabled={saving || current.item.sets.length >= maxSets}
-                    onClick={() =>
-                      void changeItem(() =>
-                        addWorkoutSet(userId, draft.id, current.item.id),
-                      )
-                    }
-                    className="min-h-11 w-full rounded-xl border-dashed border-[#3A3B35] bg-transparent text-body text-workout-muted hover:bg-panel-workout hover:text-workout-text"
-                  >
-                    <Plus aria-hidden /> Add set
-                  </Button>
-                </div>
+                <SetLogger
+                  exercise={current.item}
+                  edits={edits}
+                  errors={fieldErrors}
+                  saving={saving}
+                  onChange={(set, field, value) =>
+                    changeSet(current.item, set, field, value)
+                  }
+                  onLog={(set) => void logSet(current.item, set)}
+                  onDelete={(set) =>
+                    void changeItem(() =>
+                      removeWorkoutSet(
+                        userId,
+                        draft.id,
+                        current.item.id,
+                        set.id,
+                      ),
+                    )
+                  }
+                  onAdd={() =>
+                    void changeItem(() =>
+                      addWorkoutSet(userId, draft.id, current.item.id),
+                    )
+                  }
+                />
               )}
             </section>
           ) : (
@@ -689,7 +525,7 @@ export default function WorkoutPage() {
             variant="outline"
             size="icon"
             aria-label="Previous"
-            className="size-15 shrink-0 rounded-2xl border-[#3A3B35] bg-transparent text-workout-text hover:bg-panel-workout hover:text-workout-text"
+            className="size-15 shrink-0 rounded-2xl border-workout-border-strong bg-transparent text-workout-text hover:bg-panel-workout hover:text-workout-text"
             disabled={selectedIndex === 0 || finishing}
             onClick={() => chooseExercise(selectedIndex - 1)}
           >
@@ -698,16 +534,14 @@ export default function WorkoutPage() {
           {nextMovement ? (
             <Button
               aria-label="Next"
-              className={`min-h-15 min-w-0 flex-1 justify-between rounded-2xl px-4 text-left ${current && workoutExerciseDone(current.item) ? 'bg-workout-accent text-[#1A0E06] hover:bg-workout-accent/90' : 'bg-workout-border text-workout-text hover:bg-[#3A3B35]'}`}
+              className={`min-h-15 min-w-0 flex-1 justify-between rounded-2xl px-4 text-left ${current && workoutExerciseDone(current.item) ? 'bg-workout-accent text-workout-on-accent hover:bg-workout-accent/90' : 'bg-workout-border text-workout-text hover:bg-workout-border-strong'}`}
               disabled={finishing}
               onClick={() => chooseExercise(selectedIndex + 1)}
             >
               <span className="min-w-0">
                 <span className="block text-caption font-bold uppercase opacity-75">
                   {currentSection !== nextMovement.section.name
-                    ? 'Next · ' +
-                      (labels[nextMovement.section.name] ??
-                        nextMovement.section.name)
+                    ? 'Next · ' + sectionInfo(nextMovement.section.name).title
                     : 'Next'}
                 </span>
                 <span className="block truncate text-body font-bold">
@@ -718,7 +552,7 @@ export default function WorkoutPage() {
             </Button>
           ) : (
             <Button
-              className="min-h-15 min-w-0 flex-1 rounded-2xl bg-workout-accent font-display text-title font-bold uppercase text-[#1A0E06] hover:bg-workout-accent/90"
+              className="min-h-15 min-w-0 flex-1 rounded-2xl bg-workout-accent font-display text-title font-bold uppercase text-workout-on-accent hover:bg-workout-accent/90"
               disabled={finishing || saving}
               onClick={() =>
                 completedCount < movements.length
@@ -731,191 +565,37 @@ export default function WorkoutPage() {
           )}
         </div>
       </div>
-      <Dialog open={listOpen} onOpenChange={setListOpen}>
-        <DialogContent
-          showCloseButton={false}
-          overlayClassName="bg-black/65 backdrop-blur-none"
-          className="top-auto bottom-0 flex max-h-[85dvh] w-full max-w-lg -translate-y-0 flex-col gap-3 overflow-hidden rounded-t-3xl rounded-b-none border border-[#3A3B35] bg-panel-workout px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-workout-text ring-0 sm:max-w-lg"
-        >
-          <DialogHeader className="flex-row items-center justify-between">
-            <DialogTitle className="font-display text-title font-bold uppercase">
-              Today’s workout
-            </DialogTitle>
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label="Close"
-              onClick={() => setListOpen(false)}
-              className="size-11 rounded-xl bg-workout text-workout-text hover:bg-workout-border hover:text-workout-text"
-            >
-              <X aria-hidden />
-            </Button>
-          </DialogHeader>
-          <DialogDescription className="sr-only">
-            Choose an exercise from this workout.
-          </DialogDescription>
-          <div className="min-h-0 space-y-4 overflow-y-auto">
-            {draft.sections.map((section) => {
-              const group = movements.filter(
-                (entry) => entry.section.id === section.id,
-              );
-              if (!group.length) return null;
-              const color = sectionColors[section.name] ?? sectionColors.MAIN;
-              const done = group.filter((entry) =>
-                workoutExerciseDone(entry.item),
-              ).length;
-              return (
-                <section key={section.id}>
-                  <div className="mb-1.5 flex justify-between gap-3 text-label font-bold tracking-wider uppercase">
-                    <h2 style={{ color }}>
-                      {labels[section.name] ?? section.name}
-                    </h2>
-                    <span className="text-workout-muted">
-                      {done}/{group.length}
-                    </span>
-                  </div>
-                  <div className="space-y-1">
-                    {group.map((entry) => {
-                      const item = entry.item;
-                      const index = movements.findIndex(
-                        (movement) => movement.item.id === item.id,
-                      );
-                      const isDone = workoutExerciseDone(item);
-                      const here = index === selectedIndex;
-                      const meta =
-                        item.loggingMethod === 'DONE_ONLY'
-                          ? target(item.targetSnapshot)
-                          : `${item.sets.filter((set) => set.doneAt).length}/${item.sets.length} sets`;
-                      return (
-                        <Button
-                          key={item.id}
-                          variant="ghost"
-                          aria-label={`${item.nameSnapshot}, ${isDone ? 'done' : 'not done'}, ${meta}`}
-                          aria-current={here ? 'true' : undefined}
-                          onClick={() => {
-                            chooseExercise(index);
-                            setListOpen(false);
-                          }}
-                          className={`h-auto min-h-12 w-full justify-start gap-3 rounded-xl px-2.5 py-2 text-left text-body whitespace-normal hover:bg-workout-border hover:text-workout-text ${here ? 'bg-[#26271F] font-bold text-workout-text' : isDone ? 'text-workout-muted' : 'text-workout-text'}`}
-                        >
-                          <span
-                            className="grid size-6 shrink-0 place-items-center rounded-full border-2"
-                            style={{
-                              borderColor: isDone || here ? color : '#3A3B35',
-                              backgroundColor: isDone ? color : 'transparent',
-                            }}
-                          >
-                            {isDone && (
-                              <Check
-                                className="size-3 text-workout"
-                                aria-hidden
-                              />
-                            )}
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            {item.nameSnapshot}
-                          </span>
-                          <span className="max-w-24 shrink-0 text-right text-label font-normal text-workout-muted">
-                            {meta}
-                          </span>
-                        </Button>
-                      );
-                    })}
-                  </div>
-                </section>
-              );
-            })}
-          </div>
-        </DialogContent>
-      </Dialog>
-      <Dialog open={confirmDiscard} onOpenChange={setConfirmDiscard}>
-        <DialogContent
-          showCloseButton={false}
-          overlayClassName="bg-black/65 backdrop-blur-none"
-          className="top-auto bottom-0 max-w-lg -translate-y-0 gap-4 rounded-t-3xl rounded-b-none border border-[#3A3B35] bg-panel-workout px-5 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))] text-workout-text ring-0 sm:max-w-lg"
-        >
-          <DialogHeader className="gap-3">
-            <span
-              aria-hidden
-              className="mx-auto h-1 w-10 rounded-full bg-[#3A3B35]"
-            />
-            <DialogTitle className="font-display text-title font-bold uppercase">
-              Discard this workout?
-            </DialogTitle>
-            <DialogDescription className="text-body text-[#C9C7BE]">
-              Your recorded activity in this unfinished workout will be removed
-              from this phone.
-            </DialogDescription>
-          </DialogHeader>
-          {discardError && (
-            <p role="alert" className="text-body text-red-300">
-              {discardError}
-            </p>
-          )}
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              className="min-h-14 rounded-[14px] bg-workout-accent text-body font-bold text-[#1A0E06] hover:bg-workout-accent/90"
-              onClick={() => setConfirmDiscard(false)}
-            >
-              Keep workout
-            </Button>
-            <Button
-              variant="outline"
-              className="min-h-14 rounded-[14px] border-[#3A3B35] bg-transparent text-body font-semibold text-workout-text hover:bg-workout-border hover:text-workout-text"
-              onClick={async () => {
-                try {
-                  await discardWorkout(userId, draft.id);
-                  navigate('/home', { replace: true });
-                } catch {
-                  setDiscardError('Could not discard this workout. Try again.');
-                }
-              }}
-            >
-              Discard
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-      <Dialog open={confirmFinish} onOpenChange={setConfirmFinish}>
-        <DialogContent
-          showCloseButton={false}
-          overlayClassName="bg-black/65 backdrop-blur-none"
-          className="top-auto bottom-0 max-w-lg -translate-y-0 gap-4 rounded-t-3xl rounded-b-none border border-[#3A3B35] bg-panel-workout px-5 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))] text-workout-text ring-0 sm:max-w-lg"
-        >
-          <DialogHeader className="gap-3">
-            <span
-              aria-hidden
-              className="mx-auto h-1 w-10 rounded-full bg-[#3A3B35]"
-            />
-            <DialogTitle className="font-display text-title font-bold uppercase">
-              You’ve still got exercises left
-            </DialogTitle>
-            <DialogDescription className="text-body text-[#C9C7BE]">
-              {movements.length - completedCount}{' '}
-              {movements.length - completedCount === 1
-                ? 'exercise is'
-                : 'exercises are'}{' '}
-              unfinished. Finish anyway? We’ll save only what you logged.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              className="min-h-14 rounded-[14px] bg-workout-accent text-body font-bold text-[#1A0E06] hover:bg-workout-accent/90"
-              onClick={() => setConfirmFinish(false)}
-            >
-              Keep going
-            </Button>
-            <Button
-              variant="outline"
-              className="min-h-14 rounded-[14px] border-[#3A3B35] bg-transparent text-body font-semibold text-workout-text hover:bg-workout-border hover:text-workout-text"
-              disabled={finishing}
-              onClick={() => void finish()}
-            >
-              Finish anyway
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <WorkoutList
+        draft={draft}
+        time={clock(seconds)}
+        selectedIndex={selectedIndex}
+        open={listOpen}
+        onOpenChange={setListOpen}
+        onChoose={chooseExercise}
+      />
+      <ConfirmSheet
+        open={confirmDiscard}
+        onOpenChange={(open) => {
+          setConfirmDiscard(open);
+          setDiscardError('');
+        }}
+        title="Discard this workout?"
+        description="Your recorded activity in this unfinished workout will be removed from this phone."
+        error={discardError}
+        stay="Keep workout"
+        leave="Discard"
+        onLeave={() => void discard()}
+      />
+      <ConfirmSheet
+        open={confirmFinish}
+        onOpenChange={setConfirmFinish}
+        title="You’ve still got exercises left"
+        description={`${remaining} ${remaining === 1 ? 'exercise is' : 'exercises are'} unfinished. Finish anyway? We’ll save only what you logged.`}
+        stay="Keep going"
+        leave="Finish anyway"
+        disabled={finishing}
+        onLeave={() => void finish()}
+      />
     </main>
   );
 }

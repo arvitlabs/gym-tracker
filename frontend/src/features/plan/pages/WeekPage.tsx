@@ -33,6 +33,9 @@ export default function WeekPage() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [source, setSource] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<string | null>(null);
+  const training = weekdays.flatMap(
+    (name) => days?.filter((d) => d.weekday === name.toUpperCase()) ?? [],
+  );
   if (state === 'signed-out') return <Navigate to="/log-in" replace />;
   return (
     <main className="mx-auto max-w-lg px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-10">
@@ -52,13 +55,13 @@ export default function WeekPage() {
             aria-label="Reset to recommended"
             variant="outline"
             size="icon"
-            className="size-11 rounded-xl border-[#3A3B35] bg-transparent text-[#C9C7BE] disabled:opacity-75"
+            className="size-11 rounded-xl border-workout-border-strong bg-transparent text-workout-soft disabled:opacity-75"
           >
             <RotateCcw aria-hidden />
           </Button>
           <Button
             asChild
-            className="h-11 rounded-xl bg-workout-accent px-4 font-bold text-[#1A0E06] hover:bg-workout-accent/90"
+            className="h-11 rounded-xl bg-workout-accent px-4 font-bold text-workout-on-accent hover:bg-workout-accent/90"
           >
             <Link to="/home">Done</Link>
           </Button>
@@ -77,12 +80,12 @@ export default function WeekPage() {
             <DialogTitle className="font-display text-title font-bold uppercase">
               Reset to recommended?
             </DialogTitle>
-            <DialogDescription className="text-workout-muted">
+            <DialogDescription className="text-body text-workout-soft">
               Your weekday and exercise order changes will be reset. Your
               workout history and exercise progress will stay.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="grid grid-cols-2 gap-2">
+          <DialogFooter className="m-0 grid grid-cols-2 gap-2 border-0 bg-transparent p-0">
             <Button
               variant="outline"
               className="min-h-14 rounded-xl border-workout-border bg-workout text-body"
@@ -91,7 +94,7 @@ export default function WeekPage() {
               Cancel
             </Button>
             <Button
-              className="min-h-14 rounded-xl bg-workout-accent text-body text-[#1A0E06]"
+              className="min-h-14 rounded-xl bg-workout-accent text-body text-workout-on-accent"
               onClick={() => {
                 setConfirmReset(false);
                 void reset();
@@ -184,6 +187,9 @@ export default function WeekPage() {
                     }
                     weekday={name}
                     day={day}
+                    number={
+                      training.findIndex((entry) => entry.id === day?.id) + 1
+                    }
                     open={open === day?.id}
                     onToggle={() => {
                       const id = day?.id;

@@ -6,6 +6,7 @@ import {
   swapDays,
   reorderItems,
   resetPlan,
+  weekdays,
   type Week,
   type SwapRequest,
 } from './week';
@@ -77,11 +78,15 @@ export function useWeekSchedule(userId: string) {
         const data = result.week;
         setWeek(data);
         setState(data.days.length ? 'ready' : 'empty');
-        if (!attempt)
-          setOpen(
-            (data.days.find((d) => d.weekday === 'TUESDAY') ?? data.days[0])
-              ?.id ?? null,
-          );
+        if (!attempt) {
+          // Open today's workout, or the next one after a rest day.
+          const today = (new Date().getDay() + 6) % 7;
+          const next = weekdays
+            .map((_, i) => weekdays[(today + i) % 7].toUpperCase())
+            .map((name) => data.days.find((day) => day.weekday === name))
+            .find(Boolean);
+          setOpen(next?.id ?? null);
+        }
       })
       .catch((err) => {
         if (active) failed(err, false);
