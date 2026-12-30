@@ -12,6 +12,13 @@
   --color-workout-text: #f3f1ea;
   --color-workout-muted: #a3a197;
   --color-workout-accent: #ff7a3d;
+  --color-workout-on-accent: #1a0e06;
+  --color-workout-border-strong: #3a3b35;
+  --color-workout-soft: #c9c7be;
+  --color-workout-good: #8fd694;
+  --color-workout-warning: #ffd166;
+  --color-workout-warmup: #5ac8fa;
+  --color-workout-cooldown: #c3a6ff;
   --text-week-title: clamp(2rem, 9.75vw, 2.75rem);
   --text-week-title--line-height: 1;
   --text-week-meta: 0.8125rem;

@@ -1,5 +1,6 @@
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import LinearProgress from '@mui/material/LinearProgress';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useOutletContext, useParams } from 'react-router';
 import { toast } from 'sonner';
@@ -10,6 +11,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { setGroups } from '../data/week';
 import { useExerciseProgression } from '../data/useExerciseProgression';
 import { saveProgression } from '../data/exerciseProgression';
 import ProgressionTarget from '../components/ProgressionTarget';
@@ -23,12 +25,23 @@ export default function ExerciseProgressionPage() {
     itemId,
   );
   const [open, setOpen] = useState<string | null>(null);
+  const [problem, setProblem] = useState('');
+  // Targets added since the last save can still be removed.
+  const [added, setAdded] = useState<string[]>([]);
+  const startOver = () => {
+    setProblem('');
+    setAdded([]);
+    reload();
+  };
   const [saving, setSaving] = useState(false);
   const [confirmDefault, setConfirmDefault] = useState(false);
   const currentIndex =
     data?.targets.findIndex((target) => target.id === data.currentTargetId) ??
     0;
   const currentTarget = data?.targets[currentIndex];
+  const remaining = currentTarget
+    ? currentTarget.sessionsToStay - currentTarget.sessions
+    : 0;
   const supported =
     data && ['WEIGHT_REPS', 'REPS', 'REPS_PER_SIDE'].includes(data.targetType);
   return (
@@ -42,11 +55,11 @@ export default function ExerciseProgressionPage() {
           plan keeps its current exercise targets.
         </p>
       )}
-      {error && (
+      {error && !data && (
         <div role="alert" className="grid gap-3">
           <p>{error}</p>
-          <Button className="min-h-12" onClick={reload}>
-            Reload saved progression
+          <Button className="min-h-12 text-body" onClick={startOver}>
+            Try again
           </Button>
         </div>
       )}
@@ -55,11 +68,13 @@ export default function ExerciseProgressionPage() {
       )}
       {data && (
         <>
-          <div>
-            <p className="text-workout-accent">
+          <div className="grid gap-1">
+            <p className="text-caption font-semibold uppercase tracking-widest text-workout-accent">
               {data.targetType === 'WEIGHT_REPS' ? 'Weight and reps' : 'Reps'}
             </p>
-            <h2 className="font-display text-title font-bold">{data.name}</h2>
+            <h2 className="font-display text-title font-bold uppercase">
+              {data.name}
+            </h2>
           </div>
           {supported ? (
             <form
@@ -67,6 +82,7 @@ export default function ExerciseProgressionPage() {
               onSubmit={async (event) => {
                 event.preventDefault();
                 if (saving) return;
+                setProblem('');
                 if (!navigator.onLine) {
                   setError('Reconnect to save exercise progression.');
                   return;
@@ -89,7 +105,7 @@ export default function ExerciseProgressionPage() {
                 );
                 if (invalid) {
                   setOpen(invalid.id);
-                  setError(
+                  setProblem(
                     'Check target ' +
                       (data.targets.indexOf(invalid) + 1) +
                       '. Enter positive whole numbers for reps and sessions, and a weight of zero or more.',
@@ -101,7 +117,7 @@ export default function ExerciseProgressionPage() {
                 try {
                   await saveProgression(userId, itemId, data);
                   toast.success('Exercise progression saved.');
-                  reload();
+                  startOver();
                 } catch (err) {
                   setError(
                     err instanceof Error
@@ -123,7 +139,9 @@ export default function ExerciseProgressionPage() {
                       Where you are
                     </h3>
                     <span className="text-caption text-workout-muted">
-                      Target {currentIndex + 1} of {data.targets.length}
+                      Target {currentIndex + 1} of {data.targets.length} ·{' '}
+                      {currentTarget.sessions}/{currentTarget.sessionsToStay}{' '}
+                      sessions
                     </span>
                   </div>
                   <LinearProgress
@@ -144,18 +162,23 @@ export default function ExerciseProgressionPage() {
                       },
                     }}
                   />
-                  <p className="font-display text-body font-semibold">
-                    {currentTarget.sets.length}{' '}
-                    {currentTarget.sets.length === 1 ? 'set' : 'sets'} ·{' '}
-                    {currentTarget.sessions} of {currentTarget.sessionsToStay}{' '}
-                    sessions
+                  <p className="font-display text-brand font-bold tracking-normal">
+                    {setGroups(
+                      currentTarget.sets,
+                      data.targetType === 'WEIGHT_REPS'
+                        ? ' · weight not set'
+                        : '',
+                    ).join(' + ')}
                   </p>
                   <p className="text-body text-workout-muted">
                     {currentTarget.sessions >= currentTarget.sessionsToStay
                       ? 'Session goal reached. Choose the next target when you are ready.'
-                      : currentTarget.sessionsToStay -
-                        currentTarget.sessions +
-                        ' sessions remaining at this target'}
+                      : remaining +
+                        (remaining === 1 ? ' more session' : ' more sessions') +
+                        ' here' +
+                        (data.targets[currentIndex + 1]
+                          ? ', then choose target ' + (currentIndex + 2)
+                          : '')}
                   </p>
                 </section>
               )}
@@ -183,6 +206,20 @@ export default function ExerciseProgressionPage() {
                       ),
                     })
                   }
+                  onRemove={
+                    added.includes(target.id) &&
+                    target.id !== data.currentTargetId
+                      ? () => {
+                          setData({
+                            ...data,
+                            targets: data.targets.filter(
+                              (entry) => entry.id !== target.id,
+                            ),
+                          });
+                          setOpen(null);
+                        }
+                      : undefined
+                  }
                   onUse={() => {
                     setData({ ...data, currentTargetId: target.id });
                     toast.info('Target selected. Save progression to apply.');
@@ -205,7 +242,7 @@ export default function ExerciseProgressionPage() {
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-12 border-dashed border-workout-accent bg-transparent text-body text-workout-accent"
+                className="min-h-12 rounded-xl border-dashed border-workout-accent bg-transparent text-body text-workout-accent"
                 disabled={saving || !online || data.targets.length >= 30}
                 onClick={() => {
                   const last = data.targets.at(-1)!;
@@ -215,10 +252,11 @@ export default function ExerciseProgressionPage() {
                     sessions: 0,
                   };
                   setData({ ...data, targets: [...data.targets, target] });
+                  setAdded([...added, target.id]);
                   setOpen(target.id);
                 }}
               >
-                Add next target
+                <Plus aria-hidden /> Add next target
               </Button>
               <p className="text-workout-muted">
                 New targets copy the last target. Adjust the sets, reps and
@@ -228,14 +266,16 @@ export default function ExerciseProgressionPage() {
                 type="button"
                 variant="outline"
                 disabled={saving || !online || data.targets.length >= 30}
-                className="min-h-12 bg-transparent text-body"
+                className="min-h-12 rounded-xl border-workout-border-strong bg-transparent text-body"
                 onClick={() => setConfirmDefault(true)}
               >
                 Restore default target
               </Button>
               <Dialog open={confirmDefault} onOpenChange={setConfirmDefault}>
                 <DialogContent className="border-workout-border bg-panel-workout font-body text-workout-text">
-                  <DialogTitle>Restore default target?</DialogTitle>
+                  <DialogTitle className="pr-8 text-body leading-tight font-semibold">
+                    Restore default target?
+                  </DialogTitle>
                   <DialogDescription className="text-body text-workout-muted">
                     Start a new target with recommended sets and reps and no
                     weight entered. Your previous targets and workout history
@@ -244,7 +284,7 @@ export default function ExerciseProgressionPage() {
                   <Button
                     type="button"
                     disabled={saving || !online}
-                    className="min-h-12"
+                    className="min-h-12 bg-workout-accent text-body text-workout-on-accent"
                     onClick={() => {
                       if (!navigator.onLine) return;
                       const target = {
@@ -270,7 +310,7 @@ export default function ExerciseProgressionPage() {
                   <Button
                     type="button"
                     variant="outline"
-                    className="min-h-12 bg-transparent"
+                    className="min-h-12 bg-transparent text-body"
                     onClick={() => setConfirmDefault(false)}
                   >
                     Cancel
@@ -278,10 +318,25 @@ export default function ExerciseProgressionPage() {
                 </DialogContent>
               </Dialog>
               <div className="sticky bottom-0 -mx-5 border-t border-workout-border bg-workout px-5 py-3">
+                {(problem || error) && (
+                  <div role="alert" className="mb-3 grid gap-2">
+                    <p>{problem || error}</p>
+                    {!problem && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="h-auto min-h-11 whitespace-normal bg-transparent text-body"
+                        onClick={startOver}
+                      >
+                        Discard changes and reload
+                      </Button>
+                    )}
+                  </div>
+                )}
                 <Button
                   type="submit"
                   disabled={saving || !online}
-                  className="min-h-12 w-full bg-workout-accent text-body text-[#1A0E06]"
+                  className="min-h-14 w-full rounded-2xl bg-workout-accent font-display text-title uppercase text-workout-on-accent"
                 >
                   {saving ? 'Saving…' : 'Save progression'}
                 </Button>

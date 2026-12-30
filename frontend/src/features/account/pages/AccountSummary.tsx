@@ -8,7 +8,7 @@ export default function AccountSummary() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   return (
-    <main className="flex-1 bg-[#131411] px-5 py-8 text-[#F3F1EA]">
+    <main className="flex-1 bg-workout px-5 py-8 text-workout-text">
       <section className="mx-auto flex max-w-sm flex-col gap-5">
         <p className="text-body">
           {account.offline

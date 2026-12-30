@@ -19,7 +19,7 @@ export function RouteHeader() {
       ? recoveryBackTo
       : backTo;
   return (
-    <header className="border-b border-[#3A3B35] bg-[#131411] px-4 pt-[env(safe-area-inset-top)] text-[#F3F1EA]">
+    <header className="border-b border-workout-border-strong bg-workout px-4 pt-[env(safe-area-inset-top)] text-workout-text">
       <div className="mx-auto flex min-h-14 max-w-screen-lg items-center gap-3 py-1">
         {back && (
           <Link
@@ -27,7 +27,7 @@ export function RouteHeader() {
               encodeURIComponent(routeParams[key] ?? ''),
             )}
             aria-label="Back"
-            className="grid size-11 shrink-0 place-items-center rounded-xl focus-visible:outline-2 focus-visible:outline-[#C8F25A]"
+            className="grid size-11 shrink-0 place-items-center rounded-xl focus-visible:outline-2 focus-visible:outline-workout-accent"
           >
             <ArrowLeft aria-hidden="true" />
           </Link>

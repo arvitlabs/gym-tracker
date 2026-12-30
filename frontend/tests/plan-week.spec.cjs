@@ -59,6 +59,8 @@ async function setup(page) {
       json: { success: false, error: { message: 'Exercise not found.' } },
     });
   });
+  // A Tuesday. The week opens on today's workout.
+  await page.clock.setFixedTime(new Date('2027-01-05T12:00:00Z'));
   await page.goto('/plan');
   await expect(
     page.getByRole('button', { name: /Monday Chest/ }),
@@ -506,8 +508,32 @@ test('exercise progression saves per-set targets and exercise stages use a separ
       muscle: 'Middle chest',
       position: 1,
       stages: [
-        { position: 1, name: exercise.name, exerciseId: exercise.id },
-        { position: 2, name: 'Flat dumbbell press', exerciseId: 'exercise-2' },
+        {
+          position: 1,
+          name: exercise.name,
+          exerciseId: exercise.id,
+          sets: 3,
+          repMin: 10,
+          repMax: 12,
+          timeSec: null,
+          restSec: 120,
+          effort: 'Controlled movement',
+          notes: null,
+          moveOn: { sessions: 2, weeks: 4 },
+        },
+        {
+          position: 2,
+          name: 'Flat dumbbell press',
+          exerciseId: 'exercise-2',
+          sets: 4,
+          repMin: 8,
+          repMax: 10,
+          timeSec: null,
+          restSec: 150,
+          effort: 'Two reps left',
+          notes: null,
+          moveOn: null,
+        },
       ],
     },
   };
@@ -551,18 +577,23 @@ test('exercise progression saves per-set targets and exercise stages use a separ
     ).toBe(true);
   }
   await page.setViewportSize({ width: 320, height: 844 });
-  await page.screenshot({ path: '/tmp/gym-progression-app-320.png' });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: '/tmp/gym-progression-app-390.png' });
-  await page.getByLabel('Weight (kg)').fill('12.5');
+  await page.getByLabel('Set 1 weight in kg').fill('12.5');
   await page.getByRole('button', { name: 'Add set', exact: true }).click();
   await page.getByLabel('Set 2 reps').fill('8');
   await page
     .getByRole('button', { name: 'Add next target', exact: true })
     .click();
-  await expect(page.getByLabel('Weight (kg)').first()).toHaveValue('12.5');
+  await expect(page.getByLabel('Set 1 weight in kg')).toHaveValue('12.5');
   await expect(page.getByLabel('Set 2 reps')).toHaveValue('8');
-  await page.getByLabel('Weight (kg)').first().fill('15');
+  // An unsaved target can be removed again.
+  await page.getByRole('button', { name: 'Remove this target' }).click();
+  await expect(page.getByText('Target 1 of 1')).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Add next target', exact: true })
+    .click();
+  await page.getByRole('button', { name: 'More sessions' }).click();
+  await page.getByLabel('Set 1 weight in kg').fill('15');
   await page
     .getByRole('button', { name: 'Save progression', exact: true })
     .click();
@@ -570,6 +601,10 @@ test('exercise progression saves per-set targets and exercise stages use a separ
   expect(saved.currentTargetId).toBe('default');
   expect(data.targets[1].sessions).toBe(0);
   expect(saved.targets).toHaveLength(2);
+  expect(saved.targets[1].sessionsToStay).toBe(5);
+  await expect(
+    page.getByRole('button', { name: 'Remove this target' }),
+  ).toHaveCount(0);
   data.targets[0].sessions = data.targets[0].sessionsToStay;
   await page.reload();
   await expect(
@@ -594,10 +629,10 @@ test('exercise progression saves per-set targets and exercise stages use a separ
   ]);
   expect(saved.currentTargetId).toBe(saved.targets[1].id);
   await page.reload();
-  await expect(page.getByLabel('Weight (kg)').first()).toHaveValue('15');
-  await page.getByLabel('Weight (kg)').first().fill('17.5');
+  await expect(page.getByLabel('Set 1 weight in kg')).toHaveValue('15');
+  await page.getByLabel('Set 1 weight in kg').fill('17.5');
   await context.setOffline(true);
-  await expect(page.getByLabel('Weight (kg)').first()).toBeDisabled();
+  await expect(page.getByLabel('Set 1 weight in kg')).toBeDisabled();
   await expect(
     page.getByRole('button', { name: 'Add next target', exact: true }),
   ).toBeDisabled();
@@ -611,9 +646,13 @@ test('exercise progression saves per-set targets and exercise stages use a separ
   await expect(
     page.getByRole('button', { name: 'Save progression', exact: true }),
   ).toBeEnabled();
-  await expect(page.getByLabel('Weight (kg)').first()).toHaveValue('17.5');
+  await expect(page.getByLabel('Set 1 weight in kg')).toHaveValue('17.5');
   await page.getByRole('link', { name: 'Back', exact: true }).click();
   await expect(page).toHaveURL(/\/plan\/exercises\/press$/);
+  await expect(
+    page.getByText('4 sets · 8–10 reps · 150 s rest · Two reps left'),
+  ).toBeVisible();
+  await expect(page.getByText(/2 sessions in a row, after at/)).toBeVisible();
   await page
     .getByRole('button', { name: /Review next exercise stage/ })
     .click();
@@ -706,4 +745,78 @@ test('saved plan survives offline refresh and navigation, while progression stay
     page.getByRole('button', { name: /Tuesday Chest/ }),
   ).toBeVisible();
   await expect(handle(page, 'Tuesday')).toBeEnabled();
+});
+
+test('a failed progression save keeps edits and explains itself beside Save', async ({
+  page,
+}) => {
+  await setup(page);
+  await page.route('**/api/plans/active/items/press/progression', (route) =>
+    route.request().method() === 'POST'
+      ? route.fulfill({
+          status: 409,
+          json: {
+            success: false,
+            error: { message: 'Your exercise changed.' },
+          },
+        })
+      : route.fulfill({
+          json: {
+            success: true,
+            data: {
+              exerciseId: 'exercise-1',
+              name: 'Machine chest press',
+              targetType: 'WEIGHT_REPS',
+              defaults: { sets: 3, reps: 10 },
+              version: 1,
+              currentTargetId: 'first',
+              targets: [
+                {
+                  id: 'first',
+                  sessionsToStay: 4,
+                  sessions: 1,
+                  sets: [
+                    { reps: 10, weightKg: 40 },
+                    { reps: 10, weightKg: 40 },
+                    { reps: 8, weightKg: 45 },
+                  ],
+                },
+              ],
+              track: null,
+            },
+          },
+        }),
+  );
+  await page.goto('/plan/exercises/press/progression');
+  await expect(
+    page.getByText('2 × 10 reps @ 40 kg + 8 reps @ 45 kg'),
+  ).toBeVisible();
+  await page.getByLabel('Set 1 weight in kg').fill('42.5');
+  await page.getByRole('button', { name: 'Save progression' }).click();
+  await expect(page.getByRole('alert')).toBeInViewport();
+  await expect(page.getByLabel('Set 1 weight in kg')).toHaveValue('42.5');
+  await page
+    .getByRole('button', { name: 'Discard changes and reload' })
+    .click();
+  await expect(page.getByLabel('Set 1 weight in kg')).toHaveValue('40');
+});
+
+test('shared text sizes survive on buttons and the reset sheet', async ({
+  page,
+}) => {
+  await setup(page);
+  const size = (locator) =>
+    locator.evaluate((el) => globalThis.getComputedStyle(el).fontSize);
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  expect(await size(nav.getByRole('button', { name: 'Start' }))).toBe(
+    await size(nav.getByRole('link', { name: 'Today' })),
+  );
+  await page.getByRole('button', { name: 'Reset to recommended' }).click();
+  const dialog = page.getByRole('dialog');
+  expect(
+    parseFloat(await size(dialog.getByRole('button', { name: 'Cancel' }))),
+  ).toBeGreaterThanOrEqual(16);
+  expect(
+    parseFloat(await size(dialog.getByRole('heading'))),
+  ).toBeGreaterThanOrEqual(24);
 });
