@@ -12,7 +12,6 @@ Noted December 30, 2026. These items were left out of the merged work on purpose
 
 - The round Start button in the bottom navigation. It is disabled.
 - "Use this workout today" on Plan. It is disabled. It must ask before replacing an unfinished workout.
-- The Progress tab. It is disabled. Planned in GT-08.
 - Personal bests, body-weight logging and workout reminders. GT-08.01 leaves them for a later release.
 - Exercise videos and movement GIFs. Placeholders are shown. Check that a workout stays usable when media cannot load offline.
 
