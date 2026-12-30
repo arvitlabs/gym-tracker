@@ -6,7 +6,7 @@
 
 **Board issue type** Task
 
-**Status** Proposed
+**Status** In review
 
 **Iteration** Unset until sprint selection. Proposed for Sprint 4 (December 31, 2026–January 13, 2027).
 
@@ -30,6 +30,8 @@
 ## Verification
 
 Verify the criteria through normal app and API entry points. Add acceptance and relevant risk checks with the implementation. Follow the selected AI rules. For screens, match the named prototype screen and accepted updates, reuse the shared header, theme tokens and existing shadcn/MUI components, and inspect 320px, 390px and desktop widths.
+
+`GET` and `POST /api/profile` read and save height, weight, age, goal and experience with the onboarding limits. A PostgreSQL test confirms that the plan, stages and other accounts stay unchanged and that other fields are ignored. Browser checks cover invalid values, a failed save that keeps the entries, and losing the connection. Location and units are read-only. Reminders are left out.
 
 [Current spec](../../../../epic-1/Gym-Tracker-Spec-v3.md) · [Current decisions](../../../../epic-3/epic-3-decisions.md) · [Earlier goal rules](../../../../epic-3/archive/pre-2026-12-07/epic-3-decisions.md) · [Prototype](../../../../epic-2/prototype/phase1-prototype.html) · [Prototype change checklist](../../../../epic-2/prototype/v3-update-checklist.md)
 

@@ -6,7 +6,7 @@
 
 **Board issue type** Task
 
-**Status** Proposed
+**Status** In review
 
 **Iteration** Unset until sprint selection. Proposed for Sprint 4 (December 31, 2026–January 13, 2027).
 
@@ -30,6 +30,8 @@
 ## Verification
 
 Verify the criteria through normal app and API entry points. Add acceptance and relevant risk checks with the implementation. Follow the selected AI rules. For screens, match the named prototype screen and accepted updates, reuse the shared header, theme tokens and existing shadcn/MUI components, and inspect 320px, 390px and desktop widths.
+
+`GET /api/workouts/progress` calculates workout days from recorded activity and stores no counter. A PostgreSQL test covers 3 of 5 and 2 of 5 exercises, two workouts on one date, sets on both sides of midnight in India, a late upload, and a replaced plan that keeps last week's target. Progress shows the week, last week, and a month calendar with day numbers, adapted from prototype screen 16.
 
 [Current spec](../../../../epic-1/Gym-Tracker-Spec-v3.md) · [Current decisions](../../../../epic-3/epic-3-decisions.md) · [Earlier goal rules](../../../../epic-3/archive/pre-2026-12-07/epic-3-decisions.md) · [Prototype](../../../../epic-2/prototype/phase1-prototype.html) · [Prototype change checklist](../../../../epic-2/prototype/v3-update-checklist.md)
 

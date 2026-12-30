@@ -6,7 +6,7 @@
 
 **Board issue type** Task
 
-**Status** Proposed
+**Status** In review
 
 **Iteration** Unset until sprint selection. Proposed for Sprint 4 (December 31, 2026–January 13, 2027).
 
@@ -30,6 +30,8 @@
 ## Verification
 
 Verify the criteria through normal app and API entry points. Add acceptance and relevant risk checks with the implementation. Follow the selected AI rules. For screens, match the named prototype screen and accepted updates, reuse the shared header, theme tokens and existing shadcn/MUI components, and inspect 320px, 390px and desktop widths.
+
+Today leads with the month count and a weekly ring from prototype screen 11. A finished workout shows as done with a link to its summary, including one finished on another phone. When progress cannot load, the card says so and Start still works. Offline, the phone counts its own workouts. Workout Complete shows the updated week and says when a workout does not count.
 
 [Current spec](../../../../epic-1/Gym-Tracker-Spec-v3.md) · [Current decisions](../../../../epic-3/epic-3-decisions.md) · [Earlier goal rules](../../../../epic-3/archive/pre-2026-12-07/epic-3-decisions.md) · [Prototype](../../../../epic-2/prototype/phase1-prototype.html) · [Prototype change checklist](../../../../epic-2/prototype/v3-update-checklist.md)
 

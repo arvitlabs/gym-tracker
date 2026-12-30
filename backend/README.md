@@ -30,3 +30,9 @@ Database sessions use UTC, because the Prisma adapter sends timestamps without a
 ## Workout history
 
 `GET /api/workouts` lists the signed-in account's saved workouts, newest first, 20 at a time. Pass `before=<workout ID>` with the returned `next` value to continue.
+
+`GET /api/workouts/<workout ID>` returns one saved workout with its recorded targets and sets. `GET /api/workouts/progress?today=YYYY-MM-DD&timeZone=<IANA zone>` returns the dates that count as workout days and the goals for this week, this month and last week. The [decision log](../docs/app-plan/epic-3/epic-3-decisions.md) defines the rules.
+
+## Profile
+
+`GET /api/profile` returns the details from onboarding and the active plan. `POST /api/profile` saves height, weight, age, goal and experience without changing the plan.

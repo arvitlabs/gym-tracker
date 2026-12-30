@@ -6,7 +6,7 @@
 
 **Board issue type** Epic
 
-**Status** In progress
+**Status** In review
 
 **Iteration** Unset until sprint selection. Proposed for Sprint 4 (December 31, 2026–January 13, 2027).
 
