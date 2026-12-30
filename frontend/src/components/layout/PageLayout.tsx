@@ -15,8 +15,9 @@ export function RouteHeader() {
   const meta = matches.at(-1)?.handle as PageHeader | undefined;
   if (!meta) return null;
   const { title, backTo, recoveryBackTo, workoutBackTo } = meta;
+  const fromWorkout = params.get('from') === 'workout';
   const back =
-    workoutBackTo && params.get('from') === 'workout'
+    workoutBackTo && fromWorkout
       ? workoutBackTo
       : recoveryBackTo && params.get('purpose') === 'recovery'
         ? recoveryBackTo
@@ -26,9 +27,13 @@ export function RouteHeader() {
       <div className="mx-auto flex min-h-14 max-w-screen-lg items-center gap-3 py-1">
         {back && (
           <Link
-            to={back.replace(/:([A-Za-z]+)/g, (_, key: string) =>
-              encodeURIComponent(routeParams[key] ?? ''),
-            )}
+            to={
+              back.replace(/:([A-Za-z]+)/g, (_, key: string) =>
+                encodeURIComponent(routeParams[key] ?? ''),
+              ) +
+              // Keep the way back to the workout through nested screens.
+              (fromWorkout && !workoutBackTo ? '?from=workout' : '')
+            }
             aria-label="Back"
             className="grid size-11 shrink-0 place-items-center rounded-xl focus-visible:outline-2 focus-visible:outline-workout-accent"
           >

@@ -37,7 +37,7 @@ export default function WorkoutCompletePage() {
     return (
       <main className="mx-auto grid max-w-lg gap-4 p-5 text-body" role="alert">
         <p>This completed workout is not available on this phone.</p>
-        <Button asChild>
+        <Button asChild className="min-h-12 text-body">
           <Link to="/home">Back to Today</Link>
         </Button>
       </main>
@@ -62,7 +62,7 @@ export default function WorkoutCompletePage() {
               </p>
             </div>
             {summary.completedExercises < summary.totalExercises && (
-              <span className="mb-1 shrink-0 rounded-full bg-[#2B2614] px-2.5 py-1 text-label font-bold uppercase text-[#FFD166]">
+              <span className="mb-1 shrink-0 rounded-full bg-[#2B2614] px-2.5 py-1 text-label font-bold uppercase text-workout-warning">
                 Finished early
               </span>
             )}
@@ -109,7 +109,9 @@ export default function WorkoutCompletePage() {
                 <p className="break-words font-display text-title font-bold text-workout-accent">
                   {value}
                 </p>
-                <p className="text-label text-workout-muted">{label}</p>
+                <p className="text-label font-normal text-workout-muted">
+                  {label}
+                </p>
               </div>
             ))}
           </div>
@@ -126,7 +128,7 @@ export default function WorkoutCompletePage() {
         </div>
         <Button
           asChild
-          className="min-h-14 w-full bg-workout-accent text-body font-bold text-[#1A0E06] hover:bg-workout-accent/90"
+          className="min-h-16 w-full rounded-2xl bg-workout-accent font-display text-title font-bold uppercase text-workout-on-accent hover:bg-workout-accent/90"
         >
           <Link to="/home">Done</Link>
         </Button>

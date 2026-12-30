@@ -5,7 +5,7 @@ import {
   saveProgression,
 } from '../../plan/data/exerciseProgression';
 import { networkFailure, readSchedule } from '../../plan/data/offlineWeek';
-import type { Week } from '../../plan/data/week';
+import { hasProgression, type Week } from '../../plan/data/week';
 import {
   createWorkoutDraft,
   workoutExerciseDone,
@@ -79,14 +79,11 @@ async function ensureTargets(userId: string, week: Week, dayId: string) {
   if (!day) throw new Error('Your scheduled workout changed. Refresh Today.');
   const seen = new Set<string>();
   for (const section of day.sections) {
-    if (section.name !== 'MAIN') continue;
     for (const item of section.items) {
       if (
         !('exercise' in item) ||
         item.targetId ||
-        !['WEIGHT_REPS', 'REPS', 'REPS_PER_SIDE'].includes(
-          item.exercise.targetType ?? '',
-        ) ||
+        !hasProgression(section.name, item.exercise.targetType) ||
         seen.has(item.exercise.id)
       )
         continue;
@@ -236,11 +233,10 @@ export async function saveWorkoutSet(
       !/^(?:0|[1-9]\d{0,4})(?:\.\d{1,2})?$/.test(values.weightKg)
     )
       throw new Error('Enter a weight from 0 to 99999.99 kg.');
-    if (
-      completion === 'log' &&
-      (values.reps === null ||
-        (exercise.loggingMethod === 'REPS_WEIGHT' && values.weightKg === null))
-    )
+    const incomplete =
+      values.reps === null ||
+      (exercise.loggingMethod === 'REPS_WEIGHT' && values.weightKg === null);
+    if (completion === 'log' && incomplete)
       throw new Error('Enter the actual reps and weight before logging.');
     set.actualReps = values.reps;
     set.actualWeightKg =
@@ -248,7 +244,7 @@ export async function saveWorkoutSet(
     set.doneAt =
       completion === 'log'
         ? new Date().toISOString()
-        : completion === 'unlog'
+        : completion === 'unlog' || incomplete
           ? null
           : set.doneAt;
     exercise.doneAt = workoutExerciseDone(exercise)

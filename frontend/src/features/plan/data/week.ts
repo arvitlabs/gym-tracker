@@ -27,6 +27,15 @@ type Dose = {
   note?: string;
   weightKg?: string;
 };
+const sections: Record<string, { title: string; color: string }> = {
+  WARMUP: { title: 'Warm-up', color: 'var(--color-workout-warmup)' },
+  MAIN: { title: 'Main', color: 'var(--color-workout-accent)' },
+  COOLDOWN: { title: 'Stretch', color: 'var(--color-workout-cooldown)' },
+};
+export function sectionInfo(name: string) {
+  return sections[name] ?? { ...sections.MAIN, title: name };
+}
+
 // Warm-ups and stretches are completion-only, so only main exercises progress.
 export function hasProgression(section: string, targetType?: string) {
   return (
