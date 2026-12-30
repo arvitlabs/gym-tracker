@@ -1,4 +1,8 @@
 const { test, expect } = require('@playwright/test');
+const { mockReads } = require('./support/reads.cjs');
+const {
+  muscleParts,
+} = require('../../docs/app-plan/epic-3/data/seeds/v1-r2-2026-12-25/gym-library/gym-library-seed-v1.json');
 /* global document, window, indexedDB */
 
 test.use({ timezoneId: 'UTC' });
@@ -15,6 +19,7 @@ const account = {
 
 async function openToday(page, reply) {
   await page.clock.setFixedTime(new Date('2027-01-04T12:00:00Z'));
+  await mockReads(page);
   await page.route('**/api/accounts/*', (route) =>
     route.fulfill({ json: account }),
   );
@@ -1005,4 +1010,106 @@ test('the way back to a workout survives nested screens and an offline finish', 
   await expect(page.getByRole('heading', { name: 'Done.' })).toBeVisible();
   await expect(page).toHaveURL(/\/workout\/complete\//);
   expect(await completedWorkouts(page)).toHaveLength(1);
+});
+
+test('a finished workout shows as done today and adds to progress', async ({
+  page,
+}) => {
+  await openToday(page, () => ({ json: { success: true, data: week } }));
+  const card = page.getByRole('region', { name: 'Your progress' });
+  await expect(
+    card.getByRole('img', { name: '0 of 5 workout days this week' }),
+  ).toBeVisible();
+  await expect(card).toContainText('5 to go this week — today makes it 1');
+  await finishFirstSet(page);
+  await expect(card).toContainText('1 of 20 this month');
+  // The map shows only trained muscles and names them in text.
+  await expect(page.locator('[data-region=chest]').first()).toHaveCount(0);
+  await expect(page.getByText('Pectorals')).toBeVisible();
+  await page.getByRole('link', { name: 'Done' }).click();
+  await expect(page.getByText('Done today')).toBeVisible();
+  await expect(card).toContainText('4 to go this week');
+  await expect(card).not.toContainText('today makes it');
+  await expect(page.getByRole('button', { name: 'Start workout' })).toHaveCount(
+    0,
+  );
+  await page.reload();
+  await page.getByRole('link', { name: 'View summary' }).click();
+  await expect(page).toHaveURL(/\/workout\/complete\//);
+  // The same weekday a week later offers its workout again.
+  await page.clock.setFixedTime(new Date('2027-01-11T12:00:00Z'));
+  await page.goto('/home');
+  await expect(
+    page.getByRole('button', { name: 'Start workout' }),
+  ).toBeEnabled();
+});
+
+test('a workout finished on another phone is done, and failed progress still allows Start', async ({
+  page,
+}) => {
+  let answer = { status: 503, json: { success: false } };
+  await page.route(/\/api\/workouts\/progress\?/, (route) =>
+    route.fulfill(answer),
+  );
+  await openToday(page, () => ({ json: { success: true, data: week } }));
+  await page.route(/\/api\/workouts\/progress\?/, (route) =>
+    route.fulfill(answer),
+  );
+  await page.reload();
+  await expect(page.getByText(/Could not load your progress/)).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Start workout' }),
+  ).toBeEnabled();
+  answer = {
+    json: {
+      success: true,
+      data: {
+        days: ['2027-01-04'],
+        weekTarget: 5,
+        monthTarget: 20,
+        lastWeekTarget: 5,
+        finishedToday: [{ id: 'other-phone', sourceDayId: 'day-1' }],
+      },
+    },
+  };
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(
+    page.getByRole('link', { name: 'View summary' }),
+  ).toHaveAttribute('href', '/progress/workouts/other-phone');
+});
+
+test('every seeded muscle part has a place on the body map', async ({
+  page,
+}) => {
+  const plan = structuredClone(week);
+  plan.days[0].sections[1].items[0].exercise.targets = [
+    ...muscleParts.map(({ name }) => ({
+      role: name === 'Triceps — long head' ? 'SECONDARY' : 'PRIMARY',
+      muscle: 'Any',
+      part: name,
+    })),
+    { role: 'SECONDARY', muscle: 'Neck', part: 'Neck' },
+  ];
+  await openToday(page, () => ({ json: { success: true, data: plan } }));
+  await finishFirstSet(page);
+  const regions = await page
+    .locator('[data-region]')
+    .evaluateAll((all) => [...new Set(all.map((e) => e.dataset.region))]);
+  expect(regions.sort()).toEqual([
+    'biceps',
+    'calves',
+    'chest',
+    'core',
+    'forearms',
+    'glutes',
+    'hamstrings',
+    'lats',
+    'quads',
+    'shoulders',
+    'triceps',
+    'upperBack',
+  ]);
+  // Shared names appear once, and a part without a region is still named.
+  await expect(page.getByText('Triceps', { exact: true })).toHaveCount(1);
+  await expect(page.getByText('Neck · assist')).toBeVisible();
 });

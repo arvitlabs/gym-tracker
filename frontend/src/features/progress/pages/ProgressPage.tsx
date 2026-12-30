@@ -2,14 +2,19 @@ import { Link, useOutletContext } from 'react-router';
 import { Button } from '@/components/ui/button';
 import type { Account } from '../../account/data/session';
 import HistoryRow from '../components/HistoryRow';
+import { useToday } from '@/hooks/useToday';
+import { localDate } from '../../workout/data/workoutSummary';
+import ProgressSummary from '../components/ProgressSummary';
 import { useWorkoutHistory } from '../data/useWorkoutHistory';
 
 export default function ProgressPage() {
   const { userId } = useOutletContext<Account>();
   const { workouts, state, more, hasMore, loadMore, retry } =
     useWorkoutHistory(userId);
+  const today = localDate(useToday());
   return (
     <main className="mx-auto max-w-lg space-y-4 px-5 pt-5 pb-10 text-body">
+      <ProgressSummary userId={userId} today={today} />
       {state === 'offline' && (
         <div
           role="status"

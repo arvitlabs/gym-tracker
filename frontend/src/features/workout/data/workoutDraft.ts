@@ -64,6 +64,31 @@ export type CompletedWorkout = WorkoutDraft & {
 export const maxReps = 1000;
 export const maxSets = 30;
 
+/** The part of a finished workout that both the phone and the server keep. */
+export type RecordedExercise = Pick<
+  WorkoutExerciseDraft,
+  | 'id'
+  | 'nameSnapshot'
+  | 'muscleSnapshot'
+  | 'targetSnapshot'
+  | 'loggingMethod'
+  | 'doneAt'
+> & {
+  sets: Pick<
+    WorkoutSetDraft,
+    'id' | 'position' | 'actualReps' | 'actualWeightKg' | 'doneAt'
+  >[];
+};
+export type RecordedWorkout = Pick<
+  CompletedWorkout,
+  'id' | 'focus' | 'location' | 'startedAt' | 'timeZone' | 'durationSeconds'
+> & {
+  sections: {
+    name: string;
+    items: ({ id: string; cue: string } | RecordedExercise)[];
+  }[];
+};
+
 function loggingMethod(section: string, targetType?: string): LoggingMethod {
   if (section !== 'MAIN') return 'DONE_ONLY';
   if (targetType === 'WEIGHT_REPS') return 'REPS_WEIGHT';
@@ -170,7 +195,9 @@ export function workoutMovements(draft: WorkoutDraft) {
   );
 }
 
-export function workoutExerciseDone(exercise: WorkoutExerciseDraft) {
+export function workoutExerciseDone(
+  exercise: Pick<RecordedExercise, 'loggingMethod' | 'doneAt' | 'sets'>,
+) {
   return exercise.loggingMethod === 'DONE_ONLY'
     ? exercise.doneAt !== null
     : exercise.sets.length > 0 && exercise.sets.every((set) => set.doneAt);
