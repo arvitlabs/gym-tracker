@@ -51,6 +51,9 @@ const week = {
                 id: 'press',
                 name: 'Machine chest press',
                 targetType: 'WEIGHT_REPS',
+                targets: [
+                  { role: 'PRIMARY', muscle: 'Chest', part: 'Pectorals' },
+                ],
               },
               dose: { targetSets: [{ reps: 10, weightKg: '12.5' }] },
               stage: {
@@ -68,6 +71,9 @@ const week = {
                 id: 'fly',
                 name: 'Pec deck',
                 targetType: 'WEIGHT_REPS',
+                targets: [
+                  { role: 'PRIMARY', muscle: 'Shoulders', part: 'Front delts' },
+                ],
               },
               dose: { targetSets: [{ reps: 12, weightKg: '10' }] },
               stage: null,
@@ -136,6 +142,26 @@ async function savedDraft(page) {
     });
     db.close();
     return row?.draft;
+  });
+}
+
+async function completedWorkouts(page) {
+  return page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('gym-tracker-workouts');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const rows = await new Promise((resolve, reject) => {
+      const request = db
+        .transaction('completed')
+        .objectStore('completed')
+        .getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return rows;
   });
 }
 
@@ -412,14 +438,32 @@ test('Finish confirms partial activity and shows the saved-on-phone summary', as
   const active = await savedDraft(page);
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Finish workout' }).click();
-  await page.getByRole('button', { name: 'Finish anyway' }).click();
+  await page
+    .getByRole('button', { name: 'Finish anyway' })
+    .evaluate((button) => {
+      button.click();
+      button.click();
+    });
   await expect(page).toHaveURL(new RegExp(`/workout/complete/${active.id}$`));
   await expect(page.getByText('1 of 2 exercises completed')).toBeVisible();
   await expect(page.getByText('120')).toBeVisible();
+  await expect(page.getByText('Pectorals')).toBeVisible();
+  await expect(page.getByText('Front delts')).toHaveCount(0);
   await expect(
     page.getByText('Server upload is not available yet.', { exact: false }),
   ).toBeVisible();
   expect(await savedDraft(page)).toBeUndefined();
+  const completed = await completedWorkouts(page);
+  expect(completed).toHaveLength(1);
+  expect(completed[0].workout.id).toBe(active.id);
+  expect(completed[0].workout.endedAt).toBeTruthy();
+  expect(completed[0].workout.syncStatus).toBe('PENDING');
+  expect(completed[0].workout.sections[1].items[0].sets[0]).toMatchObject({
+    targetReps: 10,
+    targetWeightKg: '12.5',
+    actualReps: 8,
+    actualWeightKg: '15',
+  });
   await page.reload();
   await expect(page.getByText('1 of 2 exercises completed')).toBeVisible();
   for (const width of [320, 390, 1280]) {
