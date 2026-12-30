@@ -33,6 +33,8 @@ import {
   toggleWorkoutItem,
 } from '../data/activeWorkout';
 import {
+  maxReps,
+  maxSets,
   workoutExerciseDone,
   type WorkoutDraft,
   type WorkoutExerciseDraft,
@@ -80,6 +82,8 @@ function valuesFor(exercise: WorkoutExerciseDraft, inputs: SetInputs) {
       Number(reps) < 1)
   )
     errors.reps = 'Enter a whole number of reps above zero.';
+  else if (reps && Number(reps) > maxReps)
+    errors.reps = `Enter ${maxReps} reps or fewer.`;
   if (
     exercise.loggingMethod === 'REPS_WEIGHT' &&
     weight &&
@@ -148,13 +152,20 @@ export default function WorkoutPage() {
     elapsed.current = Math.max(elapsed.current, draft.activeMs);
     lastSaved.current = Math.max(lastSaved.current, draft.activeMs);
     setSeconds(Math.floor(elapsed.current / 1000));
+    const save = (total: number) => {
+      lastSaved.current = total;
+      saveActiveDuration(userId, draft.id, total).catch(() =>
+        setLoggingError(
+          'Could not save your workout time. Check your phone’s storage.',
+        ),
+      );
+    };
     const pause = () => {
       if (started.current === null) return;
       elapsed.current += performance.now() - started.current;
       started.current = null;
       setSeconds(Math.floor(elapsed.current / 1000));
-      lastSaved.current = elapsed.current;
-      void saveActiveDuration(userId, draft.id, elapsed.current);
+      save(elapsed.current);
     };
     const resume = () => {
       if (!document.hidden && !listOpen && started.current === null)
@@ -169,10 +180,7 @@ export default function WorkoutPage() {
       if (started.current !== null) {
         const total = elapsed.current + performance.now() - started.current;
         setSeconds(Math.floor(total / 1000));
-        if (total - lastSaved.current >= 5000) {
-          lastSaved.current = total;
-          void saveActiveDuration(userId, draft.id, total);
-        }
+        if (total - lastSaved.current >= 5000) save(total);
       }
     }, 250);
     document.addEventListener('visibilitychange', visible);
@@ -632,7 +640,7 @@ export default function WorkoutPage() {
                   })}
                   <Button
                     variant="outline"
-                    disabled={saving}
+                    disabled={saving || current.item.sets.length >= maxSets}
                     onClick={() =>
                       void changeItem(() =>
                         addWorkoutSet(userId, draft.id, current.item.id),

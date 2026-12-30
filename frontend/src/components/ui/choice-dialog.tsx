@@ -33,8 +33,8 @@ export function ChoiceDialog({
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <DialogContent className="max-h-[85dvh] overflow-auto border-workout-border bg-panel-workout font-body text-workout-text">
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription className="text-workout-muted">
+          <DialogTitle className="pr-8 leading-tight">{title}</DialogTitle>
+          <DialogDescription className="text-body text-workout-muted">
             {description}
           </DialogDescription>
         </DialogHeader>

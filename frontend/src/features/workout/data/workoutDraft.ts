@@ -54,8 +54,15 @@ export type WorkoutDraft = {
 export type CompletedWorkout = WorkoutDraft & {
   endedAt: string;
   durationSeconds: number;
-  syncStatus: 'PENDING';
+  syncStatus: 'PENDING' | 'SYNCED' | 'FAILED';
+  syncError?: string;
+  /** Phone time of the server acknowledgment. */
+  syncedAt?: string;
 };
+
+// The upload accepts the same limits.
+export const maxReps = 1000;
+export const maxSets = 30;
 
 function loggingMethod(section: string, targetType?: string): LoggingMethod {
   if (section !== 'MAIN') return 'DONE_ONLY';

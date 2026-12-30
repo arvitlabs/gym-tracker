@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import type { Account } from '../../account/data/session';
 import { useWeekSchedule } from '../../plan/data/useWeekSchedule';
 import { target, weekdays, type Movement } from '../../plan/data/week';
+import UnsyncedWorkouts from '../../workout/components/UnsyncedWorkouts';
 import { activeWorkout, startWorkout } from '../../workout/data/activeWorkout';
 import {
   currentWorkoutExercise,
@@ -102,6 +103,16 @@ export default function TodayPage() {
       .flatMap((section) => section.items)
       .find((item): item is Movement => 'exercise' in item);
   const current = draft ? currentWorkoutExercise(draft) : null;
+  const dayName = (date: Date) =>
+    new Intl.DateTimeFormat(undefined, {
+      weekday: 'long',
+      month: 'short',
+      day: 'numeric',
+      timeZone: draft?.timeZone,
+    }).format(date);
+  const startDate = draft && dayName(new Date(draft.startedAt));
+  // An unfinished workout can stay open across midnight.
+  const startedDay = startDate !== dayName(now) ? startDate : null;
   const focus = draft?.focus ?? scheduled?.focus;
   const count = draft
     ? (draft.sections
@@ -139,6 +150,7 @@ export default function TodayPage() {
         </p>
       </div>
 
+      <UnsyncedWorkouts userId={userId} />
       {(offline || queued > 0) && days && (
         <p
           role="status"
@@ -167,7 +179,9 @@ export default function TodayPage() {
           <p>
             {days
               ? 'Could not refresh today’s plan.'
-              : 'Could not load today’s plan.'}
+              : navigator.onLine
+                ? 'Could not load today’s plan.'
+                : 'Your plan isn’t on this phone yet. Connect to the internet once to download it.'}
           </p>
           <Button className="min-h-12" onClick={retry}>
             Try again
@@ -201,6 +215,7 @@ export default function TodayPage() {
               </h3>
               <p className="mt-1 text-body text-workout-muted">
                 {count} main {count === 1 ? 'exercise' : 'exercises'} · Gym
+                {startedDay && ` · Started ${startedDay}`}
               </p>
             </div>
             <div className="border-t border-workout-border px-4 py-3 sm:px-5">

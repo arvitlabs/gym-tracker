@@ -1,0 +1,125 @@
+import { AccountApiError, sessionRequest } from '../../account/data/session';
+import {
+  activeWorkout,
+  changed,
+  completedWorkouts,
+  removeOldWorkouts,
+  setSyncState,
+} from './activeWorkout';
+import type { CompletedWorkout, WorkoutExerciseDraft } from './workoutDraft';
+
+// Retrying these responses with the same workout cannot succeed.
+const rejected = [400, 409, 413, 422];
+
+export function uploadPayload(workout: CompletedWorkout) {
+  return {
+    id: workout.id,
+    planId: workout.planId,
+    sourceDayId: workout.sourceDayId,
+    location: workout.location,
+    startedAt: workout.startedAt,
+    endedAt: workout.endedAt,
+    durationSeconds: workout.durationSeconds,
+    timeZone: workout.timeZone,
+    exercises: workout.sections.flatMap((section) =>
+      section.items
+        .filter(
+          (item): item is WorkoutExerciseDraft => 'sourcePlanItemId' in item,
+        )
+        .map((exercise, index) => ({
+          id: exercise.id,
+          sourcePlanItemId: exercise.sourcePlanItemId,
+          exerciseId: exercise.exerciseId,
+          nameSnapshot: exercise.nameSnapshot,
+          muscleSnapshot: exercise.muscleSnapshot,
+          sectionName: section.name,
+          sectionPosition: section.position,
+          position: index + 1,
+          targetType: exercise.targetType,
+          trackStageId: exercise.trackStageId,
+          progressionTargetId: exercise.progressionTargetId,
+          targetSnapshot: exercise.targetSnapshot,
+          loggingMethod: exercise.loggingMethod,
+          doneAt: exercise.doneAt,
+          sets: exercise.sets,
+        })),
+    ),
+  };
+}
+
+let uploading: string | null = null;
+export const isUploading = (workoutId: string) => uploading === workoutId;
+
+async function upload(userId: string) {
+  const result = { synced: 0, failed: 0 };
+  await removeOldWorkouts(userId);
+  if (!navigator.onLine) return result;
+  try {
+    // Read the queue again each time so a workout finished meanwhile is included.
+    for (;;) {
+      const workout = (await completedWorkouts(userId)).find(
+        (entry) => entry.syncStatus === 'PENDING',
+      );
+      if (!workout) break;
+      uploading = workout.id;
+      changed();
+      try {
+        await sessionRequest('/workouts', uploadPayload(workout), userId);
+        await setSyncState(userId, workout.id, {
+          syncStatus: 'SYNCED',
+          syncedAt: new Date().toISOString(),
+        });
+        result.synced++;
+      } catch (error) {
+        // Connection, server and login problems keep the queue for later.
+        if (
+          !(error instanceof AccountApiError) ||
+          !rejected.includes(error.status)
+        )
+          break;
+        await setSyncState(userId, workout.id, {
+          syncStatus: 'FAILED',
+          syncError: error.message,
+        });
+        result.failed++;
+      }
+    }
+  } finally {
+    if (uploading) {
+      uploading = null;
+      changed();
+    }
+  }
+  return result;
+}
+
+const running = new Map<string, ReturnType<typeof upload>>();
+
+export function syncWorkouts(userId: string): ReturnType<typeof upload> {
+  const current = running.get(userId);
+  // Only the caller that started the run reports its outcome.
+  if (current) return current.then(() => ({ synced: 0, failed: 0 }));
+  const request = upload(userId).finally(() => running.delete(userId));
+  running.set(userId, request);
+  return request;
+}
+
+export async function retryWorkout(userId: string, workoutId: string) {
+  await setSyncState(userId, workoutId, { syncStatus: 'PENDING' });
+  changed();
+  // A run already in progress may have read the queue before this change.
+  await running.get(userId)?.catch(() => undefined);
+  return syncWorkouts(userId);
+}
+
+export async function unsavedWorkouts(userId: string) {
+  const [draft, completed] = await Promise.all([
+    activeWorkout(userId),
+    completedWorkouts(userId),
+  ]);
+  return {
+    active: Boolean(draft),
+    unsynced: completed.filter((workout) => workout.syncStatus !== 'SYNCED')
+      .length,
+  };
+}

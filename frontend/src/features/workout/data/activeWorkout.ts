@@ -8,6 +8,8 @@ import { networkFailure, readSchedule } from '../../plan/data/offlineWeek';
 import type { Week } from '../../plan/data/week';
 import {
   createWorkoutDraft,
+  maxReps,
+  maxSets,
   workoutExerciseDone,
   type CompletedWorkout,
   type WorkoutDraft,
@@ -27,8 +29,20 @@ const db = new Dexie('gym-tracker-workouts') as Dexie & {
 db.version(1).stores({ drafts: 'userId' });
 db.version(2).stores({ drafts: 'userId', completed: 'key, userId' });
 
-function changed() {
+export function changed() {
   window.dispatchEvent(new Event('gym-workout-updated'));
+}
+
+// A corrected phone clock must not place activity before the workout started.
+function stamp(draft: WorkoutDraft, ...times: (string | null)[]) {
+  return new Date(
+    Math.max(
+      Date.now(),
+      ...[draft.startedAt, ...times].flatMap((time) =>
+        time ? Date.parse(time) : [],
+      ),
+    ),
+  ).toISOString();
 }
 
 export async function activeWorkout(userId: string) {
@@ -61,7 +75,16 @@ export async function finishWorkout(
       const workout: CompletedWorkout = {
         ...saved.draft,
         activeMs: durationMs,
-        endedAt: new Date().toISOString(),
+        endedAt: stamp(
+          saved.draft,
+          ...saved.draft.sections
+            .flatMap((section) => section.items)
+            .flatMap((item) =>
+              'sets' in item
+                ? [item.doneAt, ...item.sets.map((set) => set.doneAt)]
+                : [],
+            ),
+        ),
         durationSeconds: Math.floor(durationMs / 1000),
         syncStatus: 'PENDING',
       };
@@ -71,6 +94,7 @@ export async function finishWorkout(
     },
   );
   changed();
+  window.dispatchEvent(new Event('gym-workout-finished'));
   return completed;
 }
 
@@ -142,6 +166,8 @@ export async function startWorkout(
   const current = latest.days.find((entry) => entry.weekday === weekday);
   if (!current || current.id !== expectedDayId)
     throw new Error('Your scheduled workout changed. Refresh Today.');
+  // Ask the browser not to evict workouts that exist only on this phone.
+  void navigator.storage?.persist?.().catch(() => false);
   const draft = createWorkoutDraft(userId, latest, current);
   const stored = await db.transaction('rw', db.drafts, async () => {
     const found = await db.drafts.get(userId);
@@ -192,7 +218,7 @@ async function editExercise(
   userId: string,
   workoutId: string,
   exerciseId: string,
-  edit: (exercise: WorkoutExerciseDraft) => void,
+  edit: (exercise: WorkoutExerciseDraft, now: string) => void,
 ) {
   const updated = await db.transaction('rw', db.drafts, async () => {
     const saved = await db.drafts.get(userId);
@@ -205,7 +231,7 @@ async function editExercise(
           'sourcePlanItemId' in item && item.id === exerciseId,
       );
     if (!exercise) throw new Error('Exercise not found in this workout.');
-    edit(exercise);
+    edit(exercise, stamp(saved.draft));
     await db.drafts.put(saved);
     return saved.draft;
   });
@@ -221,7 +247,7 @@ export async function saveWorkoutSet(
   values: { reps: number | null; weightKg: string | null },
   completion?: 'log' | 'unlog',
 ) {
-  return editExercise(userId, workoutId, exerciseId, (exercise) => {
+  return editExercise(userId, workoutId, exerciseId, (exercise, now) => {
     if (exercise.loggingMethod === 'DONE_ONLY')
       throw new Error('This movement uses completion only.');
     const set = exercise.sets.find((entry) => entry.id === setId);
@@ -231,28 +257,29 @@ export async function saveWorkoutSet(
       (!Number.isSafeInteger(values.reps) || values.reps < 1)
     )
       throw new Error('Enter a whole number of reps above zero.');
+    if (values.reps !== null && values.reps > maxReps)
+      throw new Error(`Enter ${maxReps} reps or fewer.`);
     if (
       values.weightKg !== null &&
       !/^(?:0|[1-9]\d{0,4})(?:\.\d{1,2})?$/.test(values.weightKg)
     )
       throw new Error('Enter a weight from 0 to 99999.99 kg.');
-    if (
-      completion === 'log' &&
-      (values.reps === null ||
-        (exercise.loggingMethod === 'REPS_WEIGHT' && values.weightKg === null))
-    )
+    const incomplete =
+      values.reps === null ||
+      (exercise.loggingMethod === 'REPS_WEIGHT' && values.weightKg === null);
+    if (completion === 'log' && incomplete)
       throw new Error('Enter the actual reps and weight before logging.');
     set.actualReps = values.reps;
     set.actualWeightKg =
       exercise.loggingMethod === 'REPS_WEIGHT' ? values.weightKg : null;
     set.doneAt =
       completion === 'log'
-        ? new Date().toISOString()
-        : completion === 'unlog'
+        ? now
+        : completion === 'unlog' || incomplete
           ? null
           : set.doneAt;
     exercise.doneAt = workoutExerciseDone(exercise)
-      ? (exercise.doneAt ?? new Date().toISOString())
+      ? (exercise.doneAt ?? now)
       : null;
   });
 }
@@ -262,10 +289,10 @@ export async function toggleWorkoutItem(
   workoutId: string,
   exerciseId: string,
 ) {
-  return editExercise(userId, workoutId, exerciseId, (exercise) => {
+  return editExercise(userId, workoutId, exerciseId, (exercise, now) => {
     if (exercise.loggingMethod !== 'DONE_ONLY')
       throw new Error('Log this exercise by set.');
-    exercise.doneAt = exercise.doneAt ? null : new Date().toISOString();
+    exercise.doneAt = exercise.doneAt ? null : now;
   });
 }
 
@@ -277,6 +304,8 @@ export async function addWorkoutSet(
   return editExercise(userId, workoutId, exerciseId, (exercise) => {
     if (exercise.loggingMethod === 'DONE_ONLY')
       throw new Error('This movement uses completion only.');
+    if (exercise.sets.length >= maxSets)
+      throw new Error(`An exercise can have up to ${maxSets} sets.`);
     const last = exercise.sets.at(-1);
     exercise.sets.push({
       id: crypto.randomUUID(),
@@ -297,7 +326,7 @@ export async function removeWorkoutSet(
   exerciseId: string,
   setId: string,
 ) {
-  return editExercise(userId, workoutId, exerciseId, (exercise) => {
+  return editExercise(userId, workoutId, exerciseId, (exercise, now) => {
     const index = exercise.sets.findIndex((set) => set.id === setId);
     if (index < 0) throw new Error('Set not found in this workout.');
     exercise.sets.splice(index, 1);
@@ -305,7 +334,7 @@ export async function removeWorkoutSet(
       set.position = position + 1;
     });
     exercise.doneAt = workoutExerciseDone(exercise)
-      ? (exercise.doneAt ?? new Date().toISOString())
+      ? (exercise.doneAt ?? now)
       : null;
   });
 }
@@ -316,4 +345,43 @@ export async function discardWorkout(userId: string, id: string) {
     if (saved?.draft.id === id) await db.drafts.delete(userId);
   });
   changed();
+}
+
+export async function completedWorkouts(userId: string) {
+  const rows = await db.completed.where('userId').equals(userId).toArray();
+  return rows
+    .map((row) => row.workout)
+    .sort((a, b) => a.endedAt.localeCompare(b.endedAt));
+}
+
+export async function setSyncState(
+  userId: string,
+  workoutId: string,
+  state: Pick<CompletedWorkout, 'syncStatus' | 'syncError' | 'syncedAt'>,
+) {
+  await db.transaction('rw', db.completed, async () => {
+    const row = await db.completed.get(`${userId}:${workoutId}`);
+    // Another tab may already hold the acknowledgment.
+    if (!row || row.workout.syncStatus === 'SYNCED') return;
+    await db.completed.put({
+      ...row,
+      workout: { ...row.workout, syncError: undefined, ...state },
+    });
+  });
+}
+
+const retention = 30 * 86400000;
+
+/** Remove confirmed workouts after 30 days. Unsynced ones always stay. */
+export async function removeOldWorkouts(userId: string) {
+  await db.completed
+    .where('userId')
+    .equals(userId)
+    .filter(
+      ({ workout }) =>
+        workout.syncStatus === 'SYNCED' &&
+        Boolean(workout.syncedAt) &&
+        Date.now() - Date.parse(workout.syncedAt!) > retention,
+    )
+    .delete();
 }
