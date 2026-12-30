@@ -8,6 +8,7 @@ import WeekPage from './features/plan/pages/WeekPage';
 import TodayPage from './features/today/pages/TodayPage';
 import WorkoutPage from './features/workout/pages/WorkoutPage';
 import WorkoutCompletePage from './features/workout/pages/WorkoutCompletePage';
+import ProgressPage from './features/progress/pages/ProgressPage';
 import SavedPlanPage from './features/onboarding/pages/SavedPlanPage';
 import PageLayout from './components/layout/PageLayout';
 import SignUpPage from './features/account/pages/SignUpPage';
@@ -179,6 +180,11 @@ export const router = createBrowserRouter([
                   title: 'Exercise progression',
                   backTo: '/plan/exercises/:itemId',
                 },
+              },
+              {
+                path: '/progress',
+                element: <ProgressPage />,
+                handle: { title: 'Progress' },
               },
               {
                 path: '/profile',

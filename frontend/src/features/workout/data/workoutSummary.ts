@@ -1,5 +1,7 @@
 import {
+  doseTargets,
   workoutExerciseDone,
+  workoutMovements,
   type CompletedWorkout,
   type WorkoutExerciseDraft,
 } from './workoutDraft';
@@ -54,5 +56,32 @@ export function workoutSummary(workout: CompletedWorkout) {
     muscles,
     volumeKg,
     hasWeightedSets: weightedSets.length > 0,
+  };
+}
+
+// The server applies the same rule to uploaded workouts.
+function hitTarget(exercise: WorkoutExerciseDraft) {
+  if (exercise.loggingMethod === 'DONE_ONLY') return exercise.doneAt !== null;
+  return doseTargets(exercise.targetSnapshot).every((target, index) => {
+    const set = exercise.sets[index];
+    return (
+      Boolean(set?.doneAt) &&
+      Number(set.actualReps) >= target.reps &&
+      (exercise.loggingMethod === 'REPS' ||
+        target.weightKg === null ||
+        Number(set.actualWeightKg) >= Number(target.weightKg))
+    );
+  });
+}
+
+/** Main exercises only. Warm-ups and stretches do not affect results. */
+export function mainResults(workout: CompletedWorkout) {
+  const main = workoutMovements(workout)
+    .filter(({ section }) => section.name === 'MAIN')
+    .map(({ item }) => item);
+  return {
+    mainExercises: main.length,
+    completed: main.filter(workoutExerciseDone).length,
+    targetsHit: main.filter(hitTarget).length,
   };
 }

@@ -189,6 +189,11 @@ test('an offline workout survives reopening and a lost reply, then exists once',
     ).toBeLessThanOrEqual(width);
   }
   expect(await uploaded(account)).toHaveLength(0);
+  await page.goto('/progress');
+  const history = page.getByRole('region', { name: 'History' });
+  await expect(history.getByRole('listitem')).toHaveCount(1);
+  await history.getByRole('link', { name: /Not uploaded yet/ }).click();
+  await expect(page).toHaveURL(new RegExp('/workout/complete/' + id));
 
   // The server commits, but the phone never receives the reply.
   let lost = 0;
@@ -236,6 +241,12 @@ test('an offline workout survives reopening and a lost reply, then exists once',
     [id],
   );
   expect(credits.rowCount).toBe(1);
+  // The uploaded copy replaces the one on the phone.
+  await page.goto('/progress');
+  await expect(history.getByRole('listitem')).toHaveCount(1);
+  await expect(history).toContainText(/ended early/i);
+  await expect(history).toContainText(/1\/\d+ main/);
+  await expect(page.getByText(/Not uploaded yet/)).toHaveCount(0);
   await request.dispose();
 });
 
@@ -275,6 +286,8 @@ test('an expired login and another account leave the queue with its owner', asyn
   await expect(page.getByText(/not available on this phone/)).toBeVisible();
   expect(await uploaded(other)).toHaveLength(0);
   expect(await uploaded(owner)).toHaveLength(0);
+  await page.goto('/progress');
+  await expect(page.getByText('No workouts yet')).toBeVisible();
   await page.goto('/profile');
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/log-in$/);

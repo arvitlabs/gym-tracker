@@ -71,18 +71,23 @@ function loggingMethod(section: string, targetType?: string): LoggingMethod {
   return 'DONE_ONLY';
 }
 
+/** The reps and weight asked for in each set. */
+export function doseTargets(dose: Movement['dose']) {
+  return (
+    dose?.targetSets ??
+    Array.from({ length: dose?.sets ?? 1 }, () => ({
+      reps: dose?.reps ?? dose?.repMin ?? 0,
+      weightKg: dose?.weightKg ?? null,
+    }))
+  );
+}
+
 function targetSets(
   movement: Movement,
   method: LoggingMethod,
 ): WorkoutSetDraft[] {
   if (method === 'DONE_ONLY') return [];
-  const dose = movement.dose;
-  const targets =
-    dose?.targetSets ??
-    Array.from({ length: dose?.sets ?? 1 }, () => ({
-      reps: dose?.reps ?? dose?.repMin ?? 0,
-      weightKg: dose?.weightKg ?? null,
-    }));
+  const targets = doseTargets(movement.dose);
   if (
     !targets.length ||
     targets.some((set) => !Number.isInteger(set.reps) || set.reps < 1)
