@@ -15,8 +15,8 @@ export class WorkoutProgressService {
     const { week, from, tomorrow } = progressPeriods(today);
     const [days, current, last, finishedToday] = await Promise.all([
       this.progress.days(userId, from, tomorrow),
-      this.progress.trainingDays(userId, tomorrow, timeZone),
-      this.progress.trainingDays(userId, week, timeZone),
+      this.progress.currentTrainingDays(userId),
+      this.progress.trainingDaysBefore(userId, week, timeZone),
       this.progress.finished(userId, today, tomorrow, timeZone),
     ]);
     return {

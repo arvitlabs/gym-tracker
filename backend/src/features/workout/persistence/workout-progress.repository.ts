@@ -37,8 +37,17 @@ export class WorkoutProgressRepository {
     return rows.map((row) => row.day);
   }
 
+  /** Training days of the active plan, whatever the phone's clock says. */
+  async currentTrainingDays(userId: string) {
+    const plan = await this.db.plan.findFirst({
+      where: { userId, status: 'ACTIVE' },
+      select: { template: { select: { trainingDays: true } } },
+    });
+    return plan?.template.trainingDays ?? null;
+  }
+
   /** Training days of the plan that was active just before a local midnight. */
-  async trainingDays(userId: string, end: string, timeZone: string) {
+  async trainingDaysBefore(userId: string, end: string, timeZone: string) {
     const [plan] = await this.db.$queryRaw<{ trainingDays: number }[]>`
       SELECT t."trainingDays"
       FROM "Plan" p JOIN "PlanTemplate" t ON t.id = p."templateId"
