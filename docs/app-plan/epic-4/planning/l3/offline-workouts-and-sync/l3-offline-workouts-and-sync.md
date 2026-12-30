@@ -6,7 +6,7 @@
 
 **Board issue type** Epic
 
-**Status** Todo
+**Status** In review
 
 **Iteration** Sprint 3 (December 17–30, 2026)
 
@@ -33,7 +33,7 @@
 
 ## Planning notes
 
-The current L2 text and prototype retain earlier release assumptions. The current decision log and approved gym content govern this batch. The first decision task records outstanding choices before dependent implementation. The Epic and all eight tasks are selected for Sprint 3 as Todo. Assignee remains unset.
+The current L2 text and prototype retain earlier release assumptions. The current decision log and approved gym content govern this batch. The first decision task records outstanding choices before dependent implementation. The Epic and all eight tasks are selected for Sprint 3. All eight tasks are implemented and verified; the branch awaits review. Assignee remains unset.
 
 [Current spec](../../../../epic-1/Gym-Tracker-Spec-v3.md) · [Current decisions](../../../../epic-3/epic-3-decisions.md) · [Prototype change checklist](../../../../epic-2/prototype/v3-update-checklist.md) · [Risk review](../../../../epic-3/epic-3-risk-review.md)
 
