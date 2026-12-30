@@ -12,6 +12,19 @@ import type {
   SaveProgressionDto,
 } from './dto/exercise-progression.dto';
 
+function moveOn(rule: unknown) {
+  const value = rule as {
+    type?: string;
+    consecutiveSessions?: number;
+    minWeeksAtStage?: number;
+  } | null;
+  return value?.type === 'TOP_OF_RANGE' &&
+    value.consecutiveSessions &&
+    value.minWeeksAtStage
+    ? { sessions: value.consecutiveSessions, weeks: value.minWeeksAtStage }
+    : null;
+}
+
 @Injectable()
 export class ExerciseProgressionService {
   constructor(private readonly progression: ExerciseProgressionRepository) {}
@@ -67,6 +80,10 @@ export class ExerciseProgressionService {
               repMin: stage.repMin,
               repMax: stage.repMax,
               timeSec: stage.timeSec,
+              restSec: stage.restSec,
+              effort: stage.effortNote,
+              notes: stage.notes,
+              moveOn: moveOn(stage.moveOnRule),
             })),
           }
         : null,

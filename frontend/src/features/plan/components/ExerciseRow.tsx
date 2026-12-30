@@ -1,22 +1,20 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { StepForward } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { target, type Movement } from '../data/week';
+import { hasProgression, target, type Movement } from '../data/week';
 
 export default function ExerciseRow({
   item,
+  section,
   handle,
   highlighted,
 }: {
   item: Movement;
+  section: string;
   handle: ReactNode;
   highlighted: boolean;
 }) {
   const { exercise } = item;
-  const hasTargets = ['WEIGHT_REPS', 'REPS', 'REPS_PER_SIDE'].includes(
-    exercise.targetType ?? '',
-  );
   return (
     <li
       data-item-id={item.id}
@@ -37,16 +35,27 @@ export default function ExerciseRow({
           {target(item.dose)}
         </span>
       </Link>
-      {hasTargets && (
+      {hasProgression(section, exercise.targetType) && (
         <Button
           asChild
           variant="ghost"
           size="icon"
-          className="size-11 shrink-0 text-[#8FD694]"
+          className="size-11 shrink-0 text-workout-good"
           aria-label={'Exercise progression for ' + exercise.name}
         >
           <Link to={'/plan/exercises/' + item.id + '/progression'}>
-            <StepForward aria-hidden className="size-[18px]" />
+            <svg
+              aria-hidden
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="size-[18px]"
+            >
+              <path d="M4 18h5v-5h5V8h6" />
+            </svg>
           </Link>
         </Button>
       )}

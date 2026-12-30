@@ -8,9 +8,9 @@ import { useState } from 'react';
 import { ChoiceDialog } from '@/components/ui/choice-dialog';
 
 const sections: Record<string, { title: string; color: string }> = {
-  WARMUP: { title: 'Warm-up', color: 'text-[#5AC8FA]' },
+  WARMUP: { title: 'Warm-up', color: 'text-workout-warmup' },
   MAIN: { title: 'Main', color: 'text-workout-accent' },
-  COOLDOWN: { title: 'Stretch', color: 'text-[#C3A6FF]' },
+  COOLDOWN: { title: 'Stretch', color: 'text-workout-cooldown' },
 };
 
 type Props = {
@@ -18,6 +18,8 @@ type Props = {
   highlighted: boolean;
   weekday: string;
   day?: WorkoutDay;
+  /** Position among this week's training days. */
+  number: number;
   open: boolean;
   onToggle: () => void;
   canReorder: boolean;
@@ -31,6 +33,7 @@ type Props = {
 export default function DayRow({
   weekday,
   day,
+  number,
   open,
   onToggle,
   handle,
@@ -87,7 +90,7 @@ export default function DayRow({
                   {day.focus}
                 </span>
                 <span className="text-week-meta text-workout-muted">
-                  {count} exercises
+                  Day {number} · {count} exercises
                 </span>
               </span>
               <ChevronDown
@@ -137,6 +140,7 @@ export default function DayRow({
                         <ExerciseRow
                           key={item.id}
                           item={item}
+                          section={section.name}
                           highlighted={highlightItem === item.id}
                           handle={
                             <DayHandle

@@ -27,6 +27,10 @@ export type ExerciseProgression = {
       repMin: number | null;
       repMax: number | null;
       timeSec: number | null;
+      restSec: number;
+      effort: string;
+      notes: string | null;
+      moveOn: { sessions: number; weeks: number } | null;
     }[];
   } | null;
 };

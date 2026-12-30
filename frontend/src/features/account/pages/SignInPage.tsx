@@ -39,7 +39,9 @@ export default function SignInPage() {
       const resume =
         data.destination === '/home' &&
         typeof from === 'string' &&
-        /^\/(home|plan|profile|plan-result)(?:[?#]|$)/.test(from);
+        /^\/(home|plan|plan\/exercises\/[\w-]+(\/progression)?|profile|plan-result)(?:[?#]|$)/.test(
+          from,
+        );
       navigate(resume ? from : data.destination, { replace: true });
     } catch (error) {
       setAccountMissing(
