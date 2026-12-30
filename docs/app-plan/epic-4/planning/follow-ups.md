@@ -7,6 +7,7 @@ Noted December 30, 2026. These items were left out of the merged work on purpose
 1. **Editing targets during a workout.** The workout session contract and GT-03.07 say the remaining sets take the new targets. `CLAUDE.md` says a started workout never changes. The app currently leaves the workout as it was.
 2. **Changing exercise stage during a workout.** The contract requires an agreed rule for the unfinished part. The action is hidden in a running workout until then.
 3. **Workouts the server permanently rejects.** They stay on the phone and can be retried, but the user cannot remove them.
+4. **Losing the connection during a session refresh.** The server replaces the refresh token before the phone receives the new one. If the reply is lost, the old token no longer works and the user must sign in again. Workouts stay on the phone. Accepting the previous token for a limited time would avoid this, but it changes the accepted session rules.
 
 ## Not built yet
 
