@@ -175,9 +175,9 @@ test('an offline workout survives reopening and a lost reply, then exists once',
       page.getByRole('main').locator('ol > li').first(),
     ).toBeVisible();
     await page.getByRole('banner').getByRole('link').click();
-    await expect(page.getByRole('button', { name: 'Log set 1' })).toHaveCount(
-      0,
-    );
+    await expect(
+      page.getByRole('button', { name: 'Unlog set 1' }),
+    ).toBeVisible();
   });
   await expect(page.getByText(/when you’re back online/)).toBeVisible();
   await page.reload();

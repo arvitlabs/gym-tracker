@@ -526,6 +526,11 @@ test('Workout timer pauses away from its screen and resumes the saved active tim
   page,
 }) => {
   await openToday(page, () => ({ json: { success: true, data: week } }));
+  await expect(
+    page.getByRole('button', { name: 'Start workout' }),
+  ).toBeEnabled();
+  // Only runFor moves the clock, so a slow machine cannot add seconds.
+  await page.clock.pauseAt(new Date('2027-01-04T12:10:00Z'));
   await page.getByRole('button', { name: 'Start workout' }).click();
   await expect(page).toHaveURL(/\/workout$/);
   const workoutId = (await savedDraft(page)).id;
@@ -811,7 +816,9 @@ test('clearing a logged set makes it incomplete again', async ({ page }) => {
   const reps = page.getByRole('spinbutton', { name: 'Set 1 reps' });
   await expect(page.getByRole('button', { name: 'Unlog set 1' })).toBeVisible();
   await reps.fill('');
-  await expect(page.getByRole('button', { name: 'Log set 1' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Log set 1', exact: true }),
+  ).toBeVisible();
   const exercise = (await savedDraft(page)).sections[1].items[0];
   expect(exercise.sets[0].doneAt).toBeNull();
   expect(exercise.doneAt).toBeNull();
