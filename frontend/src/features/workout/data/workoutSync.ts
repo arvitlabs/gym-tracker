@@ -58,7 +58,7 @@ let uploading: string | null = null;
 export const isUploading = (workoutId: string) => uploading === workoutId;
 
 async function upload(userId: string) {
-  const result = { synced: 0, failed: 0 };
+  const result = { synced: 0, failed: 0, interrupted: false };
   await removeOldWorkouts(userId);
   if (!navigator.onLine) return result;
   try {
@@ -82,8 +82,10 @@ async function upload(userId: string) {
         if (
           !(error instanceof AccountApiError) ||
           !rejected.includes(error.status)
-        )
+        ) {
+          result.interrupted = true;
           break;
+        }
         await setSyncState(userId, workout.id, {
           syncStatus: 'FAILED',
           syncError: rejection(error.message),
@@ -104,8 +106,14 @@ const running = new Map<string, ReturnType<typeof upload>>();
 
 export function syncWorkouts(userId: string): ReturnType<typeof upload> {
   const current = running.get(userId);
-  // Only the caller that started the run reports its outcome.
-  if (current) return current.then(() => ({ synced: 0, failed: 0 }));
+  // A reconnect during a failing run would otherwise wait for the next trigger.
+  // Only the caller that started a run reports its outcome.
+  if (current)
+    return current.then(({ interrupted }) =>
+      interrupted
+        ? syncWorkouts(userId)
+        : { synced: 0, failed: 0, interrupted },
+    );
   const request = upload(userId).finally(() => running.delete(userId));
   running.set(userId, request);
   return request;

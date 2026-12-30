@@ -815,6 +815,29 @@ test('server trouble keeps a workout queued, and confirmed copies expire after 3
   await expect.poll(() => completedWorkouts(page)).toHaveLength(0);
 });
 
+test('reconnecting while an upload is failing tries again at once', async ({
+  page,
+}) => {
+  await openToday(page, () => ({ json: { success: true, data: week } }));
+  let fail;
+  let uploads = 0;
+  await page.route('**/api/workouts', async (route) => {
+    uploads++;
+    if (uploads > 1)
+      return route.fulfill({ json: { success: true, data: {} } });
+    await new Promise((resolve) => (fail = resolve));
+    return route.fulfill({ status: 503, json: { success: false } });
+  });
+  await finishFirstSet(page);
+  await expect(page.getByText('Uploading…')).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  fail();
+  await expect(
+    page.getByText('Saved to your account.', { exact: true }),
+  ).toBeVisible();
+  expect(uploads).toBe(2);
+});
+
 test('clearing a logged set makes it incomplete again', async ({ page }) => {
   await openToday(page, () => ({ json: { success: true, data: week } }));
   await page.getByRole('button', { name: 'Start workout' }).click();
