@@ -120,6 +120,18 @@ async function logWorkout(page, beforeFinish = async () => {}) {
   return { id: draft.id, exercise };
 }
 
+// A page that opens while offline can send a request before the browser applies
+// offline mode. The server would then replace a session the page never receives.
+const block = (route) => route.abort('internetdisconnected');
+async function goOffline(context) {
+  await context.route('**/api/**', block);
+  await context.setOffline(true);
+}
+async function goOnline(context) {
+  await context.unroute('**/api/**', block);
+  await context.setOffline(false);
+}
+
 async function openDownloaded(page, account) {
   // A recent Monday always has a workout in the published plan.
   const monday = new Date();
@@ -154,7 +166,7 @@ test('an offline workout survives reopening and a lost reply, then exists once',
   });
   const account = await createAccount(request);
   await openDownloaded(page, account);
-  await context.setOffline(true);
+  await goOffline(context);
   await page.reload();
   const { id, exercise } = await logWorkout(page, async (logged) => {
     await page.reload();
@@ -206,9 +218,10 @@ test('an offline workout survives reopening and a lost reply, then exists once',
   await context.route('**/api/workouts', async (route) => {
     lost++;
     await route.fetch();
-    await route.abort();
+    // The reload below can end a retry that is still waiting here.
+    await route.abort().catch(() => undefined);
   });
-  await context.setOffline(false);
+  await goOnline(context);
   await expect.poll(() => uploaded(account)).toHaveLength(1);
   await expect(page.getByText('Waiting to upload.')).toBeVisible();
   expect(lost).toBeGreaterThan(0);
@@ -270,7 +283,7 @@ test('an expired login and another account leave the queue with its owner', asyn
     requests.map((request, index) => createAccount(request, 70 + index)),
   );
   await openDownloaded(page, owner);
-  await context.setOffline(true);
+  await goOffline(context);
   const { id } = await logWorkout(page);
   await db.query(
     'UPDATE "RefreshToken" SET "revokedAt" = now() WHERE "userId" = $1',
@@ -280,7 +293,7 @@ test('an expired login and another account leave the queue with its owner', asyn
     owner.id,
     randomUUID(),
   ]);
-  await context.setOffline(false);
+  await goOnline(context);
   await expect(page).toHaveURL(/\/log-in$/);
   expect(await phoneRows(page, 'completed')).toHaveLength(1);
 
@@ -330,7 +343,7 @@ test('an offline workout counts once in progress before and after it uploads', a
   });
   const account = await createAccount(request);
   await openDownloaded(page, account);
-  await context.setOffline(true);
+  await goOffline(context);
   await page.getByRole('button', { name: 'Start workout' }).click();
   await expect(page).toHaveURL(/\/workout$/);
   const [{ draft }] = await phoneRows(page, 'drafts');
@@ -369,7 +382,7 @@ test('an offline workout counts once in progress before and after it uploads', a
   const ring = card.getByRole('img', { name: '1 of 5 workout days this week' });
   await expect(ring).toBeVisible();
   await expect(card).toContainText('Counting the workouts on this phone');
-  await context.setOffline(false);
+  await goOnline(context);
   await expect.poll(() => uploaded(account)).toHaveLength(1);
   await expect(page.getByText(/Waiting to upload/)).toHaveCount(0);
   await expect(ring).toBeVisible();
