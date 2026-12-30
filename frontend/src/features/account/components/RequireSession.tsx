@@ -64,7 +64,7 @@ export default function RequireSession({
     pathname !== '/plan' &&
     pathname !== '/profile' &&
     pathname !== '/home' &&
-    pathname !== '/progress' &&
+    !/^\/progress(?:\/workouts\/[^/]+)?$/.test(pathname) &&
     pathname !== '/workout' &&
     !pathname.startsWith('/workout/complete/') &&
     !/^\/plan\/exercises\/[^/]+(?:\/progression)?$/.test(pathname)
