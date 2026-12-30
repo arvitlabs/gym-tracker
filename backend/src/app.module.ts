@@ -1,6 +1,7 @@
 import { FirstPlanController } from './features/onboarding/first-plan.controller';
 import { FirstPlanRepository } from './features/onboarding/persistence/first-plan.repository';
 import { AccountModule } from './features/account/account.module';
+import { WorkoutModule } from './features/workout/workout.module';
 import { PlanModule } from './features/plan/plan.module';
 import { DatabaseModule } from './infrastructure/database/database.module';
 import { Module } from '@nestjs/common';
@@ -12,6 +13,7 @@ import { HealthController } from './health.controller';
     ConfigModule.forRoot({ isGlobal: true }),
     DatabaseModule,
     AccountModule,
+    WorkoutModule,
     PlanModule,
   ],
   providers: [FirstPlanRepository],

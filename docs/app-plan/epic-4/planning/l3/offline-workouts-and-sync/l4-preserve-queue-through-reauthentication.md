@@ -6,7 +6,7 @@
 
 **Board issue type** Task
 
-**Status** Todo
+**Status** Done
 
 **Iteration** Sprint 3 (December 17–30, 2026)
 
@@ -29,6 +29,8 @@
 ## Verification
 
 Verify the criteria through normal app/API entry points. Add acceptance and relevant risk checks with implementation. For UI work, match the current prototype and accepted updates, reuse shared controls and typography, and inspect 320px, 390px, and desktop widths. Decision tasks produce an accepted decision record.
+
+Browser checks with two real accounts cover an expired login with a queued workout, a second account that uploads nothing, and one upload after the original account returns. Signing out with an unfinished or unsynced workout asks first.
 
 [Current spec](../../../../epic-1/Gym-Tracker-Spec-v3.md) · [Current decisions](../../../../epic-3/epic-3-decisions.md) · [Risk review](../../../../epic-3/epic-3-risk-review.md) · [Prototype change checklist](../../../../epic-2/prototype/v3-update-checklist.md)
 

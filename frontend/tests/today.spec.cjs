@@ -21,6 +21,9 @@ async function openToday(page, reply) {
   await page.route('**/api/plans/active/week?schedule=true', (route) =>
     route.fulfill(reply()),
   );
+  await page.route('**/api/workouts', (route) =>
+    route.fulfill({ json: { success: true, data: {} } }),
+  );
   await page.goto('/home');
 }
 
@@ -413,10 +416,15 @@ test('logs actual sets and completion-only movements in the phone draft', async 
   expect(saved.sections[1].items[1].sets[0].actualWeightKg).toBeNull();
 });
 
-test('Finish confirms partial activity and shows the saved-on-phone summary', async ({
+test('Finish confirms partial activity and uploads the saved summary once', async ({
   page,
 }) => {
   await openToday(page, () => ({ json: { success: true, data: week } }));
+  const uploads = [];
+  await page.route('**/api/workouts', (route) => {
+    uploads.push(route.request().postDataJSON());
+    return route.fulfill({ json: { success: true, data: {} } });
+  });
   await page.getByRole('button', { name: 'Start workout' }).click();
   await expect(
     page.getByRole('button', { name: 'Finish workout' }),
@@ -450,14 +458,17 @@ test('Finish confirms partial activity and shows the saved-on-phone summary', as
   await expect(page.getByText('Pectorals')).toBeVisible();
   await expect(page.getByText('Front delts')).toHaveCount(0);
   await expect(
-    page.getByText('Server upload is not available yet.', { exact: false }),
+    page.getByText('Saved to your account.', { exact: true }),
   ).toBeVisible();
+  expect(uploads).toHaveLength(1);
+  expect(uploads[0]).not.toHaveProperty('userId');
+  expect(uploads[0].exercises).toHaveLength(2);
   expect(await savedDraft(page)).toBeUndefined();
   const completed = await completedWorkouts(page);
   expect(completed).toHaveLength(1);
   expect(completed[0].workout.id).toBe(active.id);
   expect(completed[0].workout.endedAt).toBeTruthy();
-  expect(completed[0].workout.syncStatus).toBe('PENDING');
+  expect(completed[0].workout.syncStatus).toBe('SYNCED');
   expect(completed[0].workout.sections[1].items[0].sets[0]).toMatchObject({
     targetReps: 10,
     targetWeightKg: '12.5',
@@ -719,6 +730,236 @@ test('Today separates missing plan from failed read and offers retry', async ({
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText('You have no active plan yet.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Set up a plan' })).toBeVisible();
+});
+
+async function finishFirstSet(page) {
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await page.getByRole('button', { name: 'Log set 1' }).click();
+  await expect(page.getByRole('button', { name: 'Unlog set 1' })).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Finish workout' }).click();
+  await page.getByRole('button', { name: 'Finish anyway' }).click();
+  await expect(page).toHaveURL(/\/workout\/complete\//);
+}
+
+test('a rejected upload stays on the phone and retries only when asked', async ({
+  page,
+}) => {
+  await openToday(page, () => ({ json: { success: true, data: week } }));
+  let uploads = 0;
+  let accept = false;
+  let rejection = { status: 409, message: 'Already saved.' };
+  await page.route('**/api/workouts', (route) => {
+    uploads++;
+    return accept
+      ? route.fulfill({ json: { success: true, data: {} } })
+      : route.fulfill({
+          status: rejection.status,
+          json: { success: false, error: { message: rejection.message } },
+        });
+  });
+  await finishFirstSet(page);
+  await expect(page.getByText(/not uploaded\. Already saved\./)).toBeVisible();
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  await page.getByRole('link', { name: 'Done' }).click();
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.getByRole('link', { name: /Upload failed/ }).click();
+  expect(uploads).toBe(1);
+  // Field-level validation text never reaches the user.
+  rejection = { status: 400, message: 'exercises.0.id must be a UUID' };
+  await page.getByRole('button', { name: 'Try upload again' }).click();
+  await expect(page.getByText(/could not read this workout/)).toBeVisible();
+  await expect(page.getByText(/must be a UUID/)).toHaveCount(0);
+  accept = true;
+  await page.getByRole('button', { name: 'Try upload again' }).click();
+  await expect(
+    page.getByText('Saved to your account.', { exact: true }),
+  ).toBeVisible();
+  expect(uploads).toBe(3);
+});
+
+test('server trouble keeps a workout queued, and confirmed copies expire after 30 days', async ({
+  page,
+}) => {
+  await openToday(page, () => ({ json: { success: true, data: week } }));
+  let status = 503;
+  await page.route('**/api/workouts', (route) =>
+    route.fulfill({
+      status,
+      json: { success: status === 200, data: {}, error: null },
+    }),
+  );
+  await finishFirstSet(page);
+  await expect(page.getByText('Waiting to upload.')).toBeVisible();
+  await page.clock.setFixedTime(new Date('2027-03-04T12:00:00Z'));
+  await page.reload();
+  await expect(page.getByText('Waiting to upload.')).toBeVisible();
+  status = 200;
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(
+    page.getByText('Saved to your account.', { exact: true }),
+  ).toBeVisible();
+  await page.clock.setFixedTime(new Date('2027-04-02T12:00:00Z'));
+  await page.reload();
+  await expect(
+    page.getByText('Saved to your account.', { exact: true }),
+  ).toBeVisible();
+  await page.clock.setFixedTime(new Date('2027-04-04T12:00:00Z'));
+  await page.goto('/home');
+  await expect.poll(() => completedWorkouts(page)).toHaveLength(0);
+});
+
+test('reconnecting while an upload is failing tries again at once', async ({
+  page,
+}) => {
+  await openToday(page, () => ({ json: { success: true, data: week } }));
+  let fail;
+  let uploads = 0;
+  await page.route('**/api/workouts', async (route) => {
+    uploads++;
+    if (uploads > 1)
+      return route.fulfill({ json: { success: true, data: {} } });
+    await new Promise((resolve) => (fail = resolve));
+    return route.fulfill({ status: 503, json: { success: false } });
+  });
+  await finishFirstSet(page);
+  await expect(page.getByText('Uploading…')).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  fail();
+  await expect(
+    page.getByText('Saved to your account.', { exact: true }),
+  ).toBeVisible();
+  expect(uploads).toBe(2);
+});
+
+test('clearing a logged set makes it incomplete again', async ({ page }) => {
+  await openToday(page, () => ({ json: { success: true, data: week } }));
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await page.getByRole('button', { name: 'Log set 1' }).click();
+  const reps = page.getByRole('spinbutton', { name: 'Set 1 reps' });
+  await expect(page.getByRole('button', { name: 'Unlog set 1' })).toBeVisible();
+  await reps.fill('');
+  await expect(
+    page.getByRole('button', { name: 'Log set 1', exact: true }),
+  ).toBeVisible();
+  const exercise = (await savedDraft(page)).sections[1].items[0];
+  expect(exercise.sets[0].doneAt).toBeNull();
+  expect(exercise.doneAt).toBeNull();
+  await reps.fill('1001');
+  await expect(page.getByText('Enter 1000 reps or fewer.')).toBeVisible();
+});
+
+test('an unfinished workout stays open on later days and sign-out asks first', async ({
+  page,
+}) => {
+  let plan = week;
+  await openToday(page, () => ({ json: { success: true, data: plan } }));
+  await expect(page.getByText(/Started/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await expect(page).toHaveURL(/\/workout$/);
+  const { id } = await savedDraft(page);
+  // The plan was also reset meanwhile.
+  plan = { ...week, planId: '00000000-0000-4000-8000-0000000000ff' };
+  await page.clock.setFixedTime(new Date('2027-01-06T12:00:00Z'));
+  await page.goto('/home');
+  await expect(page.getByText('Resume workout')).toBeVisible();
+  await expect(page.getByText(/Started Monday, Jan(uary)? 4/)).toBeVisible();
+  expect((await savedDraft(page)).id).toBe(id);
+  await page.getByRole('link', { name: 'Profile', exact: true }).click();
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  const dialog = page.getByRole('dialog', {
+    name: 'Sign out with unsaved workouts?',
+  });
+  await expect(dialog.getByText(/an unfinished workout/)).toBeVisible();
+  await dialog.getByRole('button', { name: 'Stay signed in' }).click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await dialog.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/\/log-in$/);
+  expect((await savedDraft(page)).id).toBe(id);
+});
+
+test('a failed phone save keeps the workout open instead of claiming it is done', async ({
+  page,
+}) => {
+  await openToday(page, () => ({ json: { success: true, data: week } }));
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await page.getByRole('button', { name: 'Log set 1' }).click();
+  await expect(page.getByRole('button', { name: 'Unlog set 1' })).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.evaluate(() => {
+    const { put } = window.IDBObjectStore.prototype;
+    window.IDBObjectStore.prototype.put = function (...args) {
+      if (window.storageWorks) return put.apply(this, args);
+      throw new window.DOMException('Full', 'QuotaExceededError');
+    };
+  });
+  await page.getByRole('button', { name: 'Finish workout' }).click();
+  await page.getByRole('button', { name: 'Finish anyway' }).click();
+  await expect(
+    page.getByText(/Could not save the completed workout/),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/workout$/);
+  expect(await completedWorkouts(page)).toHaveLength(0);
+  expect(
+    (await savedDraft(page)).sections[1].items[0].sets[0].doneAt,
+  ).not.toBeNull();
+  await page.evaluate(() => (window.storageWorks = true));
+  await page.getByRole('button', { name: 'Finish workout' }).click();
+  await page.getByRole('button', { name: 'Finish anyway' }).click();
+  await expect(page).toHaveURL(/\/workout\/complete\//);
+});
+
+test('offline without a downloaded plan explains that a connection is needed', async ({
+  page,
+  context,
+}) => {
+  await openToday(page, () => ({ status: 503, json: { success: false } }));
+  await expect(page.getByText(/Could not load today/)).toBeVisible();
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByText(/Connect to the internet once/)).toBeVisible();
+});
+
+test('workout controls are tappable and show keyboard focus on a small phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await openToday(page, () => ({ json: { success: true, data: week } }));
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await expect(page.getByRole('button', { name: 'Log set 1' })).toBeVisible();
+  const problems = [];
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(200);
+    const control = await page.evaluate(() => {
+      const element = document.activeElement;
+      if (!element || element === document.body) return null;
+      const style = window.getComputedStyle(element);
+      const { width, height } = element.getBoundingClientRect();
+      return {
+        name: element.getAttribute('aria-label') ?? element.textContent,
+        width,
+        height,
+        focus:
+          (style.outlineStyle !== 'none' && style.outlineWidth !== '0px') ||
+          style.boxShadow !== 'none',
+      };
+    });
+    if (
+      control &&
+      (!control.focus || control.width < 40 || control.height < 40)
+    )
+      problems.push(control);
+  }
+  expect(problems).toEqual([]);
 });
 
 test('the way back to a workout survives nested screens and an offline finish', async ({

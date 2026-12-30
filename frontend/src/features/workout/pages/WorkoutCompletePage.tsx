@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router';
-import { Check, Dumbbell } from 'lucide-react';
+import { Dumbbell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Account } from '../../account/data/session';
 import { completedWorkout } from '../data/activeWorkout';
+import SyncStatus from '../components/SyncStatus';
 import { workoutSummary } from '../data/workoutSummary';
 import type { CompletedWorkout } from '../data/workoutDraft';
 
@@ -15,15 +16,19 @@ export default function WorkoutCompletePage() {
   useEffect(() => {
     let mounted = true;
     if (!workoutId) return;
-    completedWorkout(userId, workoutId)
-      .then((value) => {
-        if (mounted) setWorkout(value);
-      })
-      .catch(() => {
-        if (mounted) setWorkout(null);
-      });
+    const read = () =>
+      void completedWorkout(userId, workoutId)
+        .then((value) => {
+          if (mounted) setWorkout(value);
+        })
+        .catch(() => {
+          if (mounted) setWorkout(null);
+        });
+    read();
+    window.addEventListener('gym-workout-updated', read);
     return () => {
       mounted = false;
+      window.removeEventListener('gym-workout-updated', read);
     };
   }, [userId, workoutId]);
 
@@ -115,16 +120,7 @@ export default function WorkoutCompletePage() {
               </div>
             ))}
           </div>
-          <p
-            role="status"
-            className="flex items-start gap-2 rounded-xl border border-workout-border bg-panel-workout p-4 text-body text-workout-muted"
-          >
-            <Check
-              className="mt-1 size-5 shrink-0 text-workout-accent"
-              aria-hidden
-            />{' '}
-            Saved on this phone. Server upload is not available yet.
-          </p>
+          <SyncStatus userId={userId} workout={workout} />
         </div>
         <Button
           asChild

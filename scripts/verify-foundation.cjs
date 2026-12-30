@@ -43,6 +43,8 @@ async function main() {
         env: { ...env, DATABASE_URL: original },
       },
     );
+    // Needs the template that the first-plan test publishes.
+    run('node', ['--test', 'backend/test/workout-upload.test.cjs'], { env });
     run('node_modules/.bin/playwright', ['test'], { env });
   } finally {
     if (created) await admin.query(`DROP DATABASE "${name}"`);

@@ -1,5 +1,6 @@
 import ExerciseDetailsPage from './features/plan/pages/ExerciseDetailsPage';
 import ExerciseProgressionPage from './features/plan/pages/ExerciseProgressionPage';
+import WorkoutSync from './features/workout/components/WorkoutSync';
 import WeekSync from './features/plan/components/WeekSync';
 import AppLayout from './components/layout/AppLayout';
 import AccountSummary from './features/account/pages/AccountSummary';
@@ -141,45 +142,50 @@ export const router = createBrowserRouter([
   {
     element: <RequireSession key="app" mode="active" />,
     children: [
-      { path: '/workout', element: <WorkoutPage /> },
       {
-        path: '/workout/complete/:workoutId',
-        element: <WorkoutCompletePage />,
-      },
-      {
-        element: (
-          <AppLayout>
-            <WeekSync />
-          </AppLayout>
-        ),
+        element: <WorkoutSync />,
         children: [
+          { path: '/workout', element: <WorkoutPage /> },
           {
-            path: '/home',
-            element: <TodayPage />,
-            handle: { title: 'Today' },
-          },
-          { path: '/plan', element: <WeekPage /> },
-          {
-            path: '/plan/exercises/:itemId',
-            element: <ExerciseDetailsPage />,
-            handle: {
-              title: 'Exercise details',
-              backTo: '/plan',
-              workoutBackTo: '/workout',
-            },
+            path: '/workout/complete/:workoutId',
+            element: <WorkoutCompletePage />,
           },
           {
-            path: '/plan/exercises/:itemId/progression',
-            element: <ExerciseProgressionPage />,
-            handle: {
-              title: 'Exercise progression',
-              backTo: '/plan/exercises/:itemId',
-            },
-          },
-          {
-            path: '/profile',
-            element: <AccountSummary />,
-            handle: { title: 'Profile' },
+            element: (
+              <AppLayout>
+                <WeekSync />
+              </AppLayout>
+            ),
+            children: [
+              {
+                path: '/home',
+                element: <TodayPage />,
+                handle: { title: 'Today' },
+              },
+              { path: '/plan', element: <WeekPage /> },
+              {
+                path: '/plan/exercises/:itemId',
+                element: <ExerciseDetailsPage />,
+                handle: {
+                  title: 'Exercise details',
+                  backTo: '/plan',
+                  workoutBackTo: '/workout',
+                },
+              },
+              {
+                path: '/plan/exercises/:itemId/progression',
+                element: <ExerciseProgressionPage />,
+                handle: {
+                  title: 'Exercise progression',
+                  backTo: '/plan/exercises/:itemId',
+                },
+              },
+              {
+                path: '/profile',
+                element: <AccountSummary />,
+                handle: { title: 'Profile' },
+              },
+            ],
           },
         ],
       },

@@ -15,6 +15,7 @@ Before changing code, use the central AI rules in `/Users/alluririshivarma/Docum
 - **Choices made against the shared AI rules:** `docs/ai-rule-decisions.md`. Record new ones there.
 - **Spec and data model:** `docs/app-plan/epic-1/Gym-Tracker-Spec-v3.md` and `docs/app-plan/epic-3/data/model/v1-2026-12-07/`. The decision log wins where they differ.
 - **Tasks:** `docs/app-plan/epic-4/planning/l3/<epic>/`, one `l3-` overview and one `l4-` file per task.
+- **Known gaps:** `docs/app-plan/epic-4/planning/follow-ups.md` lists open decisions and work left out so far.
 - **Prototype:** `docs/app-plan/epic-2/prototype/phase1-prototype.html`, with `v3-update-checklist.md` listing where it is out of date. Its streaks, sample exercises and summary values are placeholders.
 - Files under `outdated/` and `archive/` are history.
 

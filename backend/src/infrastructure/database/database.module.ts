@@ -9,6 +9,8 @@ export class DatabaseService extends PrismaClient implements OnModuleDestroy {
       adapter: new PrismaPg({
         connectionString: process.env.DATABASE_URL,
         connectionTimeoutMillis: 3000,
+        // The adapter sends timestamps without a zone, so the session must use UTC.
+        options: '-c TimeZone=UTC',
       }),
     });
   }

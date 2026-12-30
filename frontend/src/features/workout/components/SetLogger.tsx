@@ -1,9 +1,10 @@
 import { Check, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import type {
-  WorkoutExerciseDraft,
-  WorkoutSetDraft,
+import {
+  maxSets,
+  type WorkoutExerciseDraft,
+  type WorkoutSetDraft,
 } from '../data/workoutDraft';
 
 export type SetInputs = { reps: string; weight: string };
@@ -143,7 +144,7 @@ export default function SetLogger({
       })}
       <Button
         variant="outline"
-        disabled={saving}
+        disabled={saving || exercise.sets.length >= maxSets}
         onClick={onAdd}
         className="min-h-11 w-full rounded-xl border-dashed border-workout-border-strong bg-transparent text-body text-workout-muted hover:bg-panel-workout hover:text-workout-text"
       >

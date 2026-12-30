@@ -527,7 +527,8 @@ model WorkoutExercise {
   sourcePlanItemId String?        @db.Uuid
   sourcePlanItem   PlanItem?      @relation(fields: [sourcePlanItemId], references: [id], onDelete: Restrict)
   nameSnapshot    String
-  muscleSnapshot  String[]
+  // Role, muscle and part for each target when the workout started.
+  muscleSnapshot  Json
   sectionName     String
   sectionPosition Int
   position        Int

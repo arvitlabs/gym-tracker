@@ -50,3 +50,9 @@ The [contract draft](workout-session-contract.md) reconciles GT-03 with the work
 ## GT-06.03 — Active workout draft
 
 The user chose phone-local unfinished workouts, completed-only uploads, and no automatic abandonment. A second Start resumes the existing account-owned draft. Online Start saves a missing default progression target; offline Start keeps an ID-free target snapshot for later credit resolution. GT-07.01 still owns the completed upload and retry contract.
+
+## GT-07.01 — Offline session and sync lifecycle — December 30, 2026
+
+The user chose three rules. Logging every target set earns session credit, whatever the actual reps or weight. The phone keeps a confirmed workout for 30 days after the server accepts it. Signing out with an unfinished or unsynced workout asks for confirmation first.
+
+The [workout session contract](workout-session-contract.md#upload-and-sync-lifecycle--gt-0701) records the upload payload, acknowledgment, conflicts, retries and acceptance examples. Earlier choices still apply: unfinished workouts stay on the phone, only finished workouts upload, and nothing closes automatically.

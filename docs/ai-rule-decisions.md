@@ -13,7 +13,7 @@ The central React feature-boundary rule recommends grouping related screens, con
 
 Gym Tracker's login response distinguishes an unknown account from an incorrect password, as requested for the sign-in UI. This reveals whether a phone number has an account and is a project-specific security decision to revisit before release. Development recovery uses the fixed code and is disabled outside development. A successful reset changes the security stamp and revokes refresh tokens in one transaction. The SMS verification task remains paused.
 
-On offline sign-out, Gym Tracker immediately clears its in-memory access token and records a local sign-out marker to prevent automatic refresh after reload. The HttpOnly refresh cookie can only be cleared by the server response, so an unreachable server leaves revocation unconfirmed. A successful later sign-in replaces the cookie and clears the marker. The unsynced-workout warning depends on the future account-scoped queue.
+On offline sign-out, Gym Tracker immediately clears its in-memory access token and records a local sign-out marker to prevent automatic refresh after reload. The HttpOnly refresh cookie can only be cleared by the server response, so an unreachable server leaves revocation unconfirmed. A successful later sign-in replaces the cookie and clears the marker. Signing out with an unfinished or unsynced workout asks for confirmation; those workouts stay on the phone, hidden until the same account returns.
 
 ## Custom error ownership
 

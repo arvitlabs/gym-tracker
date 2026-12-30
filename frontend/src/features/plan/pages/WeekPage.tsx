@@ -131,7 +131,9 @@ export default function WeekPage() {
             ? 'We couldn’t confirm your move. Retry to check and save it once.'
             : days
               ? 'Could not refresh your schedule. Moving days is paused until you reload.'
-              : 'Could not load your week.'}
+              : navigator.onLine
+                ? 'Could not load your week.'
+                : 'Your plan isn’t on this phone yet. Connect to the internet once to download it.'}
           <Button className="min-h-11" onClick={retry}>
             Retry
           </Button>
