@@ -113,6 +113,7 @@ export class ActivePlanService {
             : null;
           return {
             id: item.id,
+            targetId: selectedTarget?.id ?? null,
             exercise: {
               id: exercise.id,
               name: exercise.name,
@@ -138,6 +139,7 @@ export class ActivePlanService {
                 : item.dose,
             stage: stage
               ? {
+                  id: stage.id,
                   position: stage.position,
                   restSec: stage.restSec,
                   effort: stage.effortNote,
@@ -156,6 +158,11 @@ export class ActivePlanService {
         sections,
       };
     });
-    return { planId: plan.id, version: plan.version, days };
+    return {
+      planId: plan.id,
+      version: plan.version,
+      location: plan.template.location,
+      days,
+    };
   }
 }

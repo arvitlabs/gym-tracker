@@ -1,17 +1,11 @@
 import type { ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import type { WorkoutDay } from '../data/week';
+import { sectionInfo, type WorkoutDay } from '../data/week';
 import ExerciseRow from './ExerciseRow';
 import DayHandle from './DayHandle';
 import { useState } from 'react';
 import { ChoiceDialog } from '@/components/ui/choice-dialog';
-
-const sections: Record<string, { title: string; color: string }> = {
-  WARMUP: { title: 'Warm-up', color: 'text-workout-warmup' },
-  MAIN: { title: 'Main', color: 'text-workout-accent' },
-  COOLDOWN: { title: 'Stretch', color: 'text-workout-cooldown' },
-};
 
 type Props = {
   handle: ReactNode;
@@ -115,17 +109,15 @@ export default function DayRow({
               Use this workout today
             </Button>
             {day.sections.map((section) => {
-              const style = sections[section.name];
+              const { title, color } = sectionInfo(section.name);
               return (
                 <section key={section.name}>
                   <h2
-                    className={
-                      'mb-1.5 flex items-center gap-2 px-1 text-caption font-bold uppercase tracking-wider ' +
-                      style.color
-                    }
+                    className="mb-1.5 flex items-center gap-2 px-1 text-caption font-bold uppercase tracking-wider"
+                    style={{ color }}
                   >
                     <span className="h-3.5 w-1 rounded-sm bg-current" />
-                    {style.title}
+                    {title}
                   </h2>
                   <ul className="grid gap-1">
                     {section.items.map((item) =>

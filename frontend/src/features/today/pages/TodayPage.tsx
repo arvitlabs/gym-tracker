@@ -1,0 +1,333 @@
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useNavigate, useOutletContext } from 'react-router';
+import {
+  CalendarDays,
+  ChevronRight,
+  Dumbbell,
+  MapPin,
+  Play,
+  Footprints,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import type { Account } from '../../account/data/session';
+import { useWeekSchedule } from '../../plan/data/useWeekSchedule';
+import { target, weekdays, type Movement } from '../../plan/data/week';
+import { activeWorkout, startWorkout } from '../../workout/data/activeWorkout';
+import {
+  currentWorkoutExercise,
+  type WorkoutDraft,
+} from '../../workout/data/workoutDraft';
+
+function today() {
+  return new Date();
+}
+
+export default function TodayPage() {
+  const { userId, name } = useOutletContext<Account>();
+  const navigate = useNavigate();
+  const { days, state, retry, offline, queued } = useWeekSchedule(userId);
+  const [now, setNow] = useState(today);
+  const [draft, setDraft] = useState<WorkoutDraft | null | undefined>();
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState('');
+
+  useEffect(() => {
+    let mounted = true;
+    const read = () => {
+      void activeWorkout(userId)
+        .then((value) => {
+          if (mounted) setDraft(value);
+        })
+        .catch(() => {
+          if (mounted) setStartError('Could not check your saved workout.');
+        });
+    };
+    read();
+    window.addEventListener('gym-workout-updated', read);
+    return () => {
+      mounted = false;
+      window.removeEventListener('gym-workout-updated', read);
+    };
+  }, [userId]);
+
+  async function begin(dayId: string, weekday: string) {
+    if (starting) return;
+    if (draft) return navigate('/workout');
+    setStarting(true);
+    setStartError('');
+    try {
+      await startWorkout(userId, dayId, weekday);
+      navigate('/workout');
+    } catch (error) {
+      setStartError(
+        error instanceof Error
+          ? error.message
+          : 'Could not start your workout. Try again.',
+      );
+      retry();
+    } finally {
+      setStarting(false);
+    }
+  }
+
+  useEffect(() => {
+    const update = () => setNow(today());
+    const nextMidnight = new Date(now);
+    nextMidnight.setHours(24, 0, 0, 0);
+    const timer = window.setTimeout(
+      update,
+      nextMidnight.getTime() - Date.now() + 50,
+    );
+    window.addEventListener('focus', update);
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('focus', update);
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, [now.toDateString()]);
+
+  if (state === 'signed-out') return <Navigate to="/log-in" replace />;
+
+  const weekday = weekdays[(now.getDay() + 6) % 7];
+  const scheduled = days?.find((day) => day.weekday === weekday.toUpperCase());
+  const tomorrow = days?.find(
+    (day) => day.weekday === weekdays[now.getDay() % 7].toUpperCase(),
+  );
+  const firstPlanned =
+    scheduled?.sections
+      .find((section) => section.name === 'MAIN')
+      ?.items.find((item): item is Movement => 'exercise' in item) ??
+    scheduled?.sections
+      .flatMap((section) => section.items)
+      .find((item): item is Movement => 'exercise' in item);
+  const number =
+    weekdays
+      .filter((name) => days?.some((day) => day.weekday === name.toUpperCase()))
+      .indexOf(weekday) + 1;
+  const current = draft ? currentWorkoutExercise(draft) : null;
+  const focus = draft?.focus ?? scheduled?.focus;
+  const count = draft
+    ? (draft.sections
+        .find((section) => section.name === 'MAIN')
+        ?.items.filter((item) => 'sourcePlanItemId' in item).length ?? 0)
+    : (scheduled?.sections
+        .find((section) => section.name === 'MAIN')
+        ?.items.filter((item) => 'exercise' in item).length ?? 0);
+  const previewName = current?.nameSnapshot ?? firstPlanned?.exercise.name;
+  const previewTarget = current
+    ? target(current.targetSnapshot)
+    : target(firstPlanned?.dose ?? null);
+
+  return (
+    <main className="mx-auto max-w-lg space-y-5 px-5 pt-5 pb-10">
+      <div>
+        <p className="text-label font-semibold tracking-wider text-workout-accent uppercase">
+          {new Intl.DateTimeFormat(undefined, {
+            weekday: 'long',
+            month: 'short',
+            day: 'numeric',
+          }).format(now)}
+        </p>
+        <h2 className="mt-1 font-display text-week-title font-bold uppercase">
+          Hey, {name}
+        </h2>
+        <p className="mt-2 text-body text-workout-muted">
+          {draft
+            ? 'Pick up where you left off.'
+            : !days
+              ? 'Checking your plan for today…'
+              : scheduled
+                ? 'Your workout for today is ready.'
+                : 'Make time to recover today.'}
+        </p>
+      </div>
+
+      {(offline || queued > 0) && days && (
+        <p
+          role="status"
+          className="rounded-xl border border-workout-border bg-panel-workout p-3 text-body"
+        >
+          {offline
+            ? 'Showing your saved plan offline.'
+            : 'Schedule changes are syncing.'}
+        </p>
+      )}
+      {startError && (
+        <p role="alert" className="text-body text-red-300">
+          {startError}
+        </p>
+      )}
+      {(state === 'loading' || state === 'refreshing') && !days && (
+        <p role="status" className="text-body">
+          Loading today’s plan…
+        </p>
+      )}
+      {(state === 'retry-read' || state === 'retry-write') && (
+        <div
+          role="alert"
+          className="grid gap-3 rounded-2xl border border-workout-border bg-panel-workout p-4 text-body"
+        >
+          <p>
+            {days
+              ? 'Could not refresh today’s plan.'
+              : 'Could not load today’s plan.'}
+          </p>
+          <Button className="min-h-12" onClick={retry}>
+            Try again
+          </Button>
+        </div>
+      )}
+      {state === 'empty' && !draft && (
+        <div className="grid gap-3 rounded-2xl border border-workout-border bg-panel-workout p-5 text-body">
+          <p>You have no active plan yet.</p>
+          <Button
+            asChild
+            className="min-h-12 bg-workout-accent text-workout-on-accent"
+          >
+            <Link to="/onboarding">Set up a plan</Link>
+          </Button>
+        </div>
+      )}
+
+      {(draft || (days && state !== 'empty')) &&
+        (focus ? (
+          <section
+            aria-labelledby="today-focus"
+            className="overflow-hidden rounded-2xl border border-workout-border bg-panel-workout"
+          >
+            <div className="p-4 sm:p-5">
+              <p className="text-label font-bold tracking-wider text-workout-accent uppercase">
+                {draft
+                  ? 'Workout in progress'
+                  : `Today · Day ${number} of ${days?.length}`}
+              </p>
+              <h3
+                id="today-focus"
+                className="mt-1 font-display text-week-title font-bold uppercase"
+              >
+                {focus}
+              </h3>
+              <p className="mt-1 text-body text-workout-muted">
+                {count} main {count === 1 ? 'exercise' : 'exercises'} · Gym
+              </p>
+            </div>
+            <div className="border-t border-workout-border px-4 py-3 sm:px-5">
+              <div className="flex items-center gap-2 text-body font-semibold">
+                <MapPin className="size-5 text-workout-accent" aria-hidden />{' '}
+                Gym workout
+              </div>
+              <p className="mt-1 text-body text-workout-muted">
+                Home workouts will be available when the home plan is ready.
+              </p>
+            </div>
+            {previewName && (
+              <Link
+                to={draft ? '/workout' : '/plan/exercises/' + firstPlanned!.id}
+                className="flex min-h-16 items-center gap-3 border-t border-workout-border px-4 py-3 text-body focus-visible:outline-2 focus-visible:outline-workout-accent sm:px-5"
+              >
+                <Dumbbell
+                  className="size-6 shrink-0 text-workout-accent"
+                  aria-hidden
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-label font-semibold text-workout-muted">
+                    {draft ? 'Up now' : 'Starts with'}
+                  </span>
+                  <span className="block font-semibold">{previewName}</span>
+                  {previewTarget && (
+                    <span className="block text-workout-muted">
+                      {previewTarget}
+                    </span>
+                  )}
+                </span>
+                <ChevronRight
+                  className="size-5 shrink-0 text-workout-muted"
+                  aria-hidden
+                />
+              </Link>
+            )}
+            <div className="border-t border-workout-border p-4 sm:p-5">
+              <Button
+                disabled={draft === undefined || starting}
+                onClick={() => {
+                  if (draft) navigate('/workout');
+                  else if (scheduled)
+                    void begin(scheduled.id, scheduled.weekday);
+                }}
+                className="min-h-15 w-full rounded-2xl bg-workout-accent font-display text-title font-bold uppercase text-workout-on-accent hover:bg-workout-accent/90"
+              >
+                <Play aria-hidden fill="currentColor" className="size-5" />{' '}
+                {draft
+                  ? 'Resume workout'
+                  : starting
+                    ? 'Starting…'
+                    : 'Start workout'}
+              </Button>
+              <p className="mt-2 text-center text-body text-workout-muted">
+                {draft
+                  ? 'Your current workout is saved on this phone.'
+                  : 'Your location and exercise targets are saved when you start.'}
+              </p>
+            </div>
+          </section>
+        ) : (
+          <section className="rounded-2xl border border-workout-border bg-panel-workout p-5">
+            <Footprints
+              className="mb-3 size-8 text-workout-accent"
+              aria-hidden
+            />
+            <h3 className="font-display text-week-title font-bold uppercase">
+              Rest day
+            </h3>
+            <p className="mt-2 text-body text-workout-muted">
+              Take an easy walk if you feel like it. There is no workout to log
+              today.
+            </p>
+          </section>
+        ))}
+
+      {draft && !scheduled && days && state !== 'empty' && (
+        <section className="rounded-2xl border border-workout-border bg-panel-workout p-5">
+          <Footprints className="mb-3 size-8 text-workout-accent" aria-hidden />
+          <h3 className="font-display text-week-title font-bold uppercase">
+            Rest day
+          </h3>
+          <p className="mt-2 text-body text-workout-muted">
+            Take an easy walk if you feel like it. There is no scheduled workout
+            to log today.
+          </p>
+        </section>
+      )}
+
+      {draft && scheduled && draft.sourceDayId !== scheduled.id && (
+        <p className="text-body text-workout-muted">
+          Today’s {scheduled.focus} plan is ready after you finish or discard
+          your current workout.
+        </p>
+      )}
+
+      {days && state !== 'empty' && (
+        <Link
+          to="/plan"
+          className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-workout-border px-4 text-body focus-visible:outline-2 focus-visible:outline-workout-accent"
+        >
+          <span className="flex items-center gap-2">
+            <CalendarDays className="size-5 text-workout-accent" aria-hidden />
+            {tomorrow ? (
+              <>
+                <span className="text-label tracking-wider text-workout-muted uppercase">
+                  Tomorrow
+                </span>{' '}
+                <span className="font-semibold">{tomorrow.focus}</span>
+              </>
+            ) : (
+              'View your week'
+            )}
+          </span>
+          <ChevronRight className="size-5 shrink-0" aria-hidden />
+        </Link>
+      )}
+    </main>
+  );
+}

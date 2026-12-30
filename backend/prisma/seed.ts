@@ -71,7 +71,11 @@ async function seedLibrary(tx: Prisma.TransactionClient) {
         .filter((tag) => tag !== 'NONE')
         .map((tag) => Equipment[tag]),
       loggingMethod:
-        e.targetType === 'WEIGHT_REPS' ? 'REPS_WEIGHT' : 'DONE_ONLY',
+        e.targetType === 'WEIGHT_REPS'
+          ? 'REPS_WEIGHT'
+          : e.targetType === 'REPS' || e.targetType === 'REPS_PER_SIDE'
+            ? 'REPS'
+            : 'DONE_ONLY',
       locations: ['GYM'],
       instructions: e.howTo,
       commonMistakes: e.mistakes,

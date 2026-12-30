@@ -1,24 +1,25 @@
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useEffect, useState } from 'react';
-import { Link, useOutletContext, useParams } from 'react-router';
+import {
+  Link,
+  useOutletContext,
+  useParams,
+  useSearchParams,
+} from 'react-router';
 import { Video, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   loadExerciseDetails,
   type ExerciseDetails,
 } from '../data/exerciseDetails';
-import { hasProgression, target } from '../data/week';
+import { hasProgression, sectionInfo, target } from '../data/week';
 import ExerciseStages from '../components/ExerciseStages';
-
-const sectionNames: Record<string, string> = {
-  WARMUP: 'Warm-up',
-  MAIN: 'Main',
-  COOLDOWN: 'Stretch',
-};
 
 export default function ExerciseDetailsPage() {
   const { userId } = useOutletContext<{ userId: string }>();
   const { itemId = '' } = useParams();
+  const [searchParams] = useSearchParams();
+  const fromWorkout = searchParams.get('from') === 'workout';
   const online = useOnlineStatus();
   const [data, setData] = useState<ExerciseDetails>();
   const [error, setError] = useState('');
@@ -53,8 +54,8 @@ export default function ExerciseDetailsPage() {
         <Button className="min-h-12" onClick={reload}>
           Retry
         </Button>
-        <Link to="/plan" className="underline">
-          Back to plan
+        <Link to={fromWorkout ? '/workout' : '/plan'} className="underline">
+          {fromWorkout ? 'Back to workout' : 'Back to plan'}
         </Link>
       </main>
     );
@@ -82,7 +83,7 @@ export default function ExerciseDetailsPage() {
       )}
       <header className="grid gap-2">
         <p className="text-caption font-semibold uppercase tracking-widest text-workout-accent">
-          {data.focus} · {sectionNames[data.section] ?? data.section}
+          {data.focus} · {sectionInfo(data.section).title}
         </p>
         <h2 className="font-display text-title font-bold uppercase">
           {exercise.name}
@@ -118,7 +119,8 @@ export default function ExerciseDetailsPage() {
           {data.stage.notes && ' · ' + data.stage.notes}
         </p>
       )}
-      {data.stage && (
+      {/* Changing stage is not available while a workout is running. */}
+      {data.stage && !fromWorkout && (
         <ExerciseStages key={exercise.id} itemId={itemId} onChanged={reload} />
       )}
       {hasProgression(data.section, exercise.targetType) && (
@@ -126,7 +128,14 @@ export default function ExerciseDetailsPage() {
           asChild
           className="h-auto min-h-13 whitespace-normal rounded-xl bg-workout-accent text-body font-semibold text-workout-on-accent"
         >
-          <Link to={'/plan/exercises/' + itemId + '/progression'}>
+          <Link
+            to={
+              '/plan/exercises/' +
+              itemId +
+              '/progression' +
+              (fromWorkout ? '?from=workout' : '')
+            }
+          >
             Exercise progression · Sets, reps and weight
           </Link>
         </Button>

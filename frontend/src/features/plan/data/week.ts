@@ -27,6 +27,15 @@ type Dose = {
   note?: string;
   weightKg?: string;
 };
+const sections: Record<string, { title: string; color: string }> = {
+  WARMUP: { title: 'Warm-up', color: 'var(--color-workout-warmup)' },
+  MAIN: { title: 'Main', color: 'var(--color-workout-accent)' },
+  COOLDOWN: { title: 'Stretch', color: 'var(--color-workout-cooldown)' },
+};
+export function sectionInfo(name: string) {
+  return sections[name] ?? { ...sections.MAIN, title: name };
+}
+
 // Warm-ups and stretches are completion-only, so only main exercises progress.
 export function hasProgression(section: string, targetType?: string) {
   return (
@@ -37,6 +46,7 @@ export function hasProgression(section: string, targetType?: string) {
 
 export type Movement = {
   id: string;
+  targetId?: string | null;
   exercise: {
     id: string;
     name: string;
@@ -47,6 +57,7 @@ export type Movement = {
   };
   dose: Dose | null;
   stage: {
+    id?: string;
     position: number;
     restSec: number;
     effort: string;
@@ -65,7 +76,12 @@ export type WorkoutDay = {
   }[];
 };
 
-export type Week = { planId: string; version: number; days: WorkoutDay[] };
+export type Week = {
+  planId: string;
+  version: number;
+  location?: 'GYM' | 'HOME';
+  days: WorkoutDay[];
+};
 export type SwapRequest = {
   requestId: string;
   planId: string;

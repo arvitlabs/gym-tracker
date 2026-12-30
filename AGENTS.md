@@ -6,7 +6,7 @@ This project uses NestJS, Prisma, and PostgreSQL for the backend and React for t
 
 ## Before changing code
 
-- Read this repository's existing instructions and relevant product/specification docs first. Check `docs/epic-3-decisions.md` for settled application and data decisions when the task touches those areas.
+- Read this repository's existing instructions and relevant product/specification docs first. Check `docs/app-plan/epic-3/epic-3-decisions.md` for settled application and data decisions when the task touches those areas.
 - The central AI rules are in `/Users/alluririshivarma/Documents/GitHub/ai-rules`. Read its `RULES-INDEX.md` first, then the relevant domain index and only the rules needed for this task. Do not copy those rules into this repository.
 - For backend work, use `/Users/alluririshivarma/Documents/GitHub/ai-rules/backend-nestjs/index.md`, its architecture overview, and task-specific rules.
 - For Prisma schema, queries, transactions, or migrations, also read the relevant Prisma and PostgreSQL rules selected by the NestJS index.

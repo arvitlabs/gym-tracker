@@ -38,6 +38,33 @@ Approved the five-day gym template v1 for local development. The user's schedule
 
 Verified simultaneous submissions, retries, unavailable templates, account isolation and unchanged template days in disposable PostgreSQL. Checked review error recovery, result reload and navigation at phone widths and desktop. Apply the personal plan day reference migration before using the new endpoint.
 
+## Sprint 3 release-target scope — December 28, 2026
+
+Keep January 13 as the release target. The user selected the full GT-06 and GT-07 scope for Sprint 3 and will complete as much as possible by December 30.
+
+### Existing work to finish or verify
+
+- GT-02.05 five-day gym seed portion and GT-02.07 saved Plan Result remain in progress.
+- GT-03.01–GT-03.09 are in review. Verify their acceptance criteria and resolve findings before closing them.
+- Review outstanding GT-01 and onboarding work carried under earlier iterations. Their current board assignments remain as recorded.
+
+### Added to Sprint 3
+
+Both parent Epics and all 16 child Tasks are assigned to Iteration 3 as Todo.
+
+- [GT-06 — Today and workout logging](https://github.com/arvitlabs/gym-tracker/issues/44), including GT-06.01–GT-06.08. Draft task estimate totals 26 hours.
+- [GT-07 — Offline workouts and sync](https://github.com/arvitlabs/gym-tracker/issues/53), including GT-07.01–GT-07.08. Draft task estimate totals 30 hours.
+
+The full new batch totals 56 draft hours. This is the release-target scope selected by the user. Remaining availability has not been confirmed. Keep actual time in the daily entries and review any unfinished work at sprint end.
+
+Work in dependency order. Start with GT-06.01 and GT-07.01 to settle the session and offline lifecycle choices. Then deliver Today, session creation and logging, account-scoped persistence, completion, authenticated ingestion, retries, and recovery verification. UI navigation and timer work can proceed as their dependencies become available.
+
+**Sprint-end target** A complete gym workout can be started, logged, finished, reopened offline, and synced once after reconnecting. Existing plan behavior passes review. Resolve new issues against the acceptance criteria.
+
+**Remaining release planning** History, progress, and profile still need their L3/L4 breakdown. The original baseline also expected some of those screens to begin in Sprint 3. Plan that follow-on work after this selected GT-06/GT-07 batch. GT-05.09 shared testing remains paused until the user resumes it, so the deployed end-to-end release check remains dependent on that environment.
+
+Record achieved outcomes and carryover on December 30, then update the forecast for the January 13 target. Actual effort comes from logged sessions.
+
 ## Daily entries
 
 Add each session using the [daily entry format](../README.md#daily-entry).

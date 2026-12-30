@@ -81,6 +81,7 @@ export class ActivePlanRepository {
         workingWeightKg: true,
         stage: {
           select: {
+            id: true,
             track: { select: { musclePartId: true } },
             position: true,
             sets: true,
@@ -104,6 +105,7 @@ export class ActivePlanRepository {
         exerciseId: true,
         currentStage: {
           select: {
+            id: true,
             targetSets: true,
             targetReps: true,
             targetWeightKg: true,
