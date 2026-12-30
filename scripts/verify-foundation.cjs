@@ -52,6 +52,8 @@ async function main() {
         '--test-concurrency=1',
         'backend/test/workout-upload.test.cjs',
         'backend/test/workout-history.test.cjs',
+        'backend/test/workout-progress.test.cjs',
+        'backend/test/profile.test.cjs',
       ],
       { env },
     );

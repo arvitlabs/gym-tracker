@@ -1,5 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { randomUUID } = require('node:crypto');
 const {
   log,
   payload,
@@ -75,6 +76,37 @@ test('workout history is paged newest first, account-scoped and uses recorded ta
       completed: 3,
       targetsHit: 2,
     });
+
+    // The detail keeps what was recorded, whatever changes later.
+    await db.exercise.update({
+      where: { id: hit.exerciseId },
+      data: { name: 'Renamed later' },
+    });
+    const { data: detail } = await send('/workouts/' + results.id, owner.token);
+    assert.deepEqual(
+      detail.sections.map((section) => section.name),
+      ['WARMUP', 'MAIN', 'COOLDOWN'],
+    );
+    assert.equal(
+      detail.sections.flatMap((section) => section.items).length,
+      results.exercises.length,
+    );
+    const shown = detail.sections[1].items.find((item) => item.id === hit.id);
+    assert.equal(shown.nameSnapshot, hit.nameSnapshot);
+    assert.deepEqual(shown.muscleSnapshot, hit.muscleSnapshot);
+    assert.deepEqual(shown.targetSnapshot, hit.targetSnapshot);
+    assert.deepEqual(shown.sets[0], {
+      id: hit.sets[0].id,
+      position: 1,
+      actualReps: 10,
+      actualWeightKg: '40',
+      doneAt: done,
+    });
+    const foreign = await send('/workouts/' + results.id, other.token);
+    const missing = await send('/workouts/' + randomUUID(), owner.token);
+    assert.equal(foreign.status, 404);
+    assert.deepEqual(foreign, missing);
+    assert.equal((await send('/workouts/nope', owner.token)).status, 400);
 
     // One missing rep is below target even though every set was logged.
     const short = payload(owner.week, day, at(41));

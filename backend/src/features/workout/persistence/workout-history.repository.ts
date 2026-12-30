@@ -52,4 +52,41 @@ export class WorkoutHistoryRepository {
       },
     });
   }
+
+  find(userId: string, id: string) {
+    return this.db.workout.findFirst({
+      where: { id, userId },
+      select: {
+        id: true,
+        location: true,
+        startedAt: true,
+        timeZone: true,
+        durationSeconds: true,
+        sourceDay: { select: { focus: true } },
+        exercises: {
+          orderBy: [{ sectionPosition: 'asc' }, { position: 'asc' }],
+          select: {
+            id: true,
+            nameSnapshot: true,
+            muscleSnapshot: true,
+            sectionName: true,
+            sectionPosition: true,
+            loggingMethod: true,
+            targetSnapshot: true,
+            doneAt: true,
+            sets: {
+              orderBy: { position: 'asc' },
+              select: {
+                id: true,
+                position: true,
+                actualReps: true,
+                actualWeightKg: true,
+                doneAt: true,
+              },
+            },
+          },
+        },
+      },
+    });
+  }
 }

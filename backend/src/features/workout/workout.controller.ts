@@ -5,6 +5,8 @@ import {
   Header,
   Headers,
   HttpCode,
+  Param,
+  ParseUUIDPipe,
   Post,
   Query,
   UseGuards,
@@ -13,6 +15,8 @@ import { AccountService } from '../account/account.service';
 import { BrowserRequestGuard } from '../account/guards/browser-request.guard';
 import { UploadWorkoutDto } from './dto/upload-workout.dto';
 import { WorkoutHistoryQuery } from './dto/workout-history.dto';
+import { WorkoutProgressQuery } from './dto/workout-progress.dto';
+import { WorkoutProgressService } from './workout-progress.service';
 import { WorkoutHistoryService } from './workout-history.service';
 import { WorkoutService } from './workout.service';
 
@@ -22,6 +26,7 @@ export class WorkoutController {
     private readonly accounts: AccountService,
     private readonly workouts: WorkoutService,
     private readonly history: WorkoutHistoryService,
+    private readonly progress: WorkoutProgressService,
   ) {}
 
   private async userId(header: string) {
@@ -38,6 +43,28 @@ export class WorkoutController {
     @Query() query: WorkoutHistoryQuery,
   ) {
     return this.history.list(await this.userId(header), query.before);
+  }
+
+  @Get('progress')
+  @Header('Cache-Control', 'no-store')
+  async readProgress(
+    @Headers('authorization') header = '',
+    @Query() query: WorkoutProgressQuery,
+  ) {
+    return this.progress.read(
+      await this.userId(header),
+      query.today,
+      query.timeZone,
+    );
+  }
+
+  @Get(':workoutId')
+  @Header('Cache-Control', 'no-store')
+  async find(
+    @Headers('authorization') header = '',
+    @Param('workoutId', ParseUUIDPipe) workoutId: string,
+  ) {
+    return this.history.find(await this.userId(header), workoutId);
   }
 
   // A first upload and its retries return the same acknowledgment.
