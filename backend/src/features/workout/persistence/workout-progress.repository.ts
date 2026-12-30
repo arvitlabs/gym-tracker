@@ -46,25 +46,25 @@ export class WorkoutProgressRepository {
     return plan?.template.trainingDays ?? null;
   }
 
-  /** Training days of the plan that was active just before a local midnight. */
-  async trainingDaysBefore(userId: string, end: string, timeZone: string) {
-    const [plan] = await this.db.$queryRaw<{ trainingDays: number }[]>`
-      SELECT t."trainingDays"
-      FROM "Plan" p JOIN "PlanTemplate" t ON t.id = p."templateId"
-      WHERE p."userId" = ${userId}::uuid
-        AND p."activatedAt" < (${end}::date::timestamp AT TIME ZONE ${timeZone})
-        AND (p."archivedAt" IS NULL
-          OR p."archivedAt" >= (${end}::date::timestamp AT TIME ZONE ${timeZone}))
-      ORDER BY p."activatedAt" DESC LIMIT 1`;
-    return plan?.trainingDays ?? null;
+  /** Training days of the plan that was active just before a moment. */
+  async trainingDaysBefore(userId: string, end: Date) {
+    const plan = await this.db.plan.findFirst({
+      where: {
+        userId,
+        activatedAt: { lt: end },
+        OR: [{ archivedAt: null }, { archivedAt: { gte: end } }],
+      },
+      orderBy: { activatedAt: 'desc' },
+      select: { template: { select: { trainingDays: true } } },
+    });
+    return plan?.template.trainingDays ?? null;
   }
 
-  finished(userId: string, day: string, next: string, timeZone: string) {
-    return this.db.$queryRaw<{ id: string; sourceDayId: string }[]>`
-      SELECT id, "sourceDayId" FROM "Workout"
-      WHERE "userId" = ${userId}::uuid
-        AND "endedAt" >= (${day}::date::timestamp AT TIME ZONE ${timeZone})
-        AND "endedAt" < (${next}::date::timestamp AT TIME ZONE ${timeZone})
-      ORDER BY "endedAt" DESC, id`;
+  finished(userId: string, from: Date, before: Date) {
+    return this.db.workout.findMany({
+      where: { userId, endedAt: { gte: from, lt: before } },
+      orderBy: [{ endedAt: 'desc' }, { id: 'asc' }],
+      select: { id: true, sourceDayId: true },
+    });
   }
 }

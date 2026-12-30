@@ -13,3 +13,42 @@ export function progressPeriods(today: string) {
     tomorrow: iso(time + dayMs),
   };
 }
+
+/**
+ * The moment a local date begins. PostgreSQL may not know the older zone names
+ * that browsers report, such as Asia/Calcutta, so this is not left to SQL.
+ */
+export function startOfDay(date: string, timeZone: string) {
+  const wall = Date.parse(date + 'T00:00:00Z');
+  const format = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    calendar: 'gregory',
+    numberingSystem: 'latn',
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    second: 'numeric',
+  });
+  const offset = (time: number) => {
+    const parts = Object.fromEntries(
+      format
+        .formatToParts(new Date(time))
+        .map(({ type, value }) => [type, Number(value)]),
+    );
+    return (
+      Date.UTC(
+        parts.year,
+        parts.month - 1,
+        parts.day,
+        parts.hour,
+        parts.minute,
+        parts.second,
+      ) - time
+    );
+  };
+  // The second pass uses the offset in force at that local midnight.
+  return new Date(wall - offset(wall - offset(wall)));
+}

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { WorkoutProgressView } from './dto/workout-progress.dto';
-import { progressPeriods } from './helpers/progress-periods';
+import { progressPeriods, startOfDay } from './helpers/progress-periods';
 import { WorkoutProgressRepository } from './persistence/workout-progress.repository';
 
 @Injectable()
@@ -16,8 +16,12 @@ export class WorkoutProgressService {
     const [days, current, last, finishedToday] = await Promise.all([
       this.progress.days(userId, from, tomorrow),
       this.progress.currentTrainingDays(userId),
-      this.progress.trainingDaysBefore(userId, week, timeZone),
-      this.progress.finished(userId, today, tomorrow, timeZone),
+      this.progress.trainingDaysBefore(userId, startOfDay(week, timeZone)),
+      this.progress.finished(
+        userId,
+        startOfDay(today, timeZone),
+        startOfDay(tomorrow, timeZone),
+      ),
     ]);
     return {
       days,

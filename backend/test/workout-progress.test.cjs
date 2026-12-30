@@ -6,6 +6,23 @@ const {
   startApi,
 } = require('./support/workouts.cjs');
 
+test('a local date begins at that zone’s midnight, also when clocks change', () => {
+  const {
+    startOfDay,
+  } = require('../dist/features/workout/helpers/progress-periods');
+  const cases = [
+    ['2026-12-07', 'Asia/Calcutta', '2026-12-06T18:30:00.000Z'],
+    ['2026-12-07', 'Asia/Kolkata', '2026-12-06T18:30:00.000Z'],
+    ['2026-12-07', 'UTC', '2026-12-07T00:00:00.000Z'],
+    ['2026-03-08', 'America/New_York', '2026-03-08T05:00:00.000Z'],
+    ['2026-03-09', 'America/New_York', '2026-03-09T04:00:00.000Z'],
+    ['2026-11-02', 'America/New_York', '2026-11-02T05:00:00.000Z'],
+    ['2026-12-07', 'Pacific/Kiritimati', '2026-12-06T10:00:00.000Z'],
+  ];
+  for (const [date, zone, expected] of cases)
+    assert.equal(startOfDay(date, zone).toISOString(), expected, zone + date);
+});
+
 test('progress counts local workout days with the target of each period', async () => {
   const url = process.env.TEST_DATABASE_URL;
   assert.match(new URL(url).pathname, /^\/gymtracker_test_[a-z0-9]+$/);
@@ -28,7 +45,7 @@ test('progress counts local workout days with the target of each period', async 
     });
     const read = async (today, account = owner) => {
       const result = await send(
-        `/workouts/progress?today=${today}&timeZone=Asia/Kolkata`,
+        `/workouts/progress?today=${today}&timeZone=Asia/Calcutta`,
         account.token,
       );
       assert.equal(result.status, 200, JSON.stringify(result.error));
