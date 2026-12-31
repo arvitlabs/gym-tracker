@@ -189,6 +189,9 @@ export function createWorkoutDraft(
   };
 }
 
+export const hasActivity = (exercise: WorkoutExerciseDraft) =>
+  exercise.doneAt !== null || exercise.sets.some((set) => set.doneAt);
+
 export function currentWorkoutExercise(draft: WorkoutDraft) {
   const items = draft.sections
     .flatMap((section) => section.items)

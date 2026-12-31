@@ -109,3 +109,23 @@ Decided by the user. GT-09 builds these rules together with the session and exer
 | Workout finished online | It uploads, the summary stays open, and no copy stays on the phone. |
 | Workout finished offline, app opened again after 20 days with signal | It uploads first and is not lost. |
 | Rejected workout, 14 days old | Today warned about it. One last attempt fails and it is removed. |
+
+## GT-10.01 — Start and change workout — December 31, 2026
+
+Agreed with the user. The Start sheet follows the prototype.
+
+- **Start button.** The round button opens a sheet with today's workout from every main screen. An unfinished workout is resumed. Today's own Start button still starts directly.
+- **Planned later this week.** Starting it today swaps it with today's workout, as a swap on Plan does.
+- **Done or planned earlier this week.** It is an extra session and the week stays as planned. A swap with a day that has passed would push today's workout to next week.
+- **Today's workout is already done.** Any other choice is an extra session. This includes a running workout that already has enough activity to count.
+- **Rest day.** Online, a later workout moves to today. Offline, it is an extra session, because offline swaps need two training days.
+- **Done this week.** A workout is done when it counted as a workout day this week, so one saved with too little activity can still be started as planned.
+- **Running workout.** With logged activity the app asks: Keep going, Save it and change, or Discard and change. Saving keeps only what was logged. With nothing logged the new workout replaces it without a question. This replaces the earlier rule that a change always discards.
+- **Failure.** The running workout is replaced only when the new one is ready.
+
+| Example | Result |
+| --- | --- |
+| Wednesday, Legs planned, start Friday's Full body | Full body is on Wednesday and Legs on Friday. |
+| Wednesday, start Monday's finished Chest | Two workouts this week use Chest. No day moves. |
+| One exercise logged, Save it and change | It is in history. One exercise is usually too little for a workout day, and the next workout can still count. |
+| Offline on a rest day, start Thursday's workout | It runs today and stays planned for Thursday. |

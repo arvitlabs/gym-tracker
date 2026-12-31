@@ -43,7 +43,7 @@ export default function WorkoutCompletePage() {
               </p>
             </div>
             {summary.completedExercises < summary.totalExercises && (
-              <span className="mb-1 shrink-0 rounded-full bg-[#2B2614] px-2.5 py-1 text-label font-bold uppercase text-workout-warning">
+              <span className="mb-1 shrink-0 rounded-full bg-workout-warning/10 px-2.5 py-1 text-label font-bold uppercase text-workout-warning">
                 Finished early
               </span>
             )}

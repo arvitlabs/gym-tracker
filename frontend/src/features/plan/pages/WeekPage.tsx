@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { weekdays } from '../data/week';
 import { useWeekSchedule } from '../data/useWeekSchedule';
+import { useStartWorkout } from '../../start/startWorkoutContext';
 import DayHandle from '../components/DayHandle';
 import DayPicker from '../components/DayPicker';
 import DayRow from '../components/DayRow';
@@ -31,6 +32,7 @@ export default function WeekPage() {
     offline,
     queued,
   } = useWeekSchedule(userId);
+  const { open: openStart } = useStartWorkout();
   const [confirmReset, setConfirmReset] = useState(false);
   const [source, setSource] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<string | null>(null);
@@ -190,6 +192,11 @@ export default function WeekPage() {
                     day={day}
                     number={
                       training.findIndex((entry) => entry.id === day?.id) + 1
+                    }
+                    onUseToday={
+                      day && state === 'ready'
+                        ? () => openStart({ dayId: day.id })
+                        : undefined
                     }
                     open={open === day?.id}
                     onToggle={() => {

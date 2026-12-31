@@ -22,7 +22,7 @@ Reviewed against the current Prisma schema, the GT-03 plan resolver and progress
 
 ## GT-06.03 draft lifecycle decisions
 
-- Keep one unfinished workout on the phone in account-scoped local storage. Upload only after Finish. A second Start resumes that same draft, including after reload; starting a different workout requires explicit discard confirmation.
+- Keep one unfinished workout on the phone in account-scoped local storage. Upload only after Finish. A second Start resumes that same draft, including after reload; starting a different workout with logged activity asks to keep going, save it or discard it. See [GT-10.01](epic-3-decisions.md#gt-1001--start-and-change-workout--december-31-2026).
 - Keep an unfinished draft until the user finishes or explicitly discards it. There is no automatic 24-hour close.
 - When online, save a missing default exercise progression target before freezing the workout snapshot. When offline, allow a local snapshot without a saved target ID; later upload must initialize or match the target before awarding progression credit. It must never award credit to a temporary GET-only target ID.
 - GT-07.01 still needs to define completed-payload acknowledgment, retry and retention details. GT-07.03 completes app-termination recovery and timer durability.
@@ -66,7 +66,7 @@ Use stable item and target IDs instead of array positions.
 - Reordering changes the session's visible sequence. Retain completed sets, target snapshots and actual values.
 - Editing a progression target does not change the running workout. New targets apply from the next workout. Decided December 31, 2026.
 - Selecting another exercise stage replaces an exercise that has no logged activity in the running workout. With logged activity, the exercise stays and the new stage applies from the next workout.
-- Replacing the active workout requires a discard-progress confirmation. It cannot silently create a second active draft.
+- Replacing an active workout that has logged activity asks first. The user keeps it running, saves it to history or discards it. There is never a second active draft.
 - A plan reset preserves completed history. An existing session must retain its source plan/day references, even when that plan is archived.
 
 The accepted first-release draft lives on one phone and is keyed by account. GT-07.01/GT-07.03 finish account reauthentication, abandonment, retry and recovery behavior. The server Workout table remains finalized-only.

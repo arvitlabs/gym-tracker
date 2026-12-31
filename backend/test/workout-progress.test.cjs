@@ -95,12 +95,34 @@ test('progress counts local workout days with the target of each period', async 
       monthTarget: 20,
       lastWeekTarget: 5,
       finishedToday: [],
+      doneThisWeek: [day.id],
     });
     const december = await read('2026-12-08');
     // Last week began in November, so its days are included.
     assert.deepEqual(december.days, ['2026-12-01', '2026-12-07']);
     assert.equal(december.finishedToday.length, 1);
     assert.equal(december.finishedToday[0].sourceDayId, day.id);
+    // Last week's workouts are not done this week. The one across Monday is.
+    assert.deepEqual(december.doneThisWeek, [day.id]);
+    assert.deepEqual((await read('2026-11-19')).doneThisWeek, []);
+    // One of the main exercises is too little for this week's plan day.
+    const second = owner.week.days[1];
+    const small = payload(owner.week, second, {
+      startedAt: at('2026-12-08', '03:00'),
+      endedAt: at('2026-12-08', '04:00'),
+    });
+    const [first] = small.exercises.filter((e) => e.sectionName === 'MAIN');
+    if (first.sets.length) {
+      const [set] = first.sets;
+      set.actualReps = 1;
+      if (first.loggingMethod === 'REPS_WEIGHT') set.actualWeightKg = '0';
+      set.doneAt = at('2026-12-08', '03:30');
+      if (first.sets.length === 1) first.doneAt = set.doneAt;
+    } else first.doneAt = at('2026-12-08', '03:30');
+    assert.equal((await send('/workouts', owner.token, small)).status, 200);
+    const tuesday = await read('2026-12-08');
+    assert.equal(tuesday.finishedToday.length, 2);
+    assert.deepEqual(tuesday.doneThisWeek, [day.id]);
     // A late upload counts on the date it was recorded.
     await simple('2026-12-02', 3);
     assert.deepEqual((await read('2026-12-08')).days, [
@@ -140,7 +162,8 @@ test('progress counts local workout days with the target of each period', async 
       [replaced.weekTarget, replaced.monthTarget, replaced.lastWeekTarget],
       [4, 16, 5],
     );
-    assert.deepEqual((await read('2026-12-08', other)).days, []);
+    const stranger = await read('2026-12-08', other);
+    assert.deepEqual([stranger.days, stranger.doneThisWeek], [[], []]);
     for (const query of [
       'today=2027-02-30&timeZone=UTC',
       'today=2026-12-08&timeZone=Mars/Base',
