@@ -80,6 +80,8 @@ const phoneRows = (page, store) =>
     return rows.result;
   }, store);
 
+const escapeText = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // Logs every set of the first weighted exercise, then finishes early.
 async function logWorkout(page, beforeFinish = async () => {}) {
   await page.getByRole('button', { name: 'Start workout' }).click();
@@ -97,8 +99,7 @@ async function logWorkout(page, beforeFinish = async () => {}) {
       .first()
       .click();
   };
-  const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  await pick(escape(exercise.nameSnapshot));
+  await pick(escapeText(exercise.nameSnapshot));
   for (const { position } of exercise.sets) {
     await page
       .getByRole('spinbutton', { name: `Set ${position} weight in kg` })
@@ -113,7 +114,7 @@ async function logWorkout(page, beforeFinish = async () => {}) {
   }
   await beforeFinish(exercise);
   const last = draft.sections.flatMap((section) => section.items).at(-1);
-  await pick(escape(last.nameSnapshot ?? ''));
+  await pick(escapeText(last.nameSnapshot ?? ''));
   await page.getByRole('button', { name: 'Finish workout' }).click();
   await page.getByRole('button', { name: 'Finish anyway' }).click();
   await expect(page).toHaveURL(/\/workout\/complete\//);
@@ -398,4 +399,237 @@ test('an offline workout counts once in progress before and after it uploads', a
     page.getByRole('region', { name: 'History' }).getByRole('listitem'),
   ).toHaveCount(1);
   await request.dispose();
+});
+
+const newAccount = async (playwright) => {
+  const request = await playwright.request.newContext({
+    baseURL: 'http://127.0.0.1:4175',
+  });
+  const account = await createAccount(request);
+  await request.dispose();
+  return account;
+};
+const prompt = (page) => page.getByRole('alertdialog', { name: 'No signal' });
+
+test('a signal that reaches no server still asks, and offline mode ends by itself', async ({
+  page,
+  context,
+  playwright,
+}) => {
+  await openDownloaded(page, await newAccount(playwright));
+  // The phone keeps reporting that it is online.
+  await context.route('**/api/**', block);
+  await page.getByRole('link', { name: 'Progress', exact: true }).click();
+  await expect(prompt(page)).toBeVisible();
+  await expect
+    .poll(() =>
+      prompt(page).evaluate((dialog) =>
+        dialog.contains(dialog.ownerDocument.activeElement),
+      ),
+    )
+    .toBe(true);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Try again' }).last().click();
+  await expect(prompt(page)).toContainText('Still no signal.');
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  await page.getByRole('button', { name: 'Go offline' }).click();
+  const label = page.getByText('Offline mode');
+  await expect(label).toBeVisible();
+  const asked = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/api/') && path !== '/api/health') asked.push(path);
+  });
+  for (const tab of ['Plan', 'Progress', 'Profile', 'Today']) {
+    await page.getByRole('link', { name: tab, exact: true }).click();
+    await expect(label).toBeVisible();
+  }
+  await expect(
+    page.getByRole('button', { name: 'Start workout' }),
+  ).toBeEnabled();
+  expect(asked).toEqual([]);
+  // Reopening the app without a server stays in offline mode.
+  await page.reload();
+  await expect(label).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Hey, Tester' }),
+  ).toBeVisible();
+  await expect(prompt(page)).toHaveCount(0);
+  await context.unroute('**/api/**', block);
+  await expect(page.getByText('You’re back online.').first()).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(label).toHaveCount(0);
+});
+
+test('a flickering signal never interrupts a workout', async ({
+  page,
+  context,
+  playwright,
+}) => {
+  const account = await newAccount(playwright);
+  await openDownloaded(page, account);
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await expect(page).toHaveURL(/\/workout$/);
+  await page.getByRole('button', { name: 'All exercises' }).click();
+  await page
+    .getByRole('dialog')
+    .locator('button[aria-label*="sets"]')
+    .first()
+    .click();
+  const banner = page.getByText('No signal · Still saving');
+  for (const position of [1, 2, 3]) {
+    const weight = page.getByRole('spinbutton', {
+      name: `Set ${position} weight in kg`,
+    });
+    await weight.fill('3');
+    await context.setOffline(true);
+    await expect(banner).toBeVisible();
+    await expect(prompt(page)).toHaveCount(0);
+    await expect(weight).toBeFocused();
+    await weight.pressSequentially('5');
+    await expect(weight).toHaveValue('35');
+    await page.getByRole('button', { name: `Log set ${position}` }).click();
+    await expect(
+      page.getByRole('button', { name: `Unlog set ${position}` }),
+    ).toBeVisible();
+    await context.setOffline(false);
+    await expect(banner).toHaveCount(0);
+  }
+  await expect(page.getByRole('button', { name: /^Unlog set/ })).toHaveCount(3);
+  await context.setOffline(true);
+  await expect(banner).toBeVisible();
+  // Leaving the workout asks, as on any other screen.
+  await page.getByRole('link', { name: 'Pause and exit' }).click();
+  await expect(prompt(page)).toBeVisible();
+  await context.setOffline(false);
+  await expect(prompt(page)).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Resume workout' }),
+  ).toBeVisible();
+});
+
+test('a new exercise stage joins the running workout only before any set is logged', async ({
+  page,
+  playwright,
+}) => {
+  const account = await newAccount(playwright);
+  await openDownloaded(page, account);
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await expect(page).toHaveURL(/\/workout$/);
+  const main = async () =>
+    (await phoneRows(page, 'drafts'))[0].draft.sections.find(
+      ({ name }) => name === 'MAIN',
+    ).items;
+  const staged = (await main()).filter(
+    (item) => item.trackStageId && item.loggingMethod === 'REPS_WEIGHT',
+  );
+  const open = async (exercise) => {
+    await page.getByRole('button', { name: 'All exercises' }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', {
+        name: new RegExp('^' + escapeText(exercise.nameSnapshot) + ', '),
+      })
+      .first()
+      .click();
+  };
+  const changeStage = async () => {
+    await page.getByRole('link', { name: /How to do this exercise/ }).click();
+    await page
+      .getByRole('button', { name: /Review next exercise stage/ })
+      .click();
+  };
+  const [first, second] = staged;
+  const others = (await main()).filter(({ id }) => id !== first.id);
+  await open(first);
+  await changeStage();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('replaces this exercise');
+  await dialog.getByRole('button', { name: /^Use / }).click();
+  await expect(
+    page.getByText('Exercise stage updated in this workout.').first(),
+  ).toBeVisible();
+  const replaced = (await main()).find(({ id }) => id === first.id);
+  expect(replaced.trackStageId).not.toBe(first.trackStageId);
+  expect(replaced.progressionTargetId).toBeTruthy();
+  // Nothing else in the workout changed.
+  expect((await main()).filter(({ id }) => id !== first.id)).toEqual(others);
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: replaced.nameSnapshot, exact: true }),
+  ).toBeVisible();
+  for (const { position } of replaced.sets) {
+    await page
+      .getByRole('spinbutton', { name: `Set ${position} weight in kg` })
+      .fill('20');
+    await page.getByRole('button', { name: `Log set ${position}` }).click();
+    await expect(
+      page.getByRole('button', { name: `Unlog set ${position}` }),
+    ).toBeVisible();
+  }
+
+  // With a logged set, the exercise stays for today.
+  await open(second);
+  await page.getByRole('spinbutton', { name: 'Set 1 weight in kg' }).fill('15');
+  await page.getByRole('button', { name: 'Log set 1', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Unlog set 1' })).toBeVisible();
+  await changeStage();
+  await expect(dialog).toContainText('so it stays in this workout');
+  await dialog.getByRole('button', { name: /^Use / }).click();
+  await expect(
+    page.getByText(/It starts with your next workout/).first(),
+  ).toBeVisible();
+  const kept = (await main()).find(({ id }) => id === second.id);
+  expect(kept.trackStageId).toBe(second.trackStageId);
+  expect(kept.sets[0].actualWeightKg).toBe('15');
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
+
+  // The server accepts the workout as it was done.
+  await page.getByRole('button', { name: 'All exercises' }).click();
+  await dialog.locator('button[aria-label*="done"]').last().click();
+  await page.getByRole('button', { name: 'Finish workout' }).click();
+  await page.getByRole('button', { name: 'Finish anyway' }).click();
+  await expect(
+    page.getByText('Saved to your account.', { exact: true }),
+  ).toBeVisible();
+  expect(await phoneRows(page, 'completed')).toHaveLength(0);
+  const { rows } = await db.query(
+    'SELECT e.id, e."trackStageId", (SELECT count(*)::int FROM "ExerciseSessionCredit" c WHERE c."stageId" = e."stageId") AS credits FROM "WorkoutExercise" e JOIN "Workout" w ON w.id = e."workoutId" WHERE w."userId" = $1 AND e.id = ANY($2)',
+    [account.id, [first.id, second.id]],
+  );
+  const stored = Object.fromEntries(rows.map((row) => [row.id, row]));
+  expect(stored[first.id].trackStageId).toBe(replaced.trackStageId);
+  expect(stored[first.id].credits).toBe(1);
+  expect(stored[second.id].trackStageId).toBe(second.trackStageId);
+});
+
+test('a lost refresh reply does not sign the user out', async ({
+  page,
+  context,
+  playwright,
+}) => {
+  await openDownloaded(page, await newAccount(playwright));
+  const before = await context.cookies();
+  // The server replaces the token, but the phone never stores the new cookie.
+  const reply = await page.request.post('/api/accounts/refresh', {
+    headers: { 'X-Gym-Request': '1' },
+  });
+  expect(reply.ok()).toBe(true);
+  expect(await context.cookies()).not.toEqual(before);
+  await context.clearCookies();
+  await context.addCookies(before);
+  await page.reload();
+  await expect(
+    page.getByRole('heading', { name: 'Hey, Tester' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Start workout' }),
+  ).toBeEnabled();
+  await expect(page).toHaveURL(/\/home$/);
 });
