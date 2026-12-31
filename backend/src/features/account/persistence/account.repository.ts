@@ -7,6 +7,13 @@ import { toAccountView } from '../helpers/account-view';
 import { refreshTokenExpiry } from '../helpers/refresh-token-expiry';
 import { accountViewSelect, usableRefreshTokenWhere } from './account-queries';
 
+// Lost replies in a row before the oldest unused replacement is dropped.
+const maxPendingTokens = 10;
+
+const holdsToken = (hash: string) => ({
+  OR: [{ tokenHash: hash }, { pendingHashes: { has: hash } }],
+});
+
 @Injectable()
 export class AccountRepository {
   constructor(private readonly db: DatabaseService) {}
@@ -85,37 +92,67 @@ export class AccountRepository {
     }
   }
 
-  rotate(oldHash: string, newHash: string) {
+  /**
+   * Issues a replacement and keeps the used token valid until the phone uses
+   * that replacement, because the reply can be lost with the connection.
+   */
+  rotate(usedHash: string, newHash: string) {
     return this.db.$transaction(async (tx) => {
-      const grant = await tx.refreshToken.findUnique({
-        where: { tokenHash: oldHash },
-        select: { id: true, userId: true, securityStamp: true },
+      const found = await tx.refreshToken.findFirst({
+        where: holdsToken(usedHash),
+        select: { id: true },
       });
-      if (!grant) return null;
-      // Match the original hash again on the write so only one concurrent refresh succeeds.
-      const updated = await tx.refreshToken.updateMany({
+      if (!found) return null;
+      // Concurrent refreshes take turns, so each keeps the other's replacement.
+      await tx.$queryRaw`SELECT id FROM "RefreshToken" WHERE id = ${found.id}::uuid FOR UPDATE`;
+      const grant = await tx.refreshToken.findFirst({
         where: {
-          id: grant.id,
-          tokenHash: oldHash,
+          id: found.id,
+          ...holdsToken(usedHash),
           ...usableRefreshTokenWhere(),
-          user: { isActive: true, securityStamp: grant.securityStamp },
+          user: { isActive: true },
         },
+        select: {
+          id: true,
+          userId: true,
+          securityStamp: true,
+          tokenHash: true,
+          pendingHashes: true,
+          user: { select: { ...accountViewSelect, securityStamp: true } },
+        },
+      });
+      if (!grant || grant.securityStamp !== grant.user.securityStamp)
+        return null;
+      // Using a replacement proves it arrived and retires every older token.
+      const pending =
+        grant.tokenHash === usedHash
+          ? grant.pendingHashes.slice(1 - maxPendingTokens)
+          : [];
+      await tx.refreshToken.update({
+        where: { id: grant.id },
         data: {
-          tokenHash: newHash,
+          tokenHash: usedHash,
+          pendingHashes: [...pending, newHash],
           lastSeenAt: new Date(),
           expiresAt: refreshTokenExpiry(),
         },
       });
-      if (!updated.count) return null;
-      const user = await tx.user.findUniqueOrThrow({
-        where: { id: grant.userId },
-        select: accountViewSelect,
-      });
-      return { ...grant, account: toAccountView(user) };
+      return {
+        id: grant.id,
+        userId: grant.userId,
+        securityStamp: grant.securityStamp,
+        account: toAccountView(grant.user),
+      };
     });
   }
 
-  async current(id: string, userId: string, securityStamp: string) {
+  /** The account of a live session, given proof of which reply arrived. */
+  async current(
+    id: string,
+    userId: string,
+    securityStamp: string,
+    proof: string,
+  ) {
     const grant = await this.db.refreshToken.findFirst({
       where: {
         id,
@@ -126,12 +163,24 @@ export class AccountRepository {
       },
       select: {
         securityStamp: true,
+        pendingHashes: true,
         user: { select: { ...accountViewSelect, securityStamp: true } },
       },
     });
-    return grant && grant.securityStamp === grant.user.securityStamp
-      ? toAccountView(grant.user)
-      : null;
+    if (!grant || grant.securityStamp !== grant.user.securityStamp) return null;
+    const received = grant.pendingHashes.find((hash) => hash.startsWith(proof));
+    // The refresh token came in the same reply, so the older one can go.
+    if (received)
+      await this.db.refreshToken.updateMany({
+        where: { id, pendingHashes: { equals: grant.pendingHashes } },
+        data: {
+          tokenHash: received,
+          pendingHashes: grant.pendingHashes.filter(
+            (hash) => hash !== received,
+          ),
+        },
+      });
+    return toAccountView(grant.user);
   }
   resetPassword(phone: string, passwordHash: string) {
     return this.db.$transaction(async (tx) => {
@@ -149,7 +198,7 @@ export class AccountRepository {
   }
   revoke(tokenHash: string) {
     return this.db.refreshToken.updateMany({
-      where: { tokenHash },
+      where: holdsToken(tokenHash),
       data: { revokedAt: new Date() },
     });
   }
