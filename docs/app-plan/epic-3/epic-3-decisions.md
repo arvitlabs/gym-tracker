@@ -80,3 +80,11 @@ Progress is calculated from saved workouts. Nothing stores a counter.
 | Two workouts on one date | The date counts once. |
 | 5 main exercises, 3 logged before midnight and 2 after | Only the first date counts. |
 | Target 3 × 10 at 40 kg, logged 10, 10 and 9 | Below target. It still earns session credit. |
+
+## Workout and session follow-ups — December 31, 2026
+
+Decided by the user after GT-08. The login and exercise-stage changes are not built yet.
+
+- **Lost session refresh.** The user must not have to sign in again because a connection dropped during a refresh. Planned approach: the server accepts the previous refresh token until the phone uses its replacement.
+- **Targets edited during a workout.** The running workout stays as it was. New targets apply from the next workout. This replaces the earlier rule that remaining sets take the new targets.
+- **Exercise stage changed during a workout.** This is allowed. Planned handling: with no sets logged, the new exercise replaces the old one in the running workout. With sets logged, today's exercise stays and the new stage applies from the next workout.

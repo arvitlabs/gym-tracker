@@ -64,8 +64,8 @@ For an exercise with no saved progression, online Start saves the default target
 Use stable item and target IDs instead of array positions.
 
 - Reordering changes the session's visible sequence. Retain completed sets, target snapshots and actual values.
-- Editing a progression target leaves completed set targets intact. Upcoming uncompleted sets receive the accepted new targets.
-- Selecting another exercise stage preserves completed exercise activity. The exact handling of the unfinished portion must be agreed in the session lifecycle review before enabling that action during a workout.
+- Editing a progression target does not change the running workout. New targets apply from the next workout. Decided December 31, 2026.
+- Selecting another exercise stage preserves completed exercise activity. The change is allowed during a workout; the [decision log](epic-3-decisions.md#workout-and-session-follow-ups--december-31-2026) describes the planned handling. The action stays hidden until that is built.
 - Replacing the active workout requires a discard-progress confirmation. It cannot silently create a second active draft.
 - A plan reset preserves completed history. An existing session must retain its source plan/day references, even when that plan is archived.
 
