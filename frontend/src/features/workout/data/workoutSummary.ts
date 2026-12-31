@@ -5,7 +5,10 @@ import {
   type RecordedWorkout,
 } from './workoutDraft';
 
-function recorded(workout: RecordedWorkout, section?: string) {
+function recorded(
+  workout: Pick<RecordedWorkout, 'sections'>,
+  section?: string,
+) {
   return workout.sections
     .filter(({ name }) => !section || name === section)
     .flatMap(({ items }) => items)
@@ -117,7 +120,9 @@ export function localDate(time: string | Date, timeZone?: string) {
 
 // The server applies the same rule to uploaded workouts.
 /** Dates on which at least half of the main exercises have activity. */
-export function workoutDays(workout: RecordedWorkout) {
+export function workoutDays(
+  workout: Pick<RecordedWorkout, 'sections' | 'timeZone'>,
+) {
   const main = recorded(workout, 'MAIN');
   const active = new Map<string, number>();
   for (const exercise of main) {

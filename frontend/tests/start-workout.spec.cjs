@@ -273,6 +273,34 @@ test('changing a running workout can keep it, save it or discard it', async ({
   expect(server.uploads).toHaveLength(1);
 });
 
+test('a running workout that already counts as done keeps its day', async ({
+  page,
+}) => {
+  const server = await open(page);
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  // Three of the five main exercises make a workout day.
+  for (const name of ['Back squat', 'Romanian deadlift', 'Leg press']) {
+    await expect(page.getByRole('heading', { name })).toBeVisible();
+    await logFirstSet(page);
+    if (name === 'Romanian deadlift') {
+      await page.getByRole('button', { name: 'Change workout' }).click();
+      await expect(choice(page, /Shoulders/)).toContainText('Swap');
+      await page.keyboard.press('Escape');
+    }
+    await page.getByRole('button', { name: 'Next' }).click();
+  }
+  await page.getByRole('button', { name: 'Change workout' }).click();
+  await choice(page, /Shoulders/).click();
+  await expect(sheet(page)).toContainText('Your week stays as planned.');
+  await choice(page, 'Start this workout').click();
+  await choice(page, 'Save it and change').click();
+  await expect(
+    page.getByRole('heading', { name: 'Overhead press' }),
+  ).toBeVisible();
+  await expect.poll(() => server.uploads.length).toBe(1);
+  expect(server.swaps).toEqual([]);
+});
+
 test('a failed change leaves the running workout alone', async ({ page }) => {
   const server = await open(page);
   await page.getByRole('button', { name: 'Start workout' }).click();

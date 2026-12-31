@@ -13,10 +13,11 @@ import { isOnline } from '@/lib/connection';
 import { networkFailure } from '../../plan/data/offlineWeek';
 import { useWeekSchedule } from '../../plan/data/useWeekSchedule';
 import { weekdays } from '../../plan/data/week';
+import { shift, weekdayIndex } from '../../progress/data/trainingProgress';
 import { useTrainingProgress } from '../../progress/data/useTrainingProgress';
 import { activeWorkout, startWorkout } from '../../workout/data/activeWorkout';
 import type { WorkoutDraft } from '../../workout/data/workoutDraft';
-import { localDate } from '../../workout/data/workoutSummary';
+import { localDate, workoutDays } from '../../workout/data/workoutSummary';
 import {
   byWeekday,
   choiceDetail,
@@ -45,7 +46,8 @@ export default function StartSheet({
 }) {
   const { days, state, retry, offline } = useWeekSchedule(userId);
   const now = useToday();
-  const progress = useTrainingProgress(userId, localDate(now));
+  const date = localDate(now);
+  const progress = useTrainingProgress(userId, date);
   // Undefined until the phone's unfinished workout has been read.
   const [draft, setDraft] = useState<WorkoutDraft | null | undefined>();
   const [pickedId, setPickedId] = useState(request.dayId);
@@ -70,10 +72,16 @@ export default function StartSheet({
   }, [userId]);
 
   const today = weekdays[(now.getDay() + 6) % 7].toUpperCase();
+  const monday = shift(date, -weekdayIndex(date));
+  // A running workout with enough activity is done once it is saved.
+  const nearlyDone =
+    draft && workoutDays(draft).some((entry) => entry >= monday)
+      ? [draft.sourceDayId]
+      : [];
   const week = {
     days: byWeekday(days ?? []),
     today,
-    done: progress.doneThisWeek,
+    done: new Set([...progress.doneThisWeek, ...nearlyDone]),
     offline: offline || !isOnline(),
   };
   const scheduled = week.days.find((day) => day.weekday === today);

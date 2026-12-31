@@ -30,7 +30,7 @@
 
 Verify the criteria through normal app and API entry points. Add acceptance and relevant risk checks with the implementation. Follow the selected AI rules. Match the prototype, reuse theme tokens and existing shadcn/MUI components, and inspect 320px, 390px and desktop widths.
 
-The sheet was compared with the prototype at 320px, 390px and desktop widths. It lists workouts inside the sheet, adds saving, and leaves out estimated minutes. Format, lint, builds, 10 backend tests and 62 browser tests pass. No physical phone was tested.
+The sheet was compared with the prototype at 320px, 390px and desktop widths. It lists workouts inside the sheet, adds saving, and leaves out estimated minutes. Format, lint, builds, 10 backend tests and 63 browser tests pass. No physical phone was tested.
 
 [Current decisions](../../../../epic-3/epic-3-decisions.md) · [Workout and session contract](../../../../epic-3/workout-session-contract.md) · [Current spec](../../../../epic-1/Gym-Tracker-Spec-v3.md) · [Prototype](../../../../epic-2/prototype/phase1-prototype.html)
 

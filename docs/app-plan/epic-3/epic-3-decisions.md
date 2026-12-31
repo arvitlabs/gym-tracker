@@ -117,7 +117,7 @@ Agreed with the user. The Start sheet follows the prototype.
 - **Start button.** The round button opens a sheet with today's workout from every main screen. An unfinished workout is resumed. Today's own Start button still starts directly.
 - **Planned later this week.** Starting it today swaps it with today's workout, as a swap on Plan does.
 - **Done or planned earlier this week.** It is an extra session and the week stays as planned. A swap with a day that has passed would push today's workout to next week.
-- **Today's workout is already done.** Any other choice is an extra session.
+- **Today's workout is already done.** Any other choice is an extra session. This includes a running workout that already has enough activity to count.
 - **Rest day.** Online, a later workout moves to today. Offline, it is an extra session, because offline swaps need two training days.
 - **Done this week.** A workout is done when it counted as a workout day this week, so one saved with too little activity can still be started as planned.
 - **Running workout.** With logged activity the app asks: Keep going, Save it and change, or Discard and change. Saving keeps only what was logged. With nothing logged the new workout replaces it without a question. This replaces the earlier rule that a change always discards.
