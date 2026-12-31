@@ -48,6 +48,20 @@ export async function queueSwap(userId: string, request: SwapRequest) {
   });
 }
 
+/**
+ * Move a workout to another weekday, now or on reconnect. An unanswered swap is
+ * queued with the same request ID, so the server applies it once.
+ */
+export async function moveDay(userId: string, request: SwapRequest) {
+  if (isOnline())
+    try {
+      return await swapDays(request, userId);
+    } catch (error) {
+      if (!request.targetDayId || !networkFailure(error)) throw error;
+    }
+  await queueSwap(userId, request);
+}
+
 async function acknowledge(userId: string, requestId: string) {
   return db.transaction('rw', db.weeks, async () => {
     const saved = await db.weeks.get(userId);

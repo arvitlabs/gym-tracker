@@ -2,6 +2,7 @@ import { isOnline } from '@/lib/connection';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useOutletContext } from 'react-router';
 import {
+  ArrowLeftRight,
   CalendarDays,
   Check,
   ChevronRight,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Account } from '../../account/data/session';
+import { useStartWorkout } from '../../start/startWorkoutContext';
 import { useWeekSchedule } from '../../plan/data/useWeekSchedule';
 import { target, weekdays, type Movement } from '../../plan/data/week';
 import { useToday } from '@/hooks/useToday';
@@ -32,6 +34,7 @@ export default function TodayPage() {
   const now = useToday();
   const today = localDate(now);
   const progress = useTrainingProgress(userId, today);
+  const { open: openStart } = useStartWorkout();
   const [draft, setDraft] = useState<WorkoutDraft | null | undefined>();
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState('');
@@ -305,6 +308,16 @@ export default function TodayPage() {
                       ? 'Your current workout is saved on this phone.'
                       : 'Your location and exercise targets are saved when you start.'}
                   </p>
+                  {days && state !== 'empty' && (
+                    <Button
+                      variant="outline"
+                      aria-haspopup="dialog"
+                      onClick={() => openStart({ change: true })}
+                      className="mt-3 min-h-13 w-full rounded-2xl border-workout-border-strong bg-transparent text-body font-semibold text-workout-text hover:bg-workout-border hover:text-workout-text"
+                    >
+                      <ArrowLeftRight aria-hidden /> Change workout
+                    </Button>
+                  )}
                 </>
               )}
             </div>

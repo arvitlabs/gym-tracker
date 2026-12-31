@@ -3,7 +3,14 @@ import { RouteHeader } from './PageLayout';
 import { Outlet, useOutletContext, useLocation } from 'react-router';
 import BottomNavigation from './BottomNavigation';
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+export default function AppLayout({
+  start,
+  children,
+}: {
+  /** The round button in the middle of the bottom navigation. */
+  start: React.ReactNode;
+  children: React.ReactNode;
+}) {
   const account = useOutletContext();
   const { pathname } = useLocation();
   const content = useRef<HTMLDivElement>(null);
@@ -20,7 +27,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <Outlet context={account} />
       </div>
       {children}
-      <BottomNavigation />
+      <BottomNavigation start={start} />
     </div>
   );
 }

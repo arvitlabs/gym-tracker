@@ -633,3 +633,70 @@ test('a lost refresh reply does not sign the user out', async ({
   ).toBeEnabled();
   await expect(page).toHaveURL(/\/home$/);
 });
+
+test('changing workout offline saves the first one and swaps the days once', async ({
+  page,
+  context,
+  playwright,
+}) => {
+  const account = await newAccount(playwright);
+  const schedule = async () =>
+    Object.fromEntries(
+      (
+        await db.query(
+          `SELECT d.id, d.weekday FROM "PlanDay" d JOIN "Plan" p ON p.id = d."planId"
+           WHERE p."userId" = $1 AND p.status = 'ACTIVE'`,
+          [account.id],
+        )
+      ).rows.map(({ id, weekday }) => [weekday, id]),
+    );
+  const before = await schedule();
+  await openDownloaded(page, account);
+  await goOffline(context, page);
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await expect(page).toHaveURL(/\/workout$/);
+  await page.getByRole('button', { name: 'Mark as done' }).click();
+  const [{ draft: first }] = await phoneRows(page, 'drafts');
+  expect(first.sourceDayId).toBe(before.MONDAY);
+
+  await page.getByRole('button', { name: 'Change workout' }).click();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByRole('button', { name: /^Tue/ }).click();
+  await expect(sheet).toContainText('moves to Tuesday.');
+  await sheet.getByRole('button', { name: 'Start this workout' }).click();
+  await sheet.getByRole('button', { name: 'Save it and change' }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Mark as done' }),
+  ).toBeVisible();
+  await page.reload();
+  const [{ draft: second }] = await phoneRows(page, 'drafts');
+  expect(second.sourceDayId).toBe(before.TUESDAY);
+  expect((await phoneRows(page, 'completed')).map((row) => row.key)).toEqual([
+    `${account.id}:${first.id}`,
+  ]);
+  expect(await uploaded(account)).toEqual([]);
+
+  await page.getByRole('button', { name: 'Mark as done' }).click();
+  await page.getByRole('link', { name: 'Pause and exit' }).click();
+  await goOnline(context);
+  await expect.poll(() => uploaded(account)).toMatchObject([{ id: first.id }]);
+  await expect
+    .poll(schedule)
+    .toMatchObject({ MONDAY: before.TUESDAY, TUESDAY: before.MONDAY });
+  // The second workout is still running and finishes on its own.
+  await page.getByRole('button', { name: 'Resume workout' }).click();
+  await page.getByRole('button', { name: 'All exercises' }).click();
+  await page
+    .getByRole('dialog')
+    .locator('button[aria-label*="done"]')
+    .last()
+    .click();
+  await page.getByRole('button', { name: 'Finish workout' }).click();
+  await page.getByRole('button', { name: 'Finish anyway' }).click();
+  await expect.poll(() => uploaded(account)).toHaveLength(2);
+  expect(await schedule()).toMatchObject({
+    MONDAY: before.TUESDAY,
+    TUESDAY: before.MONDAY,
+  });
+});

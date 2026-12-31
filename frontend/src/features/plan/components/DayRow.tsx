@@ -16,6 +16,8 @@ type Props = {
   number: number;
   open: boolean;
   onToggle: () => void;
+  /** Offer this workout for today, or undefined while the week is changing. */
+  onUseToday?: () => void;
   canReorder: boolean;
   onReorder: (
     dayId: string,
@@ -30,6 +32,7 @@ export default function DayRow({
   number,
   open,
   onToggle,
+  onUseToday,
   handle,
   highlighted,
   canReorder,
@@ -102,9 +105,10 @@ export default function DayRow({
         {open && day && (
           <div className="flex flex-col gap-3 px-2 pb-2.5">
             <Button
-              disabled
+              disabled={!onUseToday}
+              onClick={onUseToday}
               variant="outline"
-              className="my-2 h-auto min-h-11 w-full whitespace-normal rounded-xl border-workout-accent bg-transparent text-workout-accent disabled:opacity-75"
+              className="my-2 h-auto min-h-11 w-full whitespace-normal rounded-xl border-workout-accent bg-transparent text-workout-accent hover:bg-workout hover:text-workout-accent disabled:opacity-75"
             >
               Use this workout today
             </Button>

@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useOutletContext } from 'react-router';
 import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useOutletContext,
+} from 'react-router';
+import {
+  ArrowLeftRight,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -12,6 +19,7 @@ import {
 import { Button } from '@/components/ui/button';
 import type { Account } from '../../account/data/session';
 import { sectionInfo, target } from '../../plan/data/week';
+import { useStartWorkout } from '../../start/startWorkoutContext';
 import {
   activeWorkout,
   addWorkoutSet,
@@ -76,7 +84,13 @@ function valuesFor(exercise: WorkoutExerciseDraft, inputs: SetInputs) {
   };
 }
 
+/** Changing workout opens this page again, so the new one starts clean. */
 export default function WorkoutPage() {
+  const { key } = useLocation();
+  return <ActiveWorkout key={key} />;
+}
+
+function ActiveWorkout() {
   const { userId } = useOutletContext<Account>();
   const navigate = useNavigate();
   const [draft, setDraft] = useState<WorkoutDraft | null | undefined>();
@@ -84,6 +98,8 @@ export default function WorkoutPage() {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [confirmFinish, setConfirmFinish] = useState(false);
   const [listOpen, setListOpen] = useState(false);
+  const { open: openStart, isOpen: startOpen } = useStartWorkout();
+  const paused = listOpen || startOpen;
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [error, setError] = useState('');
   const [selectionError, setSelectionError] = useState('');
@@ -142,7 +158,7 @@ export default function WorkoutPage() {
       save(elapsed.current);
     };
     const resume = () => {
-      if (!document.hidden && !listOpen && started.current === null)
+      if (!document.hidden && !paused && started.current === null)
         started.current = performance.now();
     };
     const visible = () => {
@@ -163,7 +179,7 @@ export default function WorkoutPage() {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', visible);
     };
-  }, [draft?.id, userId, listOpen]);
+  }, [draft?.id, userId, paused]);
 
   if (!draft && !error) {
     if (draft === null) return <Navigate to="/home" replace />;
@@ -509,6 +525,15 @@ export default function WorkoutPage() {
               {completedCount} of {movements.length} exercises done
             </p>
           )}
+          <Button
+            variant="ghost"
+            aria-haspopup="dialog"
+            className="min-h-12 w-full rounded-xl border border-workout-border bg-transparent text-body text-workout-text hover:bg-panel-workout hover:text-workout-text"
+            onClick={() => openStart({ change: true })}
+          >
+            <ArrowLeftRight aria-hidden />
+            Change workout
+          </Button>
           <Button
             variant="ghost"
             className="min-h-12 w-full rounded-xl border border-workout-border bg-transparent text-body text-workout-muted hover:bg-panel-workout hover:text-workout-text"
