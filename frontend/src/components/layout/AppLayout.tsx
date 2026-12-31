@@ -11,7 +11,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     content.current?.scrollTo(0, 0);
   }, [pathname]);
   return (
-    <div className="flex h-dvh flex-col bg-workout font-body text-workout-text">
+    <div className="flex h-full flex-col bg-workout font-body text-workout-text">
       <div
         ref={content}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain"

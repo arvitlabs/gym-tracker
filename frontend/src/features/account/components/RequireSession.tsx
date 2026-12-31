@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { onReconnect } from '@/lib/connection';
 import { useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { current, onSessionEnd, type Account } from '../data/session';
@@ -32,9 +33,18 @@ export default function RequireSession({
       .catch(() => {
         if (active) setError('Could not connect. Please try again.');
       });
+    // An offline start used the saved account. Confirm it once connected.
+    const stopListening = onReconnect(() => {
+      current()
+        .then((result) => {
+          if (active) setAccount(result);
+        })
+        .catch(() => undefined);
+    });
     return () => {
       active = false;
       unsubscribe();
+      stopListening();
     };
   }, [retry]);
   if (error)

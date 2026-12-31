@@ -1,3 +1,4 @@
+import { isOnline } from '@/lib/connection';
 import Dexie, { type EntityTable } from 'dexie';
 import { AccountApiError } from '../../account/data/session';
 import { loadWeek, swapDays, type SwapRequest, type Week } from './week';
@@ -69,7 +70,7 @@ async function fetchSchedule(
     offline: true,
     conflict: false,
   });
-  if (!navigator.onLine && saved && mode !== 'reconcile') return local(saved);
+  if (!isOnline() && saved && mode !== 'reconcile') return local(saved);
   let conflict = false;
   try {
     for (const request of queued) {

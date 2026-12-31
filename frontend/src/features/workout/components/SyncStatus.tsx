@@ -1,6 +1,7 @@
 import { Check, CloudOff, CloudUpload, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { useOnlineStatus } from '@/hooks/useConnection';
+import RemovalNotice from './RemovalNotice';
 import type { CompletedWorkout } from '../data/workoutDraft';
 import { isUploading, retryWorkout } from '../data/workoutSync';
 
@@ -9,12 +10,13 @@ export default function SyncStatus({
   workout,
 }: {
   userId: string;
-  workout: CompletedWorkout;
+  /** Null once the server has the workout. */
+  workout: CompletedWorkout | null;
 }) {
   const online = useOnlineStatus();
-  const failed = workout.syncStatus === 'FAILED';
+  const failed = workout?.syncStatus === 'FAILED';
   const [Icon, text] =
-    workout.syncStatus === 'SYNCED'
+    !workout || workout.syncStatus === 'SYNCED'
       ? [Check, 'Saved to your account.']
       : failed
         ? [
@@ -38,6 +40,7 @@ export default function SyncStatus({
         />
         <span className="min-w-0 break-words">{text}</span>
       </p>
+      {workout && <RemovalNotice workout={workout} />}
       {failed && (
         <Button
           variant="outline"

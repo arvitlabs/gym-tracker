@@ -1,42 +1,26 @@
-import { Link, useOutletContext, useParams } from 'react-router';
-import { Button } from '@/components/ui/button';
+import { useOutletContext, useParams } from 'react-router';
 import type { Account } from '../../account/data/session';
+import WorkoutUnavailable from '../../workout/components/WorkoutUnavailable';
 import SyncStatus from '../../workout/components/SyncStatus';
 import type { RecordedExercise } from '../../workout/data/workoutDraft';
 import { mainResults, workoutSummary } from '../../workout/data/workoutSummary';
 import PastSection from '../components/PastSection';
-import { usePastWorkout } from '../data/usePastWorkout';
-
-const messages = {
-  offline:
-    'This workout isn’t on this phone. Connect to the internet to open it.',
-  missing: 'We couldn’t find this workout.',
-  failed: 'Could not load this workout.',
-};
+import { useFinishedWorkout } from '../../workout/data/useFinishedWorkout';
 
 export default function PastWorkoutPage() {
   const { userId } = useOutletContext<Account>();
   const { workoutId = '' } = useParams();
-  const { workout, waiting, state, retry } = usePastWorkout(userId, workoutId);
-  if (state === 'loading' && !workout)
-    return (
-      <main className="p-5 text-body" role="status">
-        Opening your workout…
-      </main>
-    );
+  const { workout, waiting, state, retry } = useFinishedWorkout(
+    userId,
+    workoutId,
+  );
   if (!workout)
     return (
-      <main className="mx-auto grid max-w-lg gap-4 p-5 text-body">
-        <p role="alert">{messages[state as keyof typeof messages]}</p>
-        {state !== 'missing' && (
-          <Button className="min-h-12 text-body" onClick={retry}>
-            Try again
-          </Button>
-        )}
-        <Link to="/progress" className="underline">
-          Back to Progress
-        </Link>
-      </main>
+      <WorkoutUnavailable
+        state={state}
+        onRetry={retry}
+        back={{ to: '/progress', label: 'Back to Progress' }}
+      />
     );
   const summary = workoutSummary(workout);
   const results = mainResults(workout);

@@ -1,3 +1,4 @@
+import { onReconnect } from '@/lib/connection';
 import { useEffect } from 'react';
 import { Outlet, useOutletContext } from 'react-router';
 import { toast } from 'sonner';
@@ -9,12 +10,10 @@ export default function WorkoutSync() {
   const account = useOutletContext<Account>();
   const { userId } = account;
   useEffect(() => {
-    let active = true;
     const sync = () => {
       if (document.hidden) return;
       syncWorkouts(userId)
-        .then(({ synced, failed }) => {
-          if (!active) return;
+        .then(({ synced, failed, removed }) => {
           // The summary already shows its own upload state.
           const onSummary =
             window.location.pathname.startsWith('/workout/complete/');
@@ -26,6 +25,10 @@ export default function WorkoutSync() {
             );
           if (failed && !onSummary)
             toast.error('A workout could not be uploaded. See Today.');
+          if (removed)
+            toast.error(
+              'A workout the server could not accept was removed from this phone.',
+            );
         })
         .catch(() => {
           // The queue stays on the phone and the next trigger tries again.
@@ -33,13 +36,12 @@ export default function WorkoutSync() {
     };
     sync();
     const timer = window.setInterval(sync, 60000);
-    window.addEventListener('online', sync);
+    const stopListening = onReconnect(sync);
     window.addEventListener('gym-workout-finished', sync);
     document.addEventListener('visibilitychange', sync);
     return () => {
-      active = false;
       window.clearInterval(timer);
-      window.removeEventListener('online', sync);
+      stopListening();
       window.removeEventListener('gym-workout-finished', sync);
       document.removeEventListener('visibilitychange', sync);
     };

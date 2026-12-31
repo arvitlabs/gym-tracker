@@ -1,58 +1,33 @@
-import { useEffect, useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import type { Account } from '../../account/data/session';
-import { completedWorkout } from '../data/activeWorkout';
 import FinishedProgress from '../../progress/components/FinishedProgress';
 import BodyMap from '../components/BodyMap';
 import SyncStatus from '../components/SyncStatus';
+import WorkoutUnavailable from '../components/WorkoutUnavailable';
 import { workoutSummary } from '../data/workoutSummary';
-import type { CompletedWorkout } from '../data/workoutDraft';
+import { useFinishedWorkout } from '../data/useFinishedWorkout';
 
 export default function WorkoutCompletePage() {
   const { userId } = useOutletContext<Account>();
-  const { workoutId } = useParams();
-  const [workout, setWorkout] = useState<CompletedWorkout | null | undefined>();
-
-  useEffect(() => {
-    let mounted = true;
-    if (!workoutId) return;
-    const read = () =>
-      void completedWorkout(userId, workoutId)
-        .then((value) => {
-          if (mounted) setWorkout(value);
-        })
-        .catch(() => {
-          if (mounted) setWorkout(null);
-        });
-    read();
-    window.addEventListener('gym-workout-updated', read);
-    return () => {
-      mounted = false;
-      window.removeEventListener('gym-workout-updated', read);
-    };
-  }, [userId, workoutId]);
-
-  if (workout === undefined)
-    return (
-      <main className="p-5 text-body" role="status">
-        Opening your workout summary…
-      </main>
-    );
+  const { workoutId = '' } = useParams();
+  const { workout, waiting, state, retry } = useFinishedWorkout(
+    userId,
+    workoutId,
+  );
   if (!workout)
     return (
-      <main className="mx-auto grid max-w-lg gap-4 p-5 text-body" role="alert">
-        <p>This completed workout is not available on this phone.</p>
-        <Button asChild className="min-h-12 text-body">
-          <Link to="/home">Back to Today</Link>
-        </Button>
-      </main>
+      <WorkoutUnavailable
+        state={state}
+        onRetry={retry}
+        back={{ to: '/home', label: 'Back to Today' }}
+      />
     );
 
   const summary = workoutSummary(workout);
   return (
-    <main className="min-h-dvh bg-workout px-5 py-8 font-body text-workout-text">
-      <div className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-lg flex-col justify-between gap-8">
+    <main className="flex min-h-full flex-col bg-workout px-5 py-8 font-body text-workout-text">
+      <div className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-between gap-8">
         <div className="space-y-5">
           <div className="flex items-end justify-between gap-3">
             <div className="min-w-0">
@@ -142,7 +117,7 @@ export default function WorkoutCompletePage() {
             ))}
           </div>
           <FinishedProgress userId={userId} workout={workout} />
-          <SyncStatus userId={userId} workout={workout} />
+          <SyncStatus userId={userId} workout={waiting} />
         </div>
         <Button
           asChild

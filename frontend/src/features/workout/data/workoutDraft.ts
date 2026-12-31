@@ -56,8 +56,8 @@ export type CompletedWorkout = WorkoutDraft & {
   durationSeconds: number;
   syncStatus: 'PENDING' | 'SYNCED' | 'FAILED';
   syncError?: string;
-  /** Phone time of the server acknowledgment. */
-  syncedAt?: string;
+  /** When the server first refused this workout. */
+  failedAt?: string;
 };
 
 // The upload accepts the same limits.
@@ -131,6 +131,28 @@ function targetSets(
   }));
 }
 
+/** Freeze one planned exercise as it is now. */
+export function draftExercise(
+  section: string,
+  item: Movement,
+): WorkoutExerciseDraft {
+  const method = loggingMethod(section, item.exercise.targetType);
+  return {
+    id: crypto.randomUUID(),
+    sourcePlanItemId: item.id,
+    exerciseId: item.exercise.id,
+    nameSnapshot: item.exercise.name,
+    muscleSnapshot: structuredClone(item.exercise.targets ?? []),
+    targetType: item.exercise.targetType ?? null,
+    trackStageId: item.stage?.id ?? null,
+    progressionTargetId: item.targetId ?? null,
+    targetSnapshot: structuredClone(item.dose),
+    loggingMethod: method,
+    doneAt: null,
+    sets: targetSets(item, method),
+  };
+}
+
 export function createWorkoutDraft(
   userId: string,
   week: Week,
@@ -145,21 +167,7 @@ export function createWorkoutDraft(
     position: sectionIndex + 1,
     items: section.items.map((item) => {
       if ('cue' in item) return { id: item.id, cue: item.cue };
-      const method = loggingMethod(section.name, item.exercise.targetType);
-      return {
-        id: crypto.randomUUID(),
-        sourcePlanItemId: item.id,
-        exerciseId: item.exercise.id,
-        nameSnapshot: item.exercise.name,
-        muscleSnapshot: structuredClone(item.exercise.targets ?? []),
-        targetType: item.exercise.targetType ?? null,
-        trackStageId: item.stage?.id ?? null,
-        progressionTargetId: item.targetId ?? null,
-        targetSnapshot: structuredClone(item.dose),
-        loggingMethod: method,
-        doneAt: null,
-        sets: targetSets(item, method),
-      };
+      return draftExercise(section.name, item);
     }),
   }));
   const first = sections

@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { mockReads, progress } = require('./support/reads.cjs');
+const { goOffline, mockReads, progress } = require('./support/reads.cjs');
 /* global document */
 
 test.use({ timezoneId: 'UTC' });
@@ -99,7 +99,7 @@ test('empty, failed and offline history each explain what to do', async ({
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText('No workouts yet')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Go to Today' })).toBeVisible();
-  await context.setOffline(true);
+  await goOffline(page);
   await expect(page.getByText(/Connect to see your history/)).toBeVisible();
   await expect(page.getByText('No workouts yet')).toHaveCount(0);
   reply = ok([entry(1)]);
@@ -247,11 +247,6 @@ test('new screens show keyboard focus and tappable controls', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  await page.route('**/api/plans/active/week?schedule=true', (route) =>
-    route.fulfill({
-      json: { success: true, data: { planId: 'plan', version: 1, days: [] } },
-    }),
-  );
   await openProgress(page, () => ok([entry(1), entry(2)], 'more'));
   await rows(page).first().waitFor();
   const problems = [];

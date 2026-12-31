@@ -1,4 +1,5 @@
-import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { isOnline } from '@/lib/connection';
+import { useOnlineStatus } from '@/hooks/useConnection';
 import { useState } from 'react';
 import { useOutletContext } from 'react-router';
 import { toast } from 'sonner';
@@ -15,10 +16,14 @@ import { advanceExercise } from '../data/exerciseProgression';
 
 export default function ExerciseStages({
   itemId,
+  effect,
   onChanged,
 }: {
   itemId: string;
-  onChanged: () => void;
+  /** What the change does to a running workout. */
+  effect?: string;
+  /** Resolves to a message for the user. */
+  onChanged: () => Promise<string>;
 }) {
   const { userId } = useOutletContext<{ userId: string }>();
   const { data, error, setError, reload } = useExerciseProgression(
@@ -157,6 +162,7 @@ export default function ExerciseStages({
           <DialogDescription className="text-body text-workout-muted">
             {data?.name} → {next?.name} (stage {next?.position}). Your previous
             exercise progression and workout history stay saved.
+            {effect && ' ' + effect}
           </DialogDescription>
           <Button
             type="button"
@@ -164,7 +170,7 @@ export default function ExerciseStages({
             className="h-auto min-h-12 whitespace-normal bg-workout-accent text-body text-workout-on-accent"
             onClick={async () => {
               if (!track || !next || saving) return;
-              if (!navigator.onLine) {
+              if (!isOnline()) {
                 setError('Reconnect to change exercise stages.');
                 setConfirm(false);
                 return;
@@ -172,9 +178,8 @@ export default function ExerciseStages({
               setSaving(true);
               try {
                 await advanceExercise(userId, itemId, track.id, track.position);
-                toast.success('Exercise stage updated.');
                 setConfirm(false);
-                onChanged();
+                toast.success(await onChanged());
               } catch (err) {
                 setError(
                   err instanceof Error

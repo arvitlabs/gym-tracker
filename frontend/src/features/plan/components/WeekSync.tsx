@@ -1,7 +1,8 @@
+import { isOnline, onReconnect } from '@/lib/connection';
 import { useEffect } from 'react';
 import { useLocation, useOutletContext } from 'react-router';
 import { toast } from 'sonner';
-import { hasPendingMoves, readSchedule } from '../data/offlineWeek';
+import { hasPendingMoves, readSchedule, savedWeek } from '../data/offlineWeek';
 
 // The Plan screen manages its own visible loading, recovery, and sync state.
 export default function WeekSync() {
@@ -11,9 +12,15 @@ export default function WeekSync() {
     if (pathname === '/plan') return;
     let active = true;
     async function sync() {
-      if (!navigator.onLine || document.hidden) return;
+      if (!isOnline() || document.hidden) return;
       try {
-        if (!(await hasPendingMoves(userId)) || !active) return;
+        if (!(await hasPendingMoves(userId))) {
+          // Offline mode needs the plan even if Today and Plan never opened.
+          if (active && pathname !== '/home' && !(await savedWeek(userId)))
+            await readSchedule(userId, 'open');
+          return;
+        }
+        if (!active) return;
         const result = await readSchedule(userId, 'sync');
         if (!active || !result || result.offline) return;
         if (result.conflict)
@@ -27,11 +34,11 @@ export default function WeekSync() {
       }
     }
     sync();
-    window.addEventListener('online', sync);
+    const stopListening = onReconnect(sync);
     document.addEventListener('visibilitychange', sync);
     return () => {
       active = false;
-      window.removeEventListener('online', sync);
+      stopListening();
       document.removeEventListener('visibilitychange', sync);
     };
   }, [userId, pathname]);

@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { mockReads, profile } = require('./support/reads.cjs');
+const { goOffline, mockReads, profile } = require('./support/reads.cjs');
 /* global document */
 
 test('profile edits are checked, kept after a failure and saved', async ({
@@ -70,13 +70,13 @@ test('profile edits are checked, kept after a failure and saved', async ({
   }
   // Losing the connection keeps what was typed and still allows signing out.
   await page.getByLabel('Age').fill('28');
-  await context.setOffline(true);
+  await goOffline(page);
   await expect(page.getByText('Connect to save changes.')).toBeVisible();
   await expect(page.getByLabel('Age')).toBeDisabled();
   await context.setOffline(false);
   await expect(page.getByLabel('Age')).toHaveValue('28');
   await expect(save).toBeEnabled();
-  await context.setOffline(true);
+  await goOffline(page);
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/log-in$/);
 });

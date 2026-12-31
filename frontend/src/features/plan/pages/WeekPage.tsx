@@ -1,3 +1,4 @@
+import { isOnline } from '@/lib/connection';
 import { useState } from 'react';
 import { Navigate, Link, useOutletContext } from 'react-router';
 import { GripVertical, RotateCcw } from 'lucide-react';
@@ -38,7 +39,7 @@ export default function WeekPage() {
   );
   if (state === 'signed-out') return <Navigate to="/log-in" replace />;
   return (
-    <main className="mx-auto max-w-lg px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-10">
+    <main className="mx-auto max-w-lg px-5 pt-[max(1.5rem,var(--safe-top,env(safe-area-inset-top)))] pb-10">
       <header className="flex items-center justify-between gap-2">
         <div className="flex flex-col gap-0.5">
           <span className="text-week-meta font-semibold tracking-widest text-workout-accent uppercase">
@@ -131,7 +132,7 @@ export default function WeekPage() {
             ? 'We couldn’t confirm your move. Retry to check and save it once.'
             : days
               ? 'Could not refresh your schedule. Moving days is paused until you reload.'
-              : navigator.onLine
+              : isOnline()
                 ? 'Could not load your week.'
                 : 'Your plan isn’t on this phone yet. Connect to the internet once to download it.'}
           <Button className="min-h-11" onClick={retry}>

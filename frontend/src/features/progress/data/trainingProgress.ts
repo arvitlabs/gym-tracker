@@ -1,4 +1,5 @@
 import { sessionRequest } from '../../account/data/session';
+import type { StoredProgress } from '../../workout/data/activeWorkout';
 import type { CompletedWorkout } from '../../workout/data/workoutDraft';
 import { localDate, workoutDays } from '../../workout/data/workoutSummary';
 
@@ -18,7 +19,7 @@ export type TrainingProgress = {
   };
   month: Period;
   lastWeek: Period;
-  finishedToday: { id: string; sourceDayId: string; onPhone: boolean }[];
+  finishedToday: { id: string; sourceDayId: string }[];
 };
 
 const dayMs = 86400000;
@@ -40,26 +41,43 @@ export function loadProgress(
   return sessionRequest('/workouts/progress?' + query, undefined, userId);
 }
 
-/** Add this phone's workouts to the server's days. Each date counts once. */
+const mondayOf = (date: string) => shift(date, -weekdayIndex(date));
+
+export function toStored(
+  userId: string,
+  today: string,
+  progress: ServerProgress,
+): StoredProgress {
+  return {
+    userId,
+    week: mondayOf(today),
+    days: progress.days,
+    weekTarget: progress.weekTarget,
+    monthTarget: progress.monthTarget,
+    lastWeekTarget: progress.lastWeekTarget,
+    finished: progress.finishedToday.map((entry) => ({
+      ...entry,
+      date: today,
+    })),
+  };
+}
+
+/** Add waiting workouts to the saved progress. Each date counts once. */
 export function combineProgress(
   today: string,
-  server: ServerProgress | null,
+  saved: StoredProgress | null,
   phone: CompletedWorkout[],
   planDays: number | null,
 ): TrainingProgress {
-  const days = new Set([
-    ...(server?.days ?? []),
-    ...phone.flatMap(workoutDays),
-  ]);
-  const monday = shift(today, -weekdayIndex(today));
+  const days = new Set([...(saved?.days ?? []), ...phone.flatMap(workoutDays)]);
+  const monday = mondayOf(today);
   const count = (from: string, before: string) =>
     [...days].filter((day) => day >= from && day < before).length;
-  const finished = phone
+  const waiting = phone
     .filter((workout) => localDate(workout.endedAt) === today)
-    .reverse()
-    .map(({ id, sourceDayId }) => ({ id, sourceDayId, onPhone: true }));
-  const known = new Set(finished.map(({ id }) => id));
-  const target = server ? server.weekTarget : planDays;
+    .reverse();
+  const known = new Set(waiting.map(({ id }) => id));
+  const target = saved ? saved.weekTarget : planDays;
   return {
     days,
     week: {
@@ -70,17 +88,23 @@ export function combineProgress(
     month: {
       count: [...days].filter((day) => day.startsWith(today.slice(0, 7)))
         .length,
-      target: server ? server.monthTarget : target && target * 4,
+      target: saved ? saved.monthTarget : target && target * 4,
     },
     lastWeek: {
       count: count(shift(monday, -7), monday),
-      target: server?.lastWeekTarget ?? null,
+      // Saved progress can be a week old when the phone has been offline.
+      target:
+        saved?.week === monday
+          ? saved.lastWeekTarget
+          : saved?.week === shift(monday, -7)
+            ? saved.weekTarget
+            : null,
     },
     finishedToday: [
-      ...finished,
-      ...(server?.finishedToday ?? [])
-        .filter(({ id }) => !known.has(id))
-        .map((entry) => ({ ...entry, onPhone: false })),
+      ...waiting.map(({ id, sourceDayId }) => ({ id, sourceDayId })),
+      ...(saved?.finished ?? []).filter(
+        ({ id, date }) => date === today && !known.has(id),
+      ),
     ],
   };
 }

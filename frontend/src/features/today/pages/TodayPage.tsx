@@ -1,3 +1,4 @@
+import { isOnline } from '@/lib/connection';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useOutletContext } from 'react-router';
 import {
@@ -155,14 +156,12 @@ export default function TodayPage() {
         }
       />
       <UnsyncedWorkouts userId={userId} />
-      {(offline || queued > 0) && days && (
+      {!offline && queued > 0 && days && (
         <p
           role="status"
           className="rounded-xl border border-workout-border bg-panel-workout p-3 text-body"
         >
-          {offline
-            ? 'Showing your saved plan offline.'
-            : 'Schedule changes are syncing.'}
+          Schedule changes are syncing.
         </p>
       )}
       {startError && (
@@ -183,7 +182,7 @@ export default function TodayPage() {
           <p>
             {days
               ? 'Could not refresh today’s plan.'
-              : navigator.onLine
+              : isOnline()
                 ? 'Could not load today’s plan.'
                 : 'Your plan isn’t on this phone yet. Connect to the internet once to download it.'}
           </p>
@@ -277,13 +276,7 @@ export default function TodayPage() {
                   variant="outline"
                   className="min-h-14 w-full rounded-2xl border-workout-accent bg-transparent text-body font-semibold text-workout-accent hover:bg-workout hover:text-workout-accent"
                 >
-                  <Link
-                    to={
-                      (finished.onPhone
-                        ? '/workout/complete/'
-                        : '/progress/workouts/') + finished.id
-                    }
-                  >
+                  <Link to={'/workout/complete/' + finished.id}>
                     <Check aria-hidden /> View summary
                   </Link>
                 </Button>
