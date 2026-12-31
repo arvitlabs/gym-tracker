@@ -4,9 +4,6 @@ Noted December 30, 2026. These items were left out of the merged work on purpose
 
 ## Not built yet
 
-- Staying signed in after a lost session refresh. Decided December 31, 2026. It needs a database migration.
-- Removing finished workouts from the phone after 7 days when uploaded and 14 days when not. Decided December 31, 2026. Offline monthly progress also needs the last result from the server, because fewer copies stay on the phone.
-- Changing exercise stage during a workout. Decided December 31, 2026. The action is hidden until it is built.
 - The round Start button in the bottom navigation. It is disabled.
 - "Use this workout today" on Plan. It is disabled. It must ask before replacing an unfinished workout.
 - Personal bests, body-weight logging and workout reminders. GT-08.01 leaves them for a later release.
