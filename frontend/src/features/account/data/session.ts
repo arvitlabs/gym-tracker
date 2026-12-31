@@ -1,3 +1,4 @@
+import { checkConnection, isOnline, reportNoAnswer } from '@/lib/connection';
 import { apiBaseUrl } from '@/config';
 export type Account = {
   userId: string;
@@ -34,7 +35,11 @@ function remember(account: Account) {
   if (account.destination === '/home') {
     localStorage.setItem(
       deviceKey,
-      JSON.stringify({ userId: owner, expires: Date.now() + 30 * 86400000 }),
+      JSON.stringify({
+        userId: owner,
+        name: account.name,
+        expires: Date.now() + 30 * 86400000,
+      }),
     );
   } else localStorage.removeItem(deviceKey);
 }
@@ -42,7 +47,7 @@ function remember(account: Account) {
 function offlineAccount(): Account | null {
   const stored = localStorage.getItem(deviceKey);
   if (!stored || localStorage.getItem(signedOutKey)) return null;
-  const { userId, expires } = JSON.parse(stored);
+  const { userId, name, expires } = JSON.parse(stored);
   if (
     typeof userId !== 'string' ||
     !userId ||
@@ -51,7 +56,13 @@ function offlineAccount(): Account | null {
   )
     return null;
   owner = userId;
-  return { name: 'Offline', userId, destination: '/home', offline: true };
+  return {
+    // Phones signed in before names were kept have none until they reconnect.
+    name: typeof name === 'string' && name ? name : 'there',
+    userId,
+    destination: '/home',
+    offline: true,
+  };
 }
 
 let pending: Promise<Account | null> | undefined;
@@ -147,7 +158,7 @@ async function restore(): Promise<Account | null> {
 }
 export function current() {
   if (localStorage.getItem(signedOutKey)) return Promise.resolve(null);
-  if (!navigator.onLine) {
+  if (!isOnline()) {
     const saved = offlineAccount();
     if (saved) return Promise.resolve(saved);
   }
@@ -160,6 +171,7 @@ export function current() {
         err instanceof TypeError ||
         (err instanceof DOMException && err.name === 'TimeoutError')
       ) {
+        reportNoAnswer();
         const cached = offlineAccount();
         if (cached) return cached;
       }
@@ -195,6 +207,8 @@ async function beginSession(response: Response, version: number) {
   sessionVersion++;
   pending = undefined;
   localStorage.removeItem(signedOutKey);
+  // The server just answered, so leave offline mode without waiting.
+  if (!isOnline()) await checkConnection();
   return account;
 }
 
@@ -280,6 +294,8 @@ export async function sessionRequest(
       throw unauthorized;
   };
   checkSession();
+  // Offline mode answers from the phone without waiting for a request to fail.
+  if (!isOnline()) throw new TypeError('Connection unavailable.');
   if (!access && !(await current())) throw unauthorized;
   checkSession();
   if (!access) throw new TypeError('Connection unavailable.');
@@ -290,6 +306,9 @@ export async function sessionRequest(
       headers: { ...authOptions.headers, Authorization: 'Bearer ' + token },
       body: input ? JSON.stringify(input) : undefined,
       signal: AbortSignal.timeout(10000),
+    }).catch((error: unknown) => {
+      reportNoAnswer();
+      throw error;
     });
   const token = access;
   let response = await send(token);

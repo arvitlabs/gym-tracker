@@ -105,8 +105,8 @@ export class AccountService {
     return issue(await this.accounts.rotate(digest(token), digest(next)), next);
   }
   async authenticatedAccount(token: string) {
-    const { grant, userId, stamp } = verifyAccess(token);
-    const account = await this.accounts.current(grant, userId, stamp);
+    const { grant, userId, stamp, proof } = verifyAccess(token);
+    const account = await this.accounts.current(grant, userId, stamp, proof);
     if (!account) throw new AuthenticationRequiredError();
     return { userId, account };
   }

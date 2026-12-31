@@ -22,7 +22,7 @@ export default function ProgressPage() {
         >
           <p>
             {workouts.length
-              ? 'You’re offline. Showing the workouts on this phone.'
+              ? 'You’re offline. Connect to see all your workouts.'
               : 'You’re offline and there are no workouts on this phone. Connect to see your history.'}
           </p>
           <Button

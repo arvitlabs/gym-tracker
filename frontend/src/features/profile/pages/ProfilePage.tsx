@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router';
 import { Button } from '@/components/ui/button';
-import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { useOnlineStatus } from '@/hooks/useConnection';
 import SignOutButton from '../../account/components/SignOutButton';
 import type { Account } from '../../account/data/session';
 import ProfileDetails from '../components/ProfileDetails';

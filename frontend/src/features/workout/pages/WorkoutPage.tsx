@@ -324,8 +324,8 @@ export default function WorkoutPage() {
     sectionInfo(currentSection);
 
   return (
-    <main className="flex h-dvh flex-col overflow-hidden bg-workout font-body text-workout-text">
-      <header className="z-10 shrink-0 bg-workout px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
+    <main className="flex h-full flex-col overflow-hidden bg-workout font-body text-workout-text">
+      <header className="z-10 shrink-0 bg-workout px-5 pt-[max(0.75rem,var(--safe-top,env(safe-area-inset-top)))] pb-3">
         <div className="mx-auto max-w-lg space-y-3">
           <div className="flex items-center justify-between gap-3">
             <Button

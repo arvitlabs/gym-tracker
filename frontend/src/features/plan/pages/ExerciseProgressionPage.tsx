@@ -1,4 +1,5 @@
-import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { isOnline } from '@/lib/connection';
+import { useOnlineStatus } from '@/hooks/useConnection';
 import LinearProgress from '@mui/material/LinearProgress';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -83,7 +84,7 @@ export default function ExerciseProgressionPage() {
                 event.preventDefault();
                 if (saving) return;
                 setProblem('');
-                if (!navigator.onLine) {
+                if (!isOnline()) {
                   setError('Reconnect to save exercise progression.');
                   return;
                 }
@@ -286,7 +287,7 @@ export default function ExerciseProgressionPage() {
                     disabled={saving || !online}
                     className="min-h-12 bg-workout-accent text-body text-workout-on-accent"
                     onClick={() => {
-                      if (!navigator.onLine) return;
+                      if (!isOnline()) return;
                       const target = {
                         id: crypto.randomUUID(),
                         sessionsToStay: 4,

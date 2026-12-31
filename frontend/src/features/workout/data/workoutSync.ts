@@ -1,9 +1,12 @@
+import { isOnline } from '@/lib/connection';
 import { AccountApiError, sessionRequest } from '../../account/data/session';
 import {
   activeWorkout,
   changed,
   completedWorkouts,
-  removeOldWorkouts,
+  confirmWorkout,
+  removalDate,
+  removeWorkout,
   setSyncState,
 } from './activeWorkout';
 import type { CompletedWorkout, WorkoutExerciseDraft } from './workoutDraft';
@@ -58,24 +61,32 @@ let uploading: string | null = null;
 export const isUploading = (workoutId: string) => uploading === workoutId;
 
 async function upload(userId: string) {
-  const result = { synced: 0, failed: 0, interrupted: false };
-  await removeOldWorkouts(userId);
-  if (!navigator.onLine) return result;
+  const result = { synced: 0, failed: 0, removed: 0, interrupted: false };
+  if (!isOnline()) return result;
+  const attempted = new Set<string>();
+  const due = (workout: CompletedWorkout) =>
+    Boolean(workout.failedAt) && Date.now() >= removalDate(workout).getTime();
   try {
     // Read the queue again each time so a workout finished meanwhile is included.
     for (;;) {
       const workout = (await completedWorkouts(userId)).find(
-        (entry) => entry.syncStatus === 'PENDING',
+        (entry) =>
+          !attempted.has(entry.id) &&
+          // A refused workout gets one last attempt before it is removed.
+          (entry.syncStatus !== 'FAILED' || due(entry)),
       );
       if (!workout) break;
+      attempted.add(workout.id);
+      // Copies kept by an earlier version are already on the server.
+      if (workout.syncStatus === 'SYNCED') {
+        await confirmWorkout(userId, workout.id);
+        continue;
+      }
       uploading = workout.id;
       changed();
       try {
         await sessionRequest('/workouts', uploadPayload(workout), userId);
-        await setSyncState(userId, workout.id, {
-          syncStatus: 'SYNCED',
-          syncedAt: new Date().toISOString(),
-        });
+        await confirmWorkout(userId, workout.id);
         result.synced++;
       } catch (error) {
         // Connection, server and login problems keep the queue for later.
@@ -85,6 +96,11 @@ async function upload(userId: string) {
         ) {
           result.interrupted = true;
           break;
+        }
+        if (due(workout)) {
+          await removeWorkout(userId, workout.id);
+          result.removed++;
+          continue;
         }
         await setSyncState(userId, workout.id, {
           syncStatus: 'FAILED',
@@ -112,7 +128,7 @@ export function syncWorkouts(userId: string): ReturnType<typeof upload> {
     return current.then(({ interrupted }) =>
       interrupted
         ? syncWorkouts(userId)
-        : { synced: 0, failed: 0, interrupted },
+        : { synced: 0, failed: 0, removed: 0, interrupted },
     );
   const request = upload(userId).finally(() => running.delete(userId));
   running.set(userId, request);

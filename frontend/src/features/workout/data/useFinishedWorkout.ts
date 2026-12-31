@@ -1,44 +1,47 @@
-import { useEffect, useState } from 'react';
-import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { checkConnection } from '@/lib/connection';
+import { useEffect, useRef, useState } from 'react';
+import { useOnlineStatus } from '@/hooks/useConnection';
 import { AccountApiError, sessionRequest } from '../../account/data/session';
 import { networkFailure } from '../../plan/data/offlineWeek';
-import { completedWorkout } from '../../workout/data/activeWorkout';
-import type {
-  CompletedWorkout,
-  RecordedWorkout,
-} from '../../workout/data/workoutDraft';
+import { completedWorkout } from './activeWorkout';
+import type { CompletedWorkout, RecordedWorkout } from './workoutDraft';
 
 type State = 'loading' | 'ready' | 'offline' | 'missing' | 'failed';
 
-export function usePastWorkout(userId: string, workoutId: string) {
+export function useFinishedWorkout(userId: string, workoutId: string) {
   const online = useOnlineStatus();
   const [phone, setPhone] = useState<CompletedWorkout | null>(null);
   const [workout, setWorkout] = useState<RecordedWorkout | null>(null);
   const [state, setState] = useState<State>('loading');
   const [attempt, setAttempt] = useState(0);
+  const loaded = useRef('');
 
   useEffect(() => {
     let active = true;
+    const key = userId + ':' + workoutId;
     async function load() {
+      // Finished workouts never change, so one read is enough.
+      if (loaded.current === key) return;
       setState('loading');
-      // Finished workouts never change, so a copy on this phone is enough.
       const saved = await completedWorkout(userId, workoutId).catch(() => null);
       if (!active) return;
       setPhone(saved);
       if (saved) {
+        loaded.current = key;
         setWorkout(saved);
         return setState('ready');
       }
       setWorkout(null);
       if (!online) return setState('offline');
       try {
-        const loaded: RecordedWorkout = await sessionRequest(
+        const copy: RecordedWorkout = await sessionRequest(
           '/workouts/' + encodeURIComponent(workoutId),
           undefined,
           userId,
         );
         if (!active) return;
-        setWorkout(loaded);
+        loaded.current = key;
+        setWorkout(copy);
         setState('ready');
       } catch (error) {
         if (!active) return;
@@ -56,7 +59,7 @@ export function usePastWorkout(userId: string, workoutId: string) {
     const updated = () =>
       void completedWorkout(userId, workoutId)
         .then((value) => {
-          if (active && value) setPhone(value);
+          if (active) setPhone(value);
         })
         .catch(() => undefined);
     window.addEventListener('gym-workout-updated', updated);
@@ -71,6 +74,10 @@ export function usePastWorkout(userId: string, workoutId: string) {
     // Shown while the workout has not reached the account.
     waiting: phone && phone.syncStatus !== 'SYNCED' ? phone : null,
     state,
-    retry: () => setAttempt((value) => value + 1),
+    retry: () => {
+      // Reconnecting loads again by itself.
+      if (online) setAttempt((value) => value + 1);
+      else void checkConnection();
+    },
   };
 }

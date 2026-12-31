@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ChevronRight } from 'lucide-react';
+import RemovalNotice from './RemovalNotice';
 import { completedWorkouts } from '../data/activeWorkout';
 import type { CompletedWorkout } from '../data/workoutDraft';
 import { isUploading } from '../data/workoutSync';
@@ -44,6 +45,7 @@ export default function UnsyncedWorkouts({ userId }: { userId: string }) {
                   ? 'Uploading…'
                   : 'Saved on this phone · Waiting to upload'}
             </span>
+            <RemovalNotice workout={workout} />
           </span>
           <ChevronRight className="size-5 shrink-0" aria-hidden />
         </Link>

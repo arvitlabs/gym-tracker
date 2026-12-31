@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { mockReads } = require('./support/reads.cjs');
+const { goOffline, mockReads, mockWorkouts } = require('./support/reads.cjs');
 const {
   muscleParts,
 } = require('../../docs/app-plan/epic-3/data/seeds/v1-r2-2026-12-25/gym-library/gym-library-seed-v1.json');
@@ -26,10 +26,9 @@ async function openToday(page, reply) {
   await page.route('**/api/plans/active/week?schedule=true', (route) =>
     route.fulfill(reply()),
   );
-  await page.route('**/api/workouts', (route) =>
-    route.fulfill({ json: { success: true, data: {} } }),
-  );
+  const uploads = await mockWorkouts(page);
   await page.goto('/home');
+  return uploads;
 }
 
 const week = {
@@ -424,12 +423,9 @@ test('logs actual sets and completion-only movements in the phone draft', async 
 test('Finish confirms partial activity and uploads the saved summary once', async ({
   page,
 }) => {
-  await openToday(page, () => ({ json: { success: true, data: week } }));
-  const uploads = [];
-  await page.route('**/api/workouts', (route) => {
-    uploads.push(route.request().postDataJSON());
-    return route.fulfill({ json: { success: true, data: {} } });
-  });
+  const uploads = await openToday(page, () => ({
+    json: { success: true, data: week },
+  }));
   await page.getByRole('button', { name: 'Start workout' }).click();
   await expect(
     page.getByRole('button', { name: 'Finish workout' }),
@@ -469,12 +465,14 @@ test('Finish confirms partial activity and uploads the saved summary once', asyn
   expect(uploads[0]).not.toHaveProperty('userId');
   expect(uploads[0].exercises).toHaveLength(2);
   expect(await savedDraft(page)).toBeUndefined();
-  const completed = await completedWorkouts(page);
-  expect(completed).toHaveLength(1);
-  expect(completed[0].workout.id).toBe(active.id);
-  expect(completed[0].workout.endedAt).toBeTruthy();
-  expect(completed[0].workout.syncStatus).toBe('SYNCED');
-  expect(completed[0].workout.sections[1].items[0].sets[0]).toMatchObject({
+  // The server has it, so no copy stays on the phone.
+  expect(await completedWorkouts(page)).toHaveLength(0);
+  expect(uploads[0].id).toBe(active.id);
+  expect(uploads[0].endedAt).toBeTruthy();
+  expect(
+    uploads[0].exercises.find(({ sectionName }) => sectionName === 'MAIN')
+      .sets[0],
+  ).toMatchObject({
     targetReps: 10,
     targetWeightKg: '12.5',
     actualReps: 8,
@@ -492,7 +490,6 @@ test('Finish confirms partial activity and uploads the saved summary once', asyn
 
 test('An offline first start keeps a local target snapshot without saving progression', async ({
   page,
-  context,
 }) => {
   const noSavedTarget = {
     ...week,
@@ -518,7 +515,10 @@ test('An offline first start keeps a local target snapshot without saving progre
     progressionWrites++;
     return route.fulfill({ status: 500 });
   });
-  await context.setOffline(true);
+  await expect(
+    page.getByRole('button', { name: 'Start workout' }),
+  ).toBeEnabled();
+  await goOffline(page);
   await page.getByRole('button', { name: 'Start workout' }).click();
   await expect(page).toHaveURL(/\/workout$/);
   const exercise = (await savedDraft(page)).sections[1].items[0];
@@ -789,35 +789,71 @@ test('a rejected upload stays on the phone and retries only when asked', async (
   expect(uploads).toBe(3);
 });
 
-test('server trouble keeps a workout queued, and confirmed copies expire after 30 days', async ({
+test('a workout that cannot upload stays 14 days, warns, and gets a last try', async ({
   page,
 }) => {
   await openToday(page, () => ({ json: { success: true, data: week } }));
-  let status = 503;
-  await page.route('**/api/workouts', (route) =>
-    route.fulfill({
-      status,
-      json: { success: status === 200, data: {}, error: null },
-    }),
-  );
+  let answer = { status: 503, json: { success: false } };
+  let uploads = 0;
+  await page.route('**/api/workouts', (route) => {
+    uploads++;
+    return route.fulfill(answer);
+  });
   await finishFirstSet(page);
   await expect(page.getByText('Waiting to upload.')).toBeVisible();
-  await page.clock.setFixedTime(new Date('2027-03-04T12:00:00Z'));
-  await page.reload();
-  await expect(page.getByText('Waiting to upload.')).toBeVisible();
-  status = 200;
-  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  const open = async (date) => {
+    await page.clock.setFixedTime(new Date(date + 'T12:00:00Z'));
+    const before = uploads;
+    await page.goto('/home');
+    await expect.poll(() => uploads).toBeGreaterThan(before);
+  };
+  const card = page.getByRole('region', { name: 'Workouts not uploaded yet' });
+  await open('2027-01-06');
+  await expect(card).toContainText('Waiting to upload');
+  await expect(card).not.toContainText('Will be removed');
+  await open('2027-01-12');
+  await expect(card).toContainText(
+    'Will be removed from this phone after Jan 18',
+  );
+  // Server trouble is not a refusal, so it stays past the date.
+  await open('2027-01-24');
+  await expect(card).toContainText('if the next upload fails');
+  expect(await completedWorkouts(page)).toHaveLength(1);
+  // The first refusal still leaves a day to see the warning.
+  answer = {
+    status: 409,
+    json: { success: false, error: { message: 'Already saved.' } },
+  };
+  await open('2027-01-24');
+  await expect(card).toContainText('Upload failed');
+  await expect(card).toContainText('after Jan 25');
+  await open('2027-01-26');
+  await expect(
+    page.getByText(/could not accept was removed from this phone/).first(),
+  ).toBeVisible();
+  await expect(card).toHaveCount(0);
+  expect(await completedWorkouts(page)).toHaveLength(0);
+});
+
+test('a workout still uploads after a long break', async ({ page }) => {
+  const uploads = await openToday(page, () => ({
+    json: { success: true, data: week },
+  }));
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await page.getByRole('button', { name: 'Log set 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Unlog set 1' }).waitFor();
+  await page.context().setOffline(true);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Finish workout' }).click();
+  await page.getByRole('button', { name: 'Finish anyway' }).click();
+  await expect(page.getByText(/when you’re back online/)).toBeVisible();
+  await page.clock.setFixedTime(new Date('2027-02-10T12:00:00Z'));
+  await page.context().setOffline(false);
   await expect(
     page.getByText('Saved to your account.', { exact: true }),
   ).toBeVisible();
-  await page.clock.setFixedTime(new Date('2027-04-02T12:00:00Z'));
-  await page.reload();
-  await expect(
-    page.getByText('Saved to your account.', { exact: true }),
-  ).toBeVisible();
-  await page.clock.setFixedTime(new Date('2027-04-04T12:00:00Z'));
-  await page.goto('/home');
-  await expect.poll(() => completedWorkouts(page)).toHaveLength(0);
+  expect(uploads).toHaveLength(1);
+  expect(await completedWorkouts(page)).toHaveLength(0);
 });
 
 test('reconnecting while an upload is failing tries again at once', async ({
@@ -1075,7 +1111,7 @@ test('a workout finished on another phone is done, and failed progress still all
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(
     page.getByRole('link', { name: 'View summary' }),
-  ).toHaveAttribute('href', '/progress/workouts/other-phone');
+  ).toHaveAttribute('href', '/workout/complete/other-phone');
 });
 
 test('every seeded muscle part has a place on the body map', async ({

@@ -83,9 +83,29 @@ Progress is calculated from saved workouts. Nothing stores a counter.
 
 ## Workout and session follow-ups — December 31, 2026
 
-Decided by the user after GT-08. The login, exercise-stage and phone-storage changes are not built yet.
+Decided by the user after GT-08. The login and exercise-stage changes are planned in GT-09.
 
 - **Lost session refresh.** The user must not have to sign in again because a connection dropped during a refresh. Planned approach: the server accepts the previous refresh token until the phone uses its replacement.
 - **Targets edited during a workout.** The running workout stays as it was. New targets apply from the next workout. This replaces the earlier rule that remaining sets take the new targets.
 - **Exercise stage changed during a workout.** This is allowed. Planned handling: with no sets logged, the new exercise replaces the old one in the running workout. With sets logged, today's exercise stays and the new stage applies from the next workout.
-- **Finished workouts on the phone.** Uploaded copies are removed after 7 days instead of 30. Workouts that have not uploaded are removed 14 days after they were finished, including rejected ones. Planned safeguards: Today warns before removal, and the app tries to upload once more before it removes anything, so a user who returns after a long break does not lose a workout that could still be saved. Unfinished workouts are not affected.
+
+## GT-09.01 — Offline mode and phone storage — December 31, 2026
+
+Decided by the user. GT-09 builds these rules together with the session and exercise-stage changes above.
+
+- **One offline mode.** The whole app reads one connection state. It checks that the server can really be reached instead of trusting the phone's signal flag.
+- **No signal outside a workout.** A prompt offers Try again and Go offline. Trying again without a connection shows the prompt again.
+- **No signal during a workout.** Only a small banner appears. Logging continues.
+- **Back online.** The app returns to online by itself and uploads what is waiting. Sync runs only while the app is open.
+- **Always kept on the phone.** The downloaded plan, the running workout and the last progress result. Without them a sudden signal loss would leave nothing to show or lose logged sets.
+- **Finished workouts, uploaded.** Removed as soon as the server confirms them. This replaces the 30-day copy from GT-07.01.
+- **Finished workouts, not uploaded.** Removed 14 days after they were finished, including rejected ones. One that the server refuses for the first time stays at least one more day. Today warns first, and the app tries to upload once more before it removes anything. This replaces the rule that they are never removed.
+- **Unfinished workouts.** Never removed automatically.
+
+| Example | Result |
+| --- | --- |
+| Signal lost on Progress, Try again fails, Go offline | The app shows saved data and an offline label until the server answers. |
+| Signal lost five times during a workout | The banner comes and goes. No set or typed value is lost. |
+| Workout finished online | It uploads, the summary stays open, and no copy stays on the phone. |
+| Workout finished offline, app opened again after 20 days with signal | It uploads first and is not lost. |
+| Rejected workout, 14 days old | Today warned about it. One last attempt fails and it is removed. |

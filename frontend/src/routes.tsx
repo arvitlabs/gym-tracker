@@ -1,5 +1,6 @@
 import ExerciseDetailsPage from './features/plan/pages/ExerciseDetailsPage';
 import ExerciseProgressionPage from './features/plan/pages/ExerciseProgressionPage';
+import ConnectionLayer from './features/connection/components/ConnectionLayer';
 import WorkoutSync from './features/workout/components/WorkoutSync';
 import WeekSync from './features/plan/components/WeekSync';
 import AppLayout from './components/layout/AppLayout';
@@ -146,57 +147,62 @@ export const router = createBrowserRouter([
     element: <RequireSession key="app" mode="active" />,
     children: [
       {
-        element: <WorkoutSync />,
+        element: <ConnectionLayer />,
         children: [
-          { path: '/workout', element: <WorkoutPage /> },
           {
-            path: '/workout/complete/:workoutId',
-            element: <WorkoutCompletePage />,
-          },
-          {
-            element: (
-              <AppLayout>
-                <WeekSync />
-              </AppLayout>
-            ),
+            element: <WorkoutSync />,
             children: [
+              { path: '/workout', element: <WorkoutPage /> },
               {
-                path: '/home',
-                element: <TodayPage />,
-                handle: { title: 'Today' },
-              },
-              { path: '/plan', element: <WeekPage /> },
-              {
-                path: '/plan/exercises/:itemId',
-                element: <ExerciseDetailsPage />,
-                handle: {
-                  title: 'Exercise details',
-                  backTo: '/plan',
-                  workoutBackTo: '/workout',
-                },
+                path: '/workout/complete/:workoutId',
+                element: <WorkoutCompletePage />,
               },
               {
-                path: '/plan/exercises/:itemId/progression',
-                element: <ExerciseProgressionPage />,
-                handle: {
-                  title: 'Exercise progression',
-                  backTo: '/plan/exercises/:itemId',
-                },
-              },
-              {
-                path: '/progress',
-                element: <ProgressPage />,
-                handle: { title: 'Progress' },
-              },
-              {
-                path: '/progress/workouts/:workoutId',
-                element: <PastWorkoutPage />,
-                handle: { title: 'Past workout', backTo: '/progress' },
-              },
-              {
-                path: '/profile',
-                element: <ProfilePage />,
-                handle: { title: 'Profile' },
+                element: (
+                  <AppLayout>
+                    <WeekSync />
+                  </AppLayout>
+                ),
+                children: [
+                  {
+                    path: '/home',
+                    element: <TodayPage />,
+                    handle: { title: 'Today' },
+                  },
+                  { path: '/plan', element: <WeekPage /> },
+                  {
+                    path: '/plan/exercises/:itemId',
+                    element: <ExerciseDetailsPage />,
+                    handle: {
+                      title: 'Exercise details',
+                      backTo: '/plan',
+                      workoutBackTo: '/workout',
+                    },
+                  },
+                  {
+                    path: '/plan/exercises/:itemId/progression',
+                    element: <ExerciseProgressionPage />,
+                    handle: {
+                      title: 'Exercise progression',
+                      backTo: '/plan/exercises/:itemId',
+                    },
+                  },
+                  {
+                    path: '/progress',
+                    element: <ProgressPage />,
+                    handle: { title: 'Progress' },
+                  },
+                  {
+                    path: '/progress/workouts/:workoutId',
+                    element: <PastWorkoutPage />,
+                    handle: { title: 'Past workout', backTo: '/progress' },
+                  },
+                  {
+                    path: '/profile',
+                    element: <ProfilePage />,
+                    handle: { title: 'Profile' },
+                  },
+                ],
               },
             ],
           },

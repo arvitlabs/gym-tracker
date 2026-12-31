@@ -23,7 +23,7 @@ export function RouteHeader() {
         ? recoveryBackTo
         : backTo;
   return (
-    <header className="border-b border-workout-border-strong bg-workout px-4 pt-[env(safe-area-inset-top)] text-workout-text">
+    <header className="border-b border-workout-border-strong bg-workout px-4 pt-[var(--safe-top,env(safe-area-inset-top))] text-workout-text">
       <div className="mx-auto flex min-h-14 max-w-screen-lg items-center gap-3 py-1">
         {back && (
           <Link

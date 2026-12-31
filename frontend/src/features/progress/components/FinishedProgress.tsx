@@ -1,5 +1,5 @@
 import { useToday } from '@/hooks/useToday';
-import type { CompletedWorkout } from '../../workout/data/workoutDraft';
+import type { RecordedWorkout } from '../../workout/data/workoutDraft';
 import { localDate, workoutDays } from '../../workout/data/workoutSummary';
 import { useTrainingProgress } from '../data/useTrainingProgress';
 import ProgressNotice from './ProgressNotice';
@@ -10,7 +10,7 @@ export default function FinishedProgress({
   workout,
 }: {
   userId: string;
-  workout: CompletedWorkout;
+  workout: RecordedWorkout;
 }) {
   const today = localDate(useToday());
   const { state, week, month, retry } = useTrainingProgress(userId, today);

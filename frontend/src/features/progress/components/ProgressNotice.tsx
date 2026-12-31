@@ -11,14 +11,14 @@ export default function ProgressNotice({
   if (state === 'offline')
     return (
       <p role="status" className="text-label font-normal text-workout-muted">
-        Offline · Counting the workouts on this phone.
+        Offline · Your last saved progress and the workouts on this phone.
       </p>
     );
   if (state !== 'failed') return null;
   return (
     <div role="alert" className="flex flex-wrap items-center gap-2">
       <p className="min-w-0 flex-1 text-label font-normal text-workout-muted">
-        Could not load your progress. Counting only the workouts on this phone.
+        Could not load your progress. Showing the last saved one.
       </p>
       <Button
         variant="outline"

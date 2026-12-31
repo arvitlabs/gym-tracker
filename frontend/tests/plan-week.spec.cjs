@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { mockReads } = require('./support/reads.cjs');
+const { goOffline, mockReads } = require('./support/reads.cjs');
 
 test.beforeEach(({ page }) => mockReads(page));
 
@@ -198,7 +198,7 @@ test('offline moves sync in version order on reconnect', async ({
       json: { success: true, data: { version: week.version } },
     });
   });
-  await context.setOffline(true);
+  await goOffline(page);
   await expect(page.getByText(/Offline · Saved week/)).toBeVisible();
   await expect(handle(page, 'Sunday')).toBeDisabled();
   await choose(page, 'Monday', 'Tuesday');
@@ -231,7 +231,7 @@ test('stale offline swap refreshes the server week without applying it again', a
       json: { success: false, error: { message: 'Stale week' } },
     });
   });
-  await context.setOffline(true);
+  await goOffline(page);
   await choose(page, 'Monday', 'Tuesday');
   await expect(page.getByText(/Pending sync/)).toBeVisible();
   await context.setOffline(false);
@@ -258,7 +258,7 @@ test('a second account cannot replay pending moves from the first account', asyn
     writes.push(route.request().postDataJSON());
     return route.fulfill({ json: { success: true, data: { version: 2 } } });
   });
-  await context.setOffline(true);
+  await goOffline(page);
   await choose(page, 'Monday', 'Tuesday');
   await expect(page.getByText(/Pending sync/)).toBeVisible();
   await page.getByRole('link', { name: /Profile/ }).click();
@@ -417,7 +417,6 @@ test('dragged weekday card follows the pointer and disappears on cancel', async 
 
 test('reset asks for confirmation and loads the recommended plan', async ({
   page,
-  context,
 }) => {
   const week = await setup(page);
   let resets = 0;
@@ -456,7 +455,7 @@ test('reset asks for confirmation and loads the recommended plan', async ({
     page.getByRole('button', { name: /Monday Recommended chest/ }),
   ).toBeVisible();
   expect(resets).toBe(1);
-  await context.setOffline(true);
+  await goOffline(page);
   await expect(button).toBeDisabled();
 });
 
@@ -634,7 +633,7 @@ test('exercise progression saves per-set targets and exercise stages use a separ
   await page.reload();
   await expect(page.getByLabel('Set 1 weight in kg')).toHaveValue('15');
   await page.getByLabel('Set 1 weight in kg').fill('17.5');
-  await context.setOffline(true);
+  await goOffline(page);
   await expect(page.getByLabel('Set 1 weight in kg')).toBeDisabled();
   await expect(
     page.getByRole('button', { name: 'Add next target', exact: true }),
@@ -675,7 +674,6 @@ test('exercise progression saves per-set targets and exercise stages use a separ
 
 test('saved plan survives offline refresh and navigation, while progression stays online-only', async ({
   page,
-  context,
 }) => {
   const week = await setup(page);
   week.days[0].sections = [
@@ -712,7 +710,7 @@ test('saved plan survives offline refresh and navigation, while progression stay
     progressionRequests++;
     return route.abort();
   });
-  await context.setOffline(true);
+  await goOffline(page);
   await page.getByRole('button', { name: 'Retry', exact: true }).click();
   await expect(handle(page, 'Monday')).toBeEnabled();
   await choose(page, 'Monday', 'Tuesday');

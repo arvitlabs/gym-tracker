@@ -1,3 +1,4 @@
+import { isOnline } from '@/lib/connection';
 import { sessionRequest } from '../../account/data/session';
 
 export type TargetSet = { reps: number; weightKg: number | null };
@@ -47,8 +48,7 @@ export function saveProgression(
   itemId: string,
   value: ExerciseProgression,
 ) {
-  if (!navigator.onLine)
-    throw new Error('Connect to save exercise progression.');
+  if (!isOnline()) throw new Error('Connect to save exercise progression.');
   return sessionRequest(
     endpoint(itemId) + '/progression',
     {
@@ -70,7 +70,7 @@ export function advanceExercise(
   trackId: string,
   position: number,
 ) {
-  if (!navigator.onLine) throw new Error('Connect to change exercise stages.');
+  if (!isOnline()) throw new Error('Connect to change exercise stages.');
   return sessionRequest(
     endpoint(itemId) + '/advance',
     { trackId, position },

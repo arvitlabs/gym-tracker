@@ -1,3 +1,4 @@
+import { isOnline } from '@/lib/connection';
 import { sessionRequest } from '../../account/data/session';
 import { networkFailure, savedWeek } from './offlineWeek';
 import type { Movement } from './week';
@@ -8,7 +9,7 @@ export async function loadExerciseDetails(
   userId: string,
   itemId: string,
 ): Promise<ExerciseDetails> {
-  if (navigator.onLine) {
+  if (isOnline()) {
     try {
       return await sessionRequest(
         '/plans/active/items/' + encodeURIComponent(itemId),

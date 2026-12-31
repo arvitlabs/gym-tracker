@@ -1,4 +1,4 @@
-import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { useOnlineStatus } from '@/hooks/useConnection';
 import { useEffect, useState } from 'react';
 import {
   Link,
@@ -13,6 +13,10 @@ import {
   type ExerciseDetails,
 } from '../data/exerciseDetails';
 import { hasProgression, sectionInfo, target } from '../data/week';
+import {
+  applyNewStage,
+  workoutExercise,
+} from '../../workout/data/activeWorkout';
 import ExerciseStages from '../components/ExerciseStages';
 
 export default function ExerciseDetailsPage() {
@@ -24,6 +28,9 @@ export default function ExerciseDetailsPage() {
   const [data, setData] = useState<ExerciseDetails>();
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
+  // The same exercise in the workout the user came from.
+  const [running, setRunning] =
+    useState<Awaited<ReturnType<typeof workoutExercise>>>(null);
   function reload() {
     setData(undefined);
     setError('');
@@ -47,6 +54,31 @@ export default function ExerciseDetailsPage() {
       active = false;
     };
   }, [userId, itemId, attempt]);
+  useEffect(() => {
+    if (!fromWorkout) return;
+    let active = true;
+    workoutExercise(userId, itemId)
+      .then((value) => {
+        if (active) setRunning(value);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [userId, itemId, fromWorkout, attempt]);
+  async function changeStage() {
+    try {
+      if (!running) return 'Exercise stage updated.';
+      return (await applyNewStage(userId, itemId))
+        ? 'Exercise stage updated in this workout.'
+        : 'Exercise stage updated. It starts with your next workout.';
+    } catch {
+      return 'Exercise stage updated. This workout keeps its exercise.';
+    } finally {
+      reload();
+    }
+  }
+
   if (error)
     return (
       <main className="mx-auto grid max-w-lg gap-4 p-5 text-body">
@@ -79,6 +111,15 @@ export default function ExerciseDetailsPage() {
         >
           Offline · Saved exercise and current targets. Connect to change
           progression.
+        </p>
+      )}
+      {running && running.exercise.exerciseId !== exercise.id && (
+        <p
+          role="status"
+          className="rounded-xl border border-workout-border bg-panel-workout p-3"
+        >
+          Today’s workout still uses {running.exercise.nameSnapshot}. This is
+          your exercise from the next workout.
         </p>
       )}
       <header className="grid gap-2">
@@ -119,9 +160,19 @@ export default function ExerciseDetailsPage() {
           {data.stage.notes && ' · ' + data.stage.notes}
         </p>
       )}
-      {/* Changing stage is not available while a workout is running. */}
-      {data.stage && !fromWorkout && (
-        <ExerciseStages key={exercise.id} itemId={itemId} onChanged={reload} />
+      {data.stage && (!fromWorkout || running) && (
+        <ExerciseStages
+          key={exercise.id}
+          itemId={itemId}
+          effect={
+            !running
+              ? undefined
+              : running.logged
+                ? `You already logged ${running.exercise.nameSnapshot} today, so it stays in this workout.`
+                : 'It replaces this exercise in your current workout.'
+          }
+          onChanged={changeStage}
+        />
       )}
       {hasProgression(data.section, exercise.targetType) && (
         <Button

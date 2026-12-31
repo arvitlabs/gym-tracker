@@ -1,3 +1,4 @@
+import { isOnline } from '@/lib/connection';
 import Dexie, { type EntityTable } from 'dexie';
 import { AccountApiError } from '../../account/data/session';
 import {
@@ -5,9 +6,10 @@ import {
   saveProgression,
 } from '../../plan/data/exerciseProgression';
 import { networkFailure, readSchedule } from '../../plan/data/offlineWeek';
-import { hasProgression, type Week } from '../../plan/data/week';
+import { hasProgression, type Movement, type Week } from '../../plan/data/week';
 import {
   createWorkoutDraft,
+  draftExercise,
   maxReps,
   maxSets,
   workoutExerciseDone,
@@ -15,6 +17,7 @@ import {
   type WorkoutDraft,
   type WorkoutExerciseDraft,
 } from './workoutDraft';
+import { localDate, workoutDays } from './workoutSummary';
 
 type StoredDraft = { userId: string; draft: WorkoutDraft };
 type StoredCompleted = {
@@ -22,12 +25,29 @@ type StoredCompleted = {
   userId: string;
   workout: CompletedWorkout;
 };
+/** The last progress from the server, plus workouts uploaded since. */
+export type StoredProgress = {
+  userId: string;
+  /** Monday of the week the targets belong to. */
+  week: string;
+  days: string[];
+  weekTarget: number | null;
+  monthTarget: number | null;
+  lastWeekTarget: number | null;
+  finished: { id: string; sourceDayId: string; date: string }[];
+};
 const db = new Dexie('gym-tracker-workouts') as Dexie & {
   drafts: EntityTable<StoredDraft, 'userId'>;
   completed: EntityTable<StoredCompleted, 'key'>;
+  progress: EntityTable<StoredProgress, 'userId'>;
 };
 db.version(1).stores({ drafts: 'userId' });
 db.version(2).stores({ drafts: 'userId', completed: 'key, userId' });
+db.version(3).stores({
+  drafts: 'userId',
+  completed: 'key, userId',
+  progress: 'userId',
+});
 
 export function changed() {
   window.dispatchEvent(new Event('gym-workout-updated'));
@@ -98,31 +118,91 @@ export async function finishWorkout(
   return completed;
 }
 
+/** Save the default target of an exercise that has none yet. */
+async function ensureTarget(userId: string, section: string, item: Movement) {
+  if (item.targetId || !hasProgression(section, item.exercise.targetType))
+    return;
+  const progression = await loadProgression(userId, item.id);
+  if (progression.version !== 0) return;
+  try {
+    await saveProgression(userId, item.id, progression);
+  } catch (error) {
+    if (!(error instanceof AccountApiError) || error.status !== 409)
+      throw error;
+    // Another start may have created the default. The fresh week read selects it.
+  }
+}
+
 async function ensureTargets(userId: string, week: Week, dayId: string) {
   const day = week.days.find((entry) => entry.id === dayId);
   if (!day) throw new Error('Your scheduled workout changed. Refresh Today.');
   const seen = new Set<string>();
-  for (const section of day.sections) {
+  for (const section of day.sections)
     for (const item of section.items) {
-      if (
-        !('exercise' in item) ||
-        item.targetId ||
-        !hasProgression(section.name, item.exercise.targetType) ||
-        seen.has(item.exercise.id)
-      )
-        continue;
-      seen.add(item.exercise.id);
-      const progression = await loadProgression(userId, item.id);
-      if (progression.version !== 0) continue;
-      try {
-        await saveProgression(userId, item.id, progression);
-      } catch (error) {
-        if (!(error instanceof AccountApiError) || error.status !== 409)
-          throw error;
-        // Another start may have created the default. The fresh week read below selects it.
-      }
+      if (!('exercise' in item) || seen.has(item.exercise.id)) continue;
+      // Only main exercises have targets, so a warm-up must not hide one.
+      if (section.name === 'MAIN') seen.add(item.exercise.id);
+      await ensureTarget(userId, section.name, item);
     }
+}
+
+function plannedItem(week: Week | undefined, itemId: string) {
+  for (const day of week?.days ?? [])
+    for (const section of day.sections)
+      for (const item of section.items)
+        if ('exercise' in item && item.id === itemId)
+          return { section: section.name, item };
+  return null;
+}
+
+const logged = (exercise: WorkoutExerciseDraft) =>
+  exercise.doneAt !== null || exercise.sets.some((set) => set.doneAt);
+
+/** The running workout's exercise for a plan item, and whether it has activity. */
+export async function workoutExercise(userId: string, itemId: string) {
+  const draft = await activeWorkout(userId);
+  const exercise = draft?.sections
+    .flatMap((section) => section.items)
+    .find(
+      (item): item is WorkoutExerciseDraft =>
+        'sourcePlanItemId' in item && item.sourcePlanItemId === itemId,
+    );
+  return exercise ? { exercise, logged: logged(exercise) } : null;
+}
+
+/**
+ * Use a newly chosen exercise stage in the running workout. An exercise with
+ * logged sets stays, and the new stage applies from the next workout.
+ */
+export async function applyNewStage(userId: string, itemId: string) {
+  let week = (await readSchedule(userId, 'reconcile'))?.week;
+  let planned = plannedItem(week, itemId);
+  if (planned && !planned.item.targetId) {
+    await ensureTarget(userId, planned.section, planned.item);
+    week = (await readSchedule(userId, 'reconcile'))?.week;
+    planned = plannedItem(week, itemId);
   }
+  if (!planned) throw new Error('Exercise not found in your active plan.');
+  const { section, item } = planned;
+  const replaced = await db.transaction('rw', db.drafts, async () => {
+    const saved = await db.drafts.get(userId);
+    for (const { items } of saved?.draft.sections ?? []) {
+      const index = items.findIndex(
+        (entry) =>
+          'sourcePlanItemId' in entry && entry.sourcePlanItemId === itemId,
+      );
+      const current = items[index];
+      if (!current || 'cue' in current) continue;
+      if (logged(current)) return false;
+      // The same ID keeps the user's place in the workout.
+      items[index] = { ...draftExercise(section, item), id: current.id };
+      await db.drafts.put(saved!);
+      return true;
+    }
+    return false;
+  });
+  if (replaced) changed();
+  return replaced;
 }
 
 export async function startWorkout(
@@ -132,7 +212,7 @@ export async function startWorkout(
 ) {
   const existing = await activeWorkout(userId);
   if (existing) return existing;
-  const online = navigator.onLine;
+  const online = isOnline();
   let result;
   try {
     result = await readSchedule(userId, online ? 'reconcile' : 'open');
@@ -351,34 +431,82 @@ export async function completedWorkouts(userId: string) {
     .sort((a, b) => a.endedAt.localeCompare(b.endedAt));
 }
 
+const dayMs = 86400000;
+const keptMs = 14 * dayMs;
+
+/**
+ * When a workout that never uploaded may leave the phone: 14 days after it was
+ * finished, and at least a day after the server first refused it.
+ */
+export function removalDate({ endedAt, failedAt }: CompletedWorkout) {
+  return new Date(
+    Math.max(
+      Date.parse(endedAt) + keptMs,
+      failedAt ? Date.parse(failedAt) + dayMs : 0,
+    ),
+  );
+}
+
 export async function setSyncState(
   userId: string,
   workoutId: string,
-  state: Pick<CompletedWorkout, 'syncStatus' | 'syncError' | 'syncedAt'>,
+  state: Pick<CompletedWorkout, 'syncStatus' | 'syncError'>,
 ) {
   await db.transaction('rw', db.completed, async () => {
     const row = await db.completed.get(`${userId}:${workoutId}`);
-    // Another tab may already hold the acknowledgment.
-    if (!row || row.workout.syncStatus === 'SYNCED') return;
+    if (!row) return;
+    const { workout } = row;
     await db.completed.put({
       ...row,
-      workout: { ...row.workout, syncError: undefined, ...state },
+      workout: {
+        ...workout,
+        syncError: undefined,
+        ...state,
+        failedAt:
+          state.syncStatus === 'FAILED'
+            ? (workout.failedAt ?? new Date().toISOString())
+            : workout.failedAt,
+      },
     });
   });
 }
 
-const retention = 30 * 86400000;
+export async function removeWorkout(userId: string, workoutId: string) {
+  await db.completed.delete(`${userId}:${workoutId}`);
+}
 
-/** Remove confirmed workouts after 30 days. Unsynced ones always stay. */
-export async function removeOldWorkouts(userId: string) {
-  await db.completed
-    .where('userId')
-    .equals(userId)
-    .filter(
-      ({ workout }) =>
-        workout.syncStatus === 'SYNCED' &&
-        Boolean(workout.syncedAt) &&
-        Date.now() - Date.parse(workout.syncedAt!) > retention,
-    )
-    .delete();
+export async function savedProgress(userId: string) {
+  return (await db.progress.get(userId)) ?? null;
+}
+
+export async function saveProgress(progress: StoredProgress) {
+  await db.progress.put(progress);
+}
+
+/**
+ * The server has this workout, so its copy leaves the phone. Its days stay in
+ * the saved progress, or offline counts would drop until the next read.
+ */
+export async function confirmWorkout(userId: string, workoutId: string) {
+  await db.transaction('rw', db.completed, db.progress, async () => {
+    const key = `${userId}:${workoutId}`;
+    const row = await db.completed.get(key);
+    if (!row) return;
+    const saved = await db.progress.get(userId);
+    if (saved)
+      await db.progress.put({
+        ...saved,
+        days: [...new Set([...saved.days, ...workoutDays(row.workout)])],
+        finished: [
+          ...saved.finished.filter(({ id }) => id !== workoutId),
+          {
+            id: workoutId,
+            sourceDayId: row.workout.sourceDayId,
+            date: localDate(row.workout.endedAt),
+          },
+        ],
+      });
+    await db.completed.delete(key);
+  });
+  window.dispatchEvent(new Event('gym-workout-uploaded'));
 }

@@ -1,4 +1,4 @@
-import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { useOnlineStatus } from '@/hooks/useConnection';
 import { useEffect, useRef, useState } from 'react';
 import {
   loadProgression,

@@ -67,7 +67,7 @@ async function startApi(databaseUrl) {
     const week = (await send('/plans/active/week?schedule=true', token)).data;
     return { userId, token, week };
   };
-  return { api, send, join };
+  return { api, base, send, join };
 }
 
 function payload(week, day, change = {}) {

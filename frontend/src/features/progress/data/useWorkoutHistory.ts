@@ -1,5 +1,6 @@
+import { checkConnection } from '@/lib/connection';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { useOnlineStatus } from '@/hooks/useConnection';
 import { networkFailure } from '../../plan/data/offlineWeek';
 import { completedWorkouts } from '../../workout/data/activeWorkout';
 import type { CompletedWorkout } from '../../workout/data/workoutDraft';
@@ -22,7 +23,14 @@ export function useWorkoutHistory(userId: string) {
     const read = () =>
       void completedWorkouts(userId)
         .then((workouts) => {
-          if (active) setPhone(workouts);
+          if (!active) return;
+          // A workout that just uploaded left the phone but not this list.
+          setPhone((previous) => [
+            ...workouts,
+            ...previous
+              .filter((old) => !workouts.some(({ id }) => id === old.id))
+              .map((old) => ({ ...old, syncStatus: 'SYNCED' as const })),
+          ]);
         })
         .catch(() => undefined);
     read();
@@ -80,6 +88,10 @@ export function useWorkoutHistory(userId: string) {
     more,
     hasMore: state === 'ready' && Boolean(server?.next),
     loadMore,
-    retry: () => setAttempt((value) => value + 1),
+    retry: () => {
+      // Reconnecting loads again by itself.
+      if (online) setAttempt((value) => value + 1);
+      else void checkConnection();
+    },
   };
 }

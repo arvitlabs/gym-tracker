@@ -1,3 +1,9 @@
+import {
+  checkConnection,
+  isOnline,
+  onReconnect,
+  subscribe,
+} from '@/lib/connection';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { AccountApiError } from '../../account/data/session';
@@ -22,7 +28,7 @@ type State =
   | 'empty';
 
 export function useWeekSchedule(userId: string) {
-  const [offline, setOffline] = useState(!navigator.onLine);
+  const [offline, setOffline] = useState(!isOnline());
   const [queued, setQueued] = useState(0);
   const pending = useRef<ReturnType<typeof readSchedule> | null>(null);
   const [week, setWeek] = useState<Week>();
@@ -100,7 +106,7 @@ export function useWeekSchedule(userId: string) {
   useEffect(() => {
     function reconnect() {
       if (
-        navigator.onLine &&
+        isOnline() &&
         !document.hidden &&
         !pending.current &&
         !retryRequest.current
@@ -108,14 +114,14 @@ export function useWeekSchedule(userId: string) {
         reload();
     }
     function disconnect() {
-      setOffline(true);
+      if (!isOnline()) setOffline(true);
     }
-    window.addEventListener('online', reconnect);
-    window.addEventListener('offline', disconnect);
+    const stopReconnect = onReconnect(reconnect);
+    const stopDisconnect = subscribe(disconnect);
     document.addEventListener('visibilitychange', reconnect);
     return () => {
-      window.removeEventListener('online', reconnect);
-      window.removeEventListener('offline', disconnect);
+      stopReconnect();
+      stopDisconnect();
       document.removeEventListener('visibilitychange', reconnect);
     };
   }, []);
@@ -139,7 +145,7 @@ export function useWeekSchedule(userId: string) {
   async function submit(request: SwapRequest) {
     setState('saving');
     try {
-      if (offline || !navigator.onLine) return await saveLocally(request);
+      if (offline || !isOnline()) return await saveLocally(request);
       await swapDays(request, userId);
       if (!mounted.current) return;
       retryRequest.current = null;
@@ -167,7 +173,7 @@ export function useWeekSchedule(userId: string) {
     const second = dayAt(target);
     const day = first ?? second;
     if (!day) return;
-    if ((offline || !navigator.onLine) && (!first || !second)) {
+    if ((offline || !isOnline()) && (!first || !second)) {
       toast.error('Choose two training days while offline.');
       return;
     }
@@ -194,7 +200,7 @@ export function useWeekSchedule(userId: string) {
       !week ||
       state !== 'ready' ||
       offline ||
-      !navigator.onLine ||
+      !isOnline() ||
       queued ||
       sourceId === targetId
     )
@@ -232,8 +238,7 @@ export function useWeekSchedule(userId: string) {
   }
 
   async function reset() {
-    if (!week || state !== 'ready' || offline || !navigator.onLine || queued)
-      return;
+    if (!week || state !== 'ready' || offline || !isOnline() || queued) return;
     setState('saving');
     try {
       await resetPlan(userId, { planId: week.planId, version: week.version });
@@ -251,6 +256,8 @@ export function useWeekSchedule(userId: string) {
 
   function retry() {
     if (retryRequest.current) void submit(retryRequest.current);
+    // Reconnecting reloads the week by itself.
+    else if (!isOnline()) void checkConnection();
     else reload();
   }
 
