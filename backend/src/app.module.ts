@@ -3,6 +3,7 @@ import { FirstPlanRepository } from './features/onboarding/persistence/first-pla
 import { AccountModule } from './features/account/account.module';
 import { WorkoutModule } from './features/workout/workout.module';
 import { PlanModule } from './features/plan/plan.module';
+import { ProfileModule } from './features/profile/profile.module';
 import { DatabaseModule } from './infrastructure/database/database.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -15,6 +16,7 @@ import { HealthController } from './health.controller';
     AccountModule,
     WorkoutModule,
     PlanModule,
+    ProfileModule,
   ],
   providers: [FirstPlanRepository],
   controllers: [HealthController, FirstPlanController],

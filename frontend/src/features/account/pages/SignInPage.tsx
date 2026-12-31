@@ -39,7 +39,7 @@ export default function SignInPage() {
       const resume =
         data.destination === '/home' &&
         typeof from === 'string' &&
-        /^\/(home|plan|plan\/exercises\/[\w-]+(\/progression)?|profile|plan-result)(?:[?#]|$)/.test(
+        /^\/(home|plan|plan\/exercises\/[\w-]+(\/progression)?|progress|progress\/workouts\/[\w-]+|profile|plan-result)(?:[?#]|$)/.test(
           from,
         );
       navigate(resume ? from : data.destination, { replace: true });

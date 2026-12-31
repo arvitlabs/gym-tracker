@@ -29,7 +29,7 @@ test.beforeAll(async () => {
 });
 test.afterAll(() => db?.end());
 
-async function createAccount(request) {
+async function createAccount(request, weightKg = 70) {
   const id = randomUUID();
   const password = randomBytes(12).toString('hex');
   const phone =
@@ -48,7 +48,7 @@ async function createAccount(request) {
   const { accessToken } = (await login.json()).data;
   const plan = await request.post('/api/onboarding/plan', {
     headers: { ...headers, Authorization: 'Bearer ' + accessToken },
-    data: answers,
+    data: { ...answers, weightKg },
   });
   expect(plan.ok(), await plan.text()).toBe(true);
   return { id, phone, password };
@@ -120,6 +120,18 @@ async function logWorkout(page, beforeFinish = async () => {}) {
   return { id: draft.id, exercise };
 }
 
+// A page that opens while offline can send a request before the browser applies
+// offline mode. The server would then replace a session the page never receives.
+const block = (route) => route.abort('internetdisconnected');
+async function goOffline(context) {
+  await context.route('**/api/**', block);
+  await context.setOffline(true);
+}
+async function goOnline(context) {
+  await context.unroute('**/api/**', block);
+  await context.setOffline(false);
+}
+
 async function openDownloaded(page, account) {
   // A recent Monday always has a workout in the published plan.
   const monday = new Date();
@@ -154,7 +166,7 @@ test('an offline workout survives reopening and a lost reply, then exists once',
   });
   const account = await createAccount(request);
   await openDownloaded(page, account);
-  await context.setOffline(true);
+  await goOffline(context);
   await page.reload();
   const { id, exercise } = await logWorkout(page, async (logged) => {
     await page.reload();
@@ -189,15 +201,27 @@ test('an offline workout survives reopening and a lost reply, then exists once',
     ).toBeLessThanOrEqual(width);
   }
   expect(await uploaded(account)).toHaveLength(0);
+  await page.goto('/progress');
+  const history = page.getByRole('region', { name: 'History' });
+  await expect(history.getByRole('listitem')).toHaveCount(1);
+  await history.getByRole('link', { name: /Not uploaded yet/ }).click();
+  await expect(page).toHaveURL(new RegExp('/progress/workouts/' + id));
+  await expect(page.getByText(/when you’re back online/)).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: exercise.nameSnapshot }),
+  ).toBeVisible();
+  await expect(page.getByText('2.5 × 6')).toBeVisible();
+  await page.goto('/workout/complete/' + id);
 
   // The server commits, but the phone never receives the reply.
   let lost = 0;
   await context.route('**/api/workouts', async (route) => {
     lost++;
     await route.fetch();
-    await route.abort();
+    // The reload below can end a retry that is still waiting here.
+    await route.abort().catch(() => undefined);
   });
-  await context.setOffline(false);
+  await goOnline(context);
   await expect.poll(() => uploaded(account)).toHaveLength(1);
   await expect(page.getByText('Waiting to upload.')).toBeVisible();
   expect(lost).toBeGreaterThan(0);
@@ -236,6 +260,12 @@ test('an offline workout survives reopening and a lost reply, then exists once',
     [id],
   );
   expect(credits.rowCount).toBe(1);
+  // The uploaded copy replaces the one on the phone.
+  await page.goto('/progress');
+  await expect(history.getByRole('listitem')).toHaveCount(1);
+  await expect(history).toContainText(/ended early/i);
+  await expect(history).toContainText(/1\/\d+ main/);
+  await expect(page.getByText(/Not uploaded yet/)).toHaveCount(0);
   await request.dispose();
 });
 
@@ -249,9 +279,11 @@ test('an expired login and another account leave the queue with its owner', asyn
       playwright.request.newContext({ baseURL: 'http://127.0.0.1:4175' }),
     ),
   );
-  const [owner, other] = await Promise.all(requests.map(createAccount));
+  const [owner, other] = await Promise.all(
+    requests.map((request, index) => createAccount(request, 70 + index)),
+  );
   await openDownloaded(page, owner);
-  await context.setOffline(true);
+  await goOffline(context);
   const { id } = await logWorkout(page);
   await db.query(
     'UPDATE "RefreshToken" SET "revokedAt" = now() WHERE "userId" = $1',
@@ -261,7 +293,7 @@ test('an expired login and another account leave the queue with its owner', asyn
     owner.id,
     randomUUID(),
   ]);
-  await context.setOffline(false);
+  await goOnline(context);
   await expect(page).toHaveURL(/\/log-in$/);
   expect(await phoneRows(page, 'completed')).toHaveLength(1);
 
@@ -275,7 +307,18 @@ test('an expired login and another account leave the queue with its owner', asyn
   await expect(page.getByText(/not available on this phone/)).toBeVisible();
   expect(await uploaded(other)).toHaveLength(0);
   expect(await uploaded(owner)).toHaveLength(0);
+  await page.goto('/progress');
+  await expect(page.getByText('No workouts yet')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'This week' })).toContainText(
+    '0of 5',
+  );
+  await page.goto('/home');
+  await expect(page.getByText('Done today')).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Start workout' }),
+  ).toBeEnabled();
   await page.goto('/profile');
+  await expect(page.getByLabel('Weight · kg')).toHaveValue('71');
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/log-in$/);
 
@@ -288,4 +331,72 @@ test('an expired login and another account leave the queue with its owner', asyn
     .toBe('SYNCED');
   expect(await uploaded(other)).toHaveLength(0);
   await Promise.all(requests.map((request) => request.dispose()));
+});
+
+test('an offline workout counts once in progress before and after it uploads', async ({
+  page,
+  context,
+  playwright,
+}) => {
+  const request = await playwright.request.newContext({
+    baseURL: 'http://127.0.0.1:4175',
+  });
+  const account = await createAccount(request);
+  await openDownloaded(page, account);
+  await goOffline(context);
+  await page.getByRole('button', { name: 'Start workout' }).click();
+  await expect(page).toHaveURL(/\/workout$/);
+  const [{ draft }] = await phoneRows(page, 'drafts');
+  const main = draft.sections.find(({ name }) => name === 'MAIN').items;
+  // Three of the five main exercises, one set each.
+  for (const exercise of main.slice(0, 3)) {
+    await page.getByRole('button', { name: 'All exercises' }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: new RegExp('^' + exercise.nameSnapshot) })
+      .first()
+      .click();
+    if (exercise.loggingMethod === 'REPS_WEIGHT')
+      await page
+        .getByRole('spinbutton', { name: 'Set 1 weight in kg' })
+        .fill('20');
+    await page.getByRole('button', { name: 'Log set 1', exact: true }).click();
+    await expect(
+      page.getByRole('button', { name: 'Unlog set 1' }),
+    ).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'All exercises' }).click();
+  await page
+    .getByRole('dialog')
+    .locator('button[aria-label*="done"]')
+    .last()
+    .click();
+  await page.getByRole('button', { name: 'Finish workout' }).click();
+  await page.getByRole('button', { name: 'Finish anyway' }).click();
+  const card = page.getByRole('region', { name: 'Your progress' });
+  await expect(card).toContainText('of 5 days this week');
+  await expect(card).toContainText('1 of 20 this month');
+  await page.goto('/home');
+  await expect(page.getByText('Done today')).toBeVisible();
+  await expect(page.getByText(/Waiting to upload/)).toBeVisible();
+  const ring = card.getByRole('img', { name: '1 of 5 workout days this week' });
+  await expect(ring).toBeVisible();
+  await expect(card).toContainText('Counting the workouts on this phone');
+  await goOnline(context);
+  await expect.poll(() => uploaded(account)).toHaveLength(1);
+  await expect(page.getByText(/Waiting to upload/)).toHaveCount(0);
+  await expect(ring).toBeVisible();
+  await expect(card).not.toContainText('Counting the workouts');
+  await page.goto('/progress');
+  await expect(page.getByRole('region', { name: 'This week' })).toContainText(
+    '1of 5',
+  );
+  const day = new Date(draft.startedAt).getUTCDate();
+  await expect(
+    page.getByRole('img', { name: 'Workout days this month: ' + day }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'History' }).getByRole('listitem'),
+  ).toHaveCount(1);
+  await request.dispose();
 });

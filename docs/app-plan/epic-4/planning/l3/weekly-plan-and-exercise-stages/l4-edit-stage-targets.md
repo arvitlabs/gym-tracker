@@ -11,6 +11,6 @@
 ## Acceptance criteria
 
 - Given a user enters valid targets including 0 kg, when they save online, then the targets persist under the same stage ID.
-- Given an active workout has completed sets, when the user edits its stage, then completed sets keep their original targets and upcoming sets use the updated targets.
+- Given a workout is running, when the user edits a target, then that workout keeps its original targets and the next workout uses the new ones. Changed by the user on December 31, 2026.
 
 [Plan screens](../../../../../outdated/pre-dec-7/phase1-build-notes.md#plan-dedicated-planning-space-separate-from-logging) · [Plan and stage decisions](../../../../epic-3/archive/pre-2026-12-07/epic-3-decisions.md#schema-v1--initial-implementation)

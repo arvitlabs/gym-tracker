@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useOutletContext } from 'react-router';
 import {
   CalendarDays,
+  Check,
   ChevronRight,
   Dumbbell,
   MapPin,
@@ -12,6 +13,10 @@ import { Button } from '@/components/ui/button';
 import type { Account } from '../../account/data/session';
 import { useWeekSchedule } from '../../plan/data/useWeekSchedule';
 import { target, weekdays, type Movement } from '../../plan/data/week';
+import { useToday } from '@/hooks/useToday';
+import TodayProgress from '../../progress/components/TodayProgress';
+import { useTrainingProgress } from '../../progress/data/useTrainingProgress';
+import { localDate } from '../../workout/data/workoutSummary';
 import UnsyncedWorkouts from '../../workout/components/UnsyncedWorkouts';
 import { activeWorkout, startWorkout } from '../../workout/data/activeWorkout';
 import {
@@ -19,15 +24,13 @@ import {
   type WorkoutDraft,
 } from '../../workout/data/workoutDraft';
 
-function today() {
-  return new Date();
-}
-
 export default function TodayPage() {
   const { userId, name } = useOutletContext<Account>();
   const navigate = useNavigate();
   const { days, state, retry, offline, queued } = useWeekSchedule(userId);
-  const [now, setNow] = useState(today);
+  const now = useToday();
+  const today = localDate(now);
+  const progress = useTrainingProgress(userId, today);
   const [draft, setDraft] = useState<WorkoutDraft | null | undefined>();
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState('');
@@ -71,27 +74,15 @@ export default function TodayPage() {
     }
   }
 
-  useEffect(() => {
-    const update = () => setNow(today());
-    const nextMidnight = new Date(now);
-    nextMidnight.setHours(24, 0, 0, 0);
-    const timer = window.setTimeout(
-      update,
-      nextMidnight.getTime() - Date.now() + 50,
-    );
-    window.addEventListener('focus', update);
-    document.addEventListener('visibilitychange', update);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('focus', update);
-      document.removeEventListener('visibilitychange', update);
-    };
-  }, [now.toDateString()]);
-
   if (state === 'signed-out') return <Navigate to="/log-in" replace />;
 
   const weekday = weekdays[(now.getDay() + 6) % 7];
   const scheduled = days?.find((day) => day.weekday === weekday.toUpperCase());
+  const finished = draft
+    ? undefined
+    : progress.finishedToday.find(
+        (workout) => workout.sourceDayId === scheduled?.id,
+      );
   const tomorrow = days?.find(
     (day) => day.weekday === weekdays[now.getDay() % 7].toUpperCase(),
   );
@@ -148,12 +139,21 @@ export default function TodayPage() {
             ? 'Pick up where you left off.'
             : !days
               ? 'Checking your plan for today…'
-              : scheduled
-                ? 'Your workout for today is ready.'
-                : 'Make time to recover today.'}
+              : finished
+                ? 'Today’s workout is done. Nice work.'
+                : scheduled
+                  ? 'Your workout for today is ready.'
+                  : 'Make time to recover today.'}
         </p>
       </div>
 
+      <TodayProgress
+        progress={progress}
+        today={today}
+        workoutToday={
+          Boolean(scheduled) && !finished && !progress.days.has(today)
+        }
+      />
       <UnsyncedWorkouts userId={userId} />
       {(offline || queued > 0) && days && (
         <p
@@ -214,7 +214,9 @@ export default function TodayPage() {
               <p className="text-label font-bold tracking-wider text-workout-accent uppercase">
                 {draft
                   ? 'Workout in progress'
-                  : `Today · Day ${number} of ${days?.length}`}
+                  : finished
+                    ? 'Done today'
+                    : `Today · Day ${number} of ${days?.length}`}
               </p>
               <h3
                 id="today-focus"
@@ -231,16 +233,18 @@ export default function TodayPage() {
                 </p>
               )}
             </div>
-            <div className="border-t border-workout-border px-4 py-3 sm:px-5">
-              <div className="flex items-center gap-2 text-body font-semibold">
-                <MapPin className="size-5 text-workout-accent" aria-hidden />{' '}
-                Gym workout
+            {!finished && (
+              <div className="border-t border-workout-border px-4 py-3 sm:px-5">
+                <div className="flex items-center gap-2 text-body font-semibold">
+                  <MapPin className="size-5 text-workout-accent" aria-hidden />{' '}
+                  Gym workout
+                </div>
+                <p className="mt-1 text-body text-workout-muted">
+                  Home workouts will be available when the home plan is ready.
+                </p>
               </div>
-              <p className="mt-1 text-body text-workout-muted">
-                Home workouts will be available when the home plan is ready.
-              </p>
-            </div>
-            {previewName && (
+            )}
+            {previewName && !finished && (
               <Link
                 to={draft ? '/workout' : '/plan/exercises/' + firstPlanned!.id}
                 className="flex min-h-16 items-center gap-3 border-t border-workout-border px-4 py-3 text-body focus-visible:outline-2 focus-visible:outline-workout-accent sm:px-5"
@@ -267,27 +271,49 @@ export default function TodayPage() {
               </Link>
             )}
             <div className="border-t border-workout-border p-4 sm:p-5">
-              <Button
-                disabled={draft === undefined || starting}
-                onClick={() => {
-                  if (draft) navigate('/workout');
-                  else if (scheduled)
-                    void begin(scheduled.id, scheduled.weekday);
-                }}
-                className="min-h-15 w-full rounded-2xl bg-workout-accent font-display text-title font-bold uppercase text-workout-on-accent hover:bg-workout-accent/90"
-              >
-                <Play aria-hidden fill="currentColor" className="size-5" />{' '}
-                {draft
-                  ? 'Resume workout'
-                  : starting
-                    ? 'Starting…'
-                    : 'Start workout'}
-              </Button>
-              <p className="mt-2 text-center text-body text-workout-muted">
-                {draft
-                  ? 'Your current workout is saved on this phone.'
-                  : 'Your location and exercise targets are saved when you start.'}
-              </p>
+              {finished ? (
+                <Button
+                  asChild
+                  variant="outline"
+                  className="min-h-14 w-full rounded-2xl border-workout-accent bg-transparent text-body font-semibold text-workout-accent hover:bg-workout hover:text-workout-accent"
+                >
+                  <Link
+                    to={
+                      (finished.onPhone
+                        ? '/workout/complete/'
+                        : '/progress/workouts/') + finished.id
+                    }
+                  >
+                    <Check aria-hidden /> View summary
+                  </Link>
+                </Button>
+              ) : (
+                <>
+                  <Button
+                    disabled={
+                      draft === undefined || !progress.phoneChecked || starting
+                    }
+                    onClick={() => {
+                      if (draft) navigate('/workout');
+                      else if (scheduled)
+                        void begin(scheduled.id, scheduled.weekday);
+                    }}
+                    className="min-h-15 w-full rounded-2xl bg-workout-accent font-display text-title font-bold uppercase text-workout-on-accent hover:bg-workout-accent/90"
+                  >
+                    <Play aria-hidden fill="currentColor" className="size-5" />{' '}
+                    {draft
+                      ? 'Resume workout'
+                      : starting
+                        ? 'Starting…'
+                        : 'Start workout'}
+                  </Button>
+                  <p className="mt-2 text-center text-body text-workout-muted">
+                    {draft
+                      ? 'Your current workout is saved on this phone.'
+                      : 'Your location and exercise targets are saved when you start.'}
+                  </p>
+                </>
+              )}
             </div>
           </section>
         ) : (
@@ -329,7 +355,7 @@ export default function TodayPage() {
       {days && state !== 'empty' && (
         <Link
           to="/plan"
-          className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-workout-border px-4 text-body focus-visible:outline-2 focus-visible:outline-workout-accent"
+          className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-workout-border px-4 py-2 text-body focus-visible:outline-2 focus-visible:outline-workout-accent"
         >
           <span className="flex items-center gap-2">
             <CalendarDays className="size-5 text-workout-accent" aria-hidden />

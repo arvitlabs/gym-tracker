@@ -6,7 +6,7 @@ const tabs = [
   { label: 'Today', icon: House, to: '/home' },
   { label: 'Plan', icon: Calendar, to: '/plan' },
   { label: 'Start', icon: Play, to: null },
-  { label: 'Progress', icon: ChartLine, to: null },
+  { label: 'Progress', icon: ChartLine, to: '/progress' },
   { label: 'Profile', icon: UserRound, to: '/profile' },
 ];
 

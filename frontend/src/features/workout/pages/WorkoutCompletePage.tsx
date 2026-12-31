@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router';
-import { Dumbbell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Account } from '../../account/data/session';
 import { completedWorkout } from '../data/activeWorkout';
+import FinishedProgress from '../../progress/components/FinishedProgress';
+import BodyMap from '../components/BodyMap';
 import SyncStatus from '../components/SyncStatus';
 import { workoutSummary } from '../data/workoutSummary';
 import type { CompletedWorkout } from '../data/workoutDraft';
@@ -72,28 +73,48 @@ export default function WorkoutCompletePage() {
               </span>
             )}
           </div>
-          <div className="rounded-2xl border border-workout-border bg-panel-workout p-5">
-            <h2 className="mb-3 flex items-center gap-2 font-display text-title font-bold uppercase">
-              <Dumbbell className="size-6 text-workout-accent" aria-hidden />{' '}
-              Muscles worked
-            </h2>
-            {summary.muscles.length ? (
-              <ul className="flex flex-wrap gap-2">
-                {summary.muscles.map((muscle) => (
-                  <li
-                    key={muscle}
-                    className="rounded-full border border-workout-border px-3 py-2 text-body"
-                  >
-                    {muscle}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-body text-workout-muted">
-                No muscle areas recorded yet.
-              </p>
-            )}
-          </div>
+          <section className="flex flex-wrap gap-3.5 rounded-2xl border border-workout-border bg-panel-workout p-4">
+            <BodyMap muscles={summary.muscles} />
+            <div className="min-w-34 flex-1">
+              <h2 className="mb-2.5 text-label font-semibold tracking-wider text-workout-muted uppercase">
+                Muscles worked
+              </h2>
+              {summary.muscles.length ? (
+                <ul className="grid gap-1.5">
+                  {summary.muscles.map(({ name, main }) => (
+                    <li
+                      key={name}
+                      className={
+                        'flex items-center gap-2 text-body leading-tight ' +
+                        (main ? 'font-semibold' : 'text-workout-muted')
+                      }
+                    >
+                      <span
+                        aria-hidden
+                        className={
+                          'size-2.5 shrink-0 rounded-[3px] bg-workout-accent ' +
+                          (main ? '' : 'opacity-45')
+                        }
+                      />
+                      <span className="min-w-0">
+                        {name}
+                        {!main && (
+                          <span className="text-label font-normal">
+                            {' '}
+                            · assist
+                          </span>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-body text-workout-muted">
+                  No muscle areas recorded yet.
+                </p>
+              )}
+            </div>
+          </section>
           <div className="grid grid-cols-3 gap-2">
             {[
               [String(summary.completedSets), 'sets logged'],
@@ -120,6 +141,7 @@ export default function WorkoutCompletePage() {
               </div>
             ))}
           </div>
+          <FinishedProgress userId={userId} workout={workout} />
           <SyncStatus userId={userId} workout={workout} />
         </div>
         <Button

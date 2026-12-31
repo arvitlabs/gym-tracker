@@ -1,4 +1,7 @@
 const { test, expect } = require('@playwright/test');
+const { mockReads } = require('./support/reads.cjs');
+
+test.beforeEach(({ page }) => mockReads(page));
 
 const weekPath = '**/api/plans/active/week?schedule=true';
 const swapPath = '**/api/plans/active/week/swap';

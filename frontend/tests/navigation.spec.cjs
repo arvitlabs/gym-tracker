@@ -1,4 +1,7 @@
 const { test, expect } = require('@playwright/test');
+const { mockReads } = require('./support/reads.cjs');
+
+test.beforeEach(({ page }) => mockReads(page));
 
 function account(destination = '/home') {
   return {
