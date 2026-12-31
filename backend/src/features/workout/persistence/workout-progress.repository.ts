@@ -5,9 +5,12 @@ import { DatabaseService } from '../../../infrastructure/database/database.modul
 export class WorkoutProgressRepository {
   constructor(private readonly db: DatabaseService) {}
 
-  /** Dates on which at least half of a workout's main exercises have activity. */
-  async days(userId: string, from: string, before: string) {
-    const rows = await this.db.$queryRaw<{ day: string }[]>`
+  /**
+   * Dates on which at least half of a workout's main exercises have activity,
+   * with the plan day of that workout.
+   */
+  countedDays(userId: string, from: string, before: string) {
+    return this.db.$queryRaw<{ day: string; sourceDayId: string }[]>`
       WITH activity AS (
         SELECT e."workoutId", e.id, s."activityDate" AS day
         FROM "Workout" w
@@ -24,17 +27,17 @@ export class WorkoutProgressRepository {
           AND e."loggingMethod" = 'DONE_ONLY'
           AND e."activityDate" >= ${from}::date AND e."activityDate" < ${before}::date
       )
-      SELECT DISTINCT to_char(a.day, 'YYYY-MM-DD') AS day
+      SELECT DISTINCT to_char(a.day, 'YYYY-MM-DD') AS day, w."sourceDayId"
       FROM (
         SELECT "workoutId", day, count(*) AS active
         FROM activity GROUP BY "workoutId", day
       ) a
+      JOIN "Workout" w ON w.id = a."workoutId"
       WHERE a.active * 2 >= (
         SELECT count(*) FROM "WorkoutExercise" e
         WHERE e."workoutId" = a."workoutId" AND e."sectionName" = 'MAIN'
       )
-      ORDER BY day`;
-    return rows.map((row) => row.day);
+      ORDER BY day, w."sourceDayId"`;
   }
 
   /** Training days of the active plan, whatever the phone's clock says. */

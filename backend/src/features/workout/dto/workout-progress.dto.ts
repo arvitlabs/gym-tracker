@@ -14,4 +14,6 @@ export type WorkoutProgressView = {
   monthTarget: number | null;
   lastWeekTarget: number | null;
   finishedToday: { id: string; sourceDayId: string }[];
+  // Plan days whose workout counted as a workout day since Monday.
+  doneThisWeek: string[];
 };

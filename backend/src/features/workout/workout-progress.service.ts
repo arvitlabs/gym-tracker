@@ -13,8 +13,8 @@ export class WorkoutProgressService {
     timeZone: string,
   ): Promise<WorkoutProgressView> {
     const { week, from, tomorrow } = progressPeriods(today);
-    const [days, current, last, finishedToday] = await Promise.all([
-      this.progress.days(userId, from, tomorrow),
+    const [counted, current, last, finishedToday] = await Promise.all([
+      this.progress.countedDays(userId, from, tomorrow),
       this.progress.currentTrainingDays(userId),
       this.progress.trainingDaysBefore(userId, startOfDay(week, timeZone)),
       this.progress.finished(
@@ -24,11 +24,18 @@ export class WorkoutProgressService {
       ),
     ]);
     return {
-      days,
+      days: [...new Set(counted.map(({ day }) => day))],
       weekTarget: current,
       monthTarget: current && current * 4,
       lastWeekTarget: last,
       finishedToday,
+      doneThisWeek: [
+        ...new Set(
+          counted
+            .filter(({ day }) => day >= week)
+            .map(({ sourceDayId }) => sourceDayId),
+        ),
+      ],
     };
   }
 }

@@ -9,6 +9,7 @@ export type ServerProgress = {
   monthTarget: number | null;
   lastWeekTarget: number | null;
   finishedToday: { id: string; sourceDayId: string }[];
+  doneThisWeek: string[];
 };
 export type Period = { count: number; target: number | null };
 export type TrainingProgress = {
@@ -20,6 +21,8 @@ export type TrainingProgress = {
   month: Period;
   lastWeek: Period;
   finishedToday: { id: string; sourceDayId: string }[];
+  /** Plan days whose workout counted as a workout day this week. */
+  doneThisWeek: Set<string>;
 };
 
 const dayMs = 86400000;
@@ -59,6 +62,7 @@ export function toStored(
       ...entry,
       date: today,
     })),
+    done: progress.doneThisWeek,
   };
 }
 
@@ -106,5 +110,11 @@ export function combineProgress(
         ({ id, date }) => date === today && !known.has(id),
       ),
     ],
+    doneThisWeek: new Set([
+      ...(saved?.week === monday ? (saved.done ?? []) : []),
+      ...phone
+        .filter((workout) => workoutDays(workout).some((day) => day >= monday))
+        .map(({ sourceDayId }) => sourceDayId),
+    ]),
   };
 }

@@ -23,6 +23,7 @@ const progress = {
   monthTarget: 20,
   lastWeekTarget: null,
   finishedToday: [],
+  doneThisWeek: [],
 };
 
 /** Default answers for reads that most screens make. A later route wins. */
