@@ -2,13 +2,10 @@
 
 Noted December 30, 2026. These items were left out of the merged work on purpose. They have no work item IDs unless one is named.
 
-## Decisions needed first
-
-1. **Workouts the server permanently rejects.** They stay on the phone and can be retried, but the user cannot remove them. Swapping, reordering or resetting a plan never causes a rejection. Suggested: a "Remove from this phone" action with a confirmation, shown only on rejected workouts.
-
 ## Not built yet
 
 - Staying signed in after a lost session refresh. Decided December 31, 2026. It needs a database migration.
+- Removing finished workouts from the phone after 7 days when uploaded and 14 days when not. Decided December 31, 2026. Offline monthly progress also needs the last result from the server, because fewer copies stay on the phone.
 - Changing exercise stage during a workout. Decided December 31, 2026. The action is hidden until it is built.
 - The round Start button in the bottom navigation. It is disabled.
 - "Use this workout today" on Plan. It is disabled. It must ask before replacing an unfinished workout.

@@ -83,8 +83,9 @@ Progress is calculated from saved workouts. Nothing stores a counter.
 
 ## Workout and session follow-ups — December 31, 2026
 
-Decided by the user after GT-08. The login and exercise-stage changes are not built yet.
+Decided by the user after GT-08. The login, exercise-stage and phone-storage changes are not built yet.
 
 - **Lost session refresh.** The user must not have to sign in again because a connection dropped during a refresh. Planned approach: the server accepts the previous refresh token until the phone uses its replacement.
 - **Targets edited during a workout.** The running workout stays as it was. New targets apply from the next workout. This replaces the earlier rule that remaining sets take the new targets.
 - **Exercise stage changed during a workout.** This is allowed. Planned handling: with no sets logged, the new exercise replaces the old one in the running workout. With sets logged, today's exercise stays and the new stage applies from the next workout.
+- **Finished workouts on the phone.** Uploaded copies are removed after 7 days instead of 30. Workouts that have not uploaded are removed 14 days after they were finished, including rejected ones. Planned safeguards: Today warns before removal, and the app tries to upload once more before it removes anything, so a user who returns after a long break does not lose a workout that could still be saved. Unfinished workouts are not affected.
