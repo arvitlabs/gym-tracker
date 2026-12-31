@@ -99,7 +99,7 @@ Decided by the user. GT-09 builds these rules together with the session and exer
 - **Back online.** The app returns to online by itself and uploads what is waiting. Sync runs only while the app is open.
 - **Always kept on the phone.** The downloaded plan, the running workout and the last progress result. Without them a sudden signal loss would leave nothing to show or lose logged sets.
 - **Finished workouts, uploaded.** Removed as soon as the server confirms them. This replaces the 30-day copy from GT-07.01.
-- **Finished workouts, not uploaded.** Removed 14 days after they were finished, including rejected ones. Today warns first, and the app tries to upload once more before it removes anything. This replaces the rule that they are never removed.
+- **Finished workouts, not uploaded.** Removed 14 days after they were finished, including rejected ones. One that the server refuses for the first time stays at least one more day. Today warns first, and the app tries to upload once more before it removes anything. This replaces the rule that they are never removed.
 - **Unfinished workouts.** Never removed automatically.
 
 | Example | Result |

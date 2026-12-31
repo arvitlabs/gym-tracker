@@ -6,7 +6,7 @@
 
 **Board issue type** Task
 
-**Status** Proposed
+**Status** In review
 
 **Iteration** Unset until sprint selection.
 
@@ -31,6 +31,8 @@
 ## Verification
 
 Verify the criteria through normal app and API entry points. Add acceptance and relevant risk checks with the implementation. Follow the selected AI rules. Match the existing screens, reuse the shared header, theme tokens and existing shadcn/MUI components, and inspect 320px, 390px and desktop widths.
+
+The phone keeps the plan, the running workout and the last progress. Browser tests cover removal after upload, a summary that reopens from the server, the warning in the last week, server trouble past the limit, and an upload after five weeks. A workout refused for the first time stays at least one more day so the warning can be seen. Without a connection, a workout stays past 14 days until one attempt is possible.
 
 [Current decisions](../../../../epic-3/epic-3-decisions.md) · [Workout and session contract](../../../../epic-3/workout-session-contract.md) · [Current spec](../../../../epic-1/Gym-Tracker-Spec-v3.md) · [Prototype](../../../../epic-2/prototype/phase1-prototype.html)
 

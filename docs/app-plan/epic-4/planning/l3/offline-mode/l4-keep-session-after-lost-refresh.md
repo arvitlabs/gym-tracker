@@ -6,7 +6,7 @@
 
 **Board issue type** Task
 
-**Status** Proposed
+**Status** In review
 
 **Iteration** Unset until sprint selection.
 
@@ -30,6 +30,8 @@
 ## Verification
 
 Verify the criteria through normal app and API entry points. Add acceptance and relevant risk checks with the implementation. Follow the selected AI rules. Match the existing screens, reuse the shared header, theme tokens and existing shadcn/MUI components, and inspect 320px, 390px and desktop widths.
+
+A PostgreSQL test covers three lost replies in a row, both ways a replacement retires the older token, two refreshes at once, sign-out, expiry and password reset. A browser test restores the old cookie and stays signed in. The migration adds pending token hashes. Phones signed in before the update refresh once and continue.
 
 [Current decisions](../../../../epic-3/epic-3-decisions.md) · [Workout and session contract](../../../../epic-3/workout-session-contract.md) · [Current spec](../../../../epic-1/Gym-Tracker-Spec-v3.md) · [Prototype](../../../../epic-2/prototype/phase1-prototype.html)
 

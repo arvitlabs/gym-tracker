@@ -38,3 +38,9 @@ The application calls sets, reps, weights and saved target steps “Exercise pro
 The approved prototype permits different targets for each set. ExerciseTargetSet stores these as rows linked to the existing ExerciseStage record, whose ID remains stable for historical references. Existing targets are backfilled from their former uniform sets/reps/weight fields. The API maps these internal names to targets. Starting reps and set count come from the current track or fixed exercise prescription, weight starts unset, and the prototype supplies a four-session default that the user can edit.
 
 Restoring the default creates a new target and selects it after Save. Earlier targets and credits remain available. Workout draft updates and session-credit creation depend on the workout logging feature. This implementation reads existing credits and does not manufacture completed sessions.
+
+## Lost refresh replies
+
+`backend-nestjs/02-api/authentication-session-rules.md` asks for atomic rotation, defined concurrent refresh behavior and reuse detection. A phone in a gym can lose the reply that carries its new token, which would sign the user out.
+
+Gym Tracker keeps issued replacements as pending hashes. The used token stays valid until the phone proves it received a replacement, by refreshing with it or by making a request with the access token from the same reply. That retires the older token. Two refreshes at once both leave a working session. Expiry, sign-out, password reset and the security stamp end every token of the session. The accepted cost is that a copied token stays usable until the phone uses its replacement. Older tokens are refused, but their reuse does not end the session.

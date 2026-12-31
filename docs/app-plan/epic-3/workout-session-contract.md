@@ -65,7 +65,7 @@ Use stable item and target IDs instead of array positions.
 
 - Reordering changes the session's visible sequence. Retain completed sets, target snapshots and actual values.
 - Editing a progression target does not change the running workout. New targets apply from the next workout. Decided December 31, 2026.
-- Selecting another exercise stage preserves completed exercise activity. The change is allowed during a workout; the [decision log](epic-3-decisions.md#workout-and-session-follow-ups--december-31-2026) describes the planned handling. The action stays hidden until that is built.
+- Selecting another exercise stage replaces an exercise that has no logged activity in the running workout. With logged activity, the exercise stays and the new stage applies from the next workout.
 - Replacing the active workout requires a discard-progress confirmation. It cannot silently create a second active draft.
 - A plan reset preserves completed history. An existing session must retain its source plan/day references, even when that plan is archived.
 
@@ -145,9 +145,9 @@ An exercise started offline without a saved target is resolved at upload. The se
 
 - Finish moves the draft into the account's queue as pending. It stays there until the server acknowledges it.
 - The app uploads after Finish, on opening, on reconnecting, on returning to the app, and every minute while open.
-- Network failures, server errors and rate limits keep the workout pending. A 400, 409, 413 or 422 marks it failed with the reason. Failed workouts stay on the phone and retry only when the user asks.
+- Network failures, server errors and rate limits keep the workout pending. A 400, 409, 413 or 422 marks it failed with the reason. Failed workouts retry when the user asks, and once more before they are removed.
 - An expired login leaves the queue untouched. Uploading resumes after the same account signs in. Another account can neither see nor upload it.
-- Confirmed workouts are removed from the phone 30 days after acknowledgment. Pending and failed workouts are never removed automatically. GT-09.04 replaces both rules; see [GT-09.01](epic-3-decisions.md#gt-0901--offline-mode-and-phone-storage--december-31-2026).
+- A workout leaves the phone once the server confirms it. One that cannot upload is removed 14 days after it was finished, after a warning and one last attempt. [GT-09.01](epic-3-decisions.md#gt-0901--offline-mode-and-phone-storage--december-31-2026) has the full rules.
 
 ### Unfinished workouts
 

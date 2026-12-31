@@ -45,7 +45,8 @@ Before changing code, use the central AI rules in `/Users/alluririshivarma/Docum
 - Backend features live in `backend/src/features/<feature>/`: controllers handle HTTP, services hold business rules, and `persistence/` owns Prisma queries. DTOs validate input.
 - JSON responses use `{ success, data, error }`, applied globally. Feature errors go in `features/<feature>/errors/`, shared ones in `shared/errors/`.
 - Browser storage uses Dexie, keyed by `userId`. Service worker caching covers the UI only, never authenticated API responses.
-- Ship each schema change with its migration. Existing migration folders run up to `20270101111000`, so check that a new folder sorts after the latest one; Prisma's generated timestamp may not.
+- Read the connection from `frontend/src/lib/connection.ts` or `useConnection`, never from `navigator.onLine`. `onReconnect` runs work after the server answers again.
+- Ship each schema change with its migration. Existing migration folders run up to `20270101130000`, so check that a new folder sorts after the latest one; Prisma's generated timestamp may not.
 
 ## Checks
 
