@@ -371,6 +371,27 @@ test('a rest day moves a workout online and adds an extra session offline', asyn
   ]);
 });
 
+test('the Start sheet says when the week cannot load and tries again', async ({
+  page,
+}) => {
+  await open(page, { at: '/profile' });
+  let down = true;
+  await page.route('**/api/plans/active/week?schedule=true', (route) =>
+    down
+      ? route.fulfill({
+          status: 500,
+          json: { success: false, error: { message: 'Down' } },
+        })
+      : route.fallback(),
+  );
+  await tapStart(page);
+  await expect(sheet(page)).toContainText('Could not load your week.');
+  await expect(choice(page, 'Start workout')).toHaveCount(0);
+  down = false;
+  await choice(page, 'Try again').click();
+  await expect(choice(page, 'Start workout')).toBeEnabled();
+});
+
 test('the Start sheet explains a missing plan and fits small phones', async ({
   page,
 }) => {

@@ -6,7 +6,7 @@
 
 **Board issue type** Task
 
-**Status** In review
+**Status** Done
 
 **Iteration** Unset until sprint selection.
 
@@ -32,7 +32,7 @@
 
 Verify the criteria through normal app and API entry points. Add acceptance and relevant risk checks with the implementation. Follow the selected AI rules. Match the prototype, reuse theme tokens and existing shadcn/MUI components, and inspect 320px, 390px and desktop widths.
 
-Browser tests open the sheet from all four tabs, start and resume one workout, and cover a rest day, a missing plan and focus returning to the button. The failed-read message has no test of its own.
+Browser tests open the sheet from all four tabs, start and resume one workout, and cover a rest day, a missing plan, a failed read with Try again, and focus returning to the button.
 
 [Current decisions](../../../../epic-3/epic-3-decisions.md) · [Workout and session contract](../../../../epic-3/workout-session-contract.md) · [Current spec](../../../../epic-1/Gym-Tracker-Spec-v3.md) · [Prototype](../../../../epic-2/prototype/phase1-prototype.html)
 

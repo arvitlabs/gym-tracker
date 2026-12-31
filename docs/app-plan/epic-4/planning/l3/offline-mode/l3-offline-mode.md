@@ -6,7 +6,7 @@
 
 **Board issue type** Epic
 
-**Status** In review
+**Status** Done
 
 **Iteration** Unset until sprint selection.
 
