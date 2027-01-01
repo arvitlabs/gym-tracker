@@ -1,3 +1,7 @@
+import {
+  preferredMedia,
+  type ExerciseMedia,
+} from '../../plan/data/exerciseMedia';
 import type { Movement, Week, WorkoutDay } from '../../plan/data/week';
 
 export type LoggingMethod = 'REPS_WEIGHT' | 'REPS' | 'DONE_ONLY';
@@ -22,6 +26,8 @@ export type WorkoutExerciseDraft = {
     muscle: string;
     part: string;
   }[];
+  /** Shown during the workout only. It is not uploaded. */
+  clip?: ExerciseMedia;
   targetType: string | null;
   trackStageId: string | null;
   progressionTargetId: string | null;
@@ -143,6 +149,7 @@ export function draftExercise(
     exerciseId: item.exercise.id,
     nameSnapshot: item.exercise.name,
     muscleSnapshot: structuredClone(item.exercise.targets ?? []),
+    clip: preferredMedia(item.exercise.media, 'MOVEMENT'),
     targetType: item.exercise.targetType ?? null,
     trackStageId: item.stage?.id ?? null,
     progressionTargetId: item.targetId ?? null,

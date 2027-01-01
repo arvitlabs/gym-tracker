@@ -1,4 +1,5 @@
 import { sessionRequest } from '../../account/data/session';
+import type { ExerciseMedia } from './exerciseMedia';
 
 export const weekdays = [
   'Monday',
@@ -53,6 +54,8 @@ export type Movement = {
     targetType?: string;
     instructions: string[];
     commonMistakes: string[];
+    /** Missing in a week saved before GT-11. */
+    media?: ExerciseMedia[];
     targets?: { role: 'PRIMARY' | 'SECONDARY'; muscle: string; part: string }[];
   };
   dose: Dose | null;

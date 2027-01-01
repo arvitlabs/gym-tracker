@@ -1,0 +1,649 @@
+{
+  "version": "exercise-media-v1",
+  "date": "2027-01-01",
+  "media": [
+    {
+      "exerciseId": "INCLINE_MACHINE_PRESS",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/lever-incline-chest-press.mp4",
+      "posterUrl": "/media/exercises/lever-incline-chest-press.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "MACHINE_CHEST_PRESS",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/machine-chest-press.mp4",
+      "posterUrl": "/media/exercises/machine-chest-press.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "MACHINE_CHEST_PRESS",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/machine-chest-press",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "FLAT_DB_PRESS",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/dumbbell-bench-press.mp4",
+      "posterUrl": "/media/exercises/dumbbell-bench-press.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "FLAT_DB_PRESS",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/dumbbell-bench-press",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "BARBELL_BENCH_PRESS",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/barbell-bench-press.mp4",
+      "posterUrl": "/media/exercises/barbell-bench-press.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "BARBELL_BENCH_PRESS",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/barbell-bench-press",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "INCLINE_DB_PRESS",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/incline-dumbbell-press.mp4",
+      "posterUrl": "/media/exercises/incline-dumbbell-press.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "INCLINE_DB_PRESS",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/dumbbell-incline-bench-press",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "PEC_DECK",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/pec-deck-fly.mp4",
+      "posterUrl": "/media/exercises/pec-deck-fly.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "PEC_DECK",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/machine-pec-fly",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "SEATED_CABLE_FLY",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/cable-bench-chest-fly",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "LAT_PULLDOWN_WIDE",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/wide-grip-lat-pulldown.mp4",
+      "posterUrl": "/media/exercises/wide-grip-lat-pulldown.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "LAT_PULLDOWN_WIDE",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/machine-pulldown",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "ONE_ARM_DB_ROW",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/one-arm-dumbbell-row.mp4",
+      "posterUrl": "/media/exercises/one-arm-dumbbell-row.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "SEATED_CABLE_ROW",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/seated-cable-row.mp4",
+      "posterUrl": "/media/exercises/seated-cable-row.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "SEATED_CABLE_ROW",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/machine-seated-cable-row",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "CHEST_SUPPORTED_ROW_30",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/incline-dumbbell-row.mp4",
+      "posterUrl": "/media/exercises/incline-dumbbell-row.webp",
+      "source": "free-exercise-3d",
+      "note": "Shown on a steeper bench."
+    },
+    {
+      "exerciseId": "CHEST_SUPPORTED_ROW_30",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/dumbbell-laying-incline-row",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "LAT_PULLDOWN_CLOSE_NEUTRAL",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/v-bar-lat-pulldown.mp4",
+      "posterUrl": "/media/exercises/v-bar-lat-pulldown.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "NEUTRAL_PULLDOWN_LEAN",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/v-bar-lat-pulldown.mp4",
+      "posterUrl": "/media/exercises/v-bar-lat-pulldown.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "NEUTRAL_PULLDOWN_LEAN",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/neutral-pulldown",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "CHEST_SUPPORTED_ROW_60",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/incline-dumbbell-row.mp4",
+      "posterUrl": "/media/exercises/incline-dumbbell-row.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "LEG_PRESS",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/leg-press.mp4",
+      "posterUrl": "/media/exercises/leg-press.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "LEG_PRESS",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/machine-leg-press",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "GOBLET_SQUAT",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/goblet-squat.mp4",
+      "posterUrl": "/media/exercises/goblet-squat.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "GOBLET_SQUAT",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/dumbbell-goblet-squat",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "BARBELL_SQUAT",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/barbell-back-squat.mp4",
+      "posterUrl": "/media/exercises/barbell-back-squat.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "BARBELL_SQUAT",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/barbell-high-bar-squat",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "SEATED_LEG_CURL",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/seated-leg-curl.mp4",
+      "posterUrl": "/media/exercises/seated-leg-curl.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "SEATED_LEG_CURL",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/seated-leg-curl",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "DB_RDL",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/dumbbell-stiff-leg-deadlift.mp4",
+      "posterUrl": "/media/exercises/dumbbell-stiff-leg-deadlift.webp",
+      "source": "free-exercise-3d",
+      "note": "Shown with straighter legs. Keep your knees soft."
+    },
+    {
+      "exerciseId": "DB_RDL",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/dumbbell-romanian-deadlift",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "BARBELL_RDL",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/barbell-romanian-deadlift.mp4",
+      "posterUrl": "/media/exercises/barbell-romanian-deadlift.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "BARBELL_RDL",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/barbell-romanian-deadlift",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "HIP_THRUST",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/barbell-hip-thrust.mp4",
+      "posterUrl": "/media/exercises/barbell-hip-thrust.webp",
+      "source": "free-exercise-3d",
+      "note": "Shown with a barbell."
+    },
+    {
+      "exerciseId": "HIP_THRUST",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/dumbbell-hip-thrust",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "BARBELL_HIP_THRUST",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/barbell-hip-thrust.mp4",
+      "posterUrl": "/media/exercises/barbell-hip-thrust.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "BARBELL_HIP_THRUST",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/barbell-hip-thrust",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "STANDING_CALF_RAISE",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/standing-dumbbell-calf-raise.mp4",
+      "posterUrl": "/media/exercises/standing-dumbbell-calf-raise.webp",
+      "source": "free-exercise-3d",
+      "note": "Shown holding dumbbells."
+    },
+    {
+      "exerciseId": "STANDING_CALF_RAISE",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/calf-raises",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "LEG_EXTENSION",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/leg-extension.mp4",
+      "posterUrl": "/media/exercises/leg-extension.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "LEG_EXTENSION",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/machine-leg-extension",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "WALKING_LUNGE",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/barbell-walking-lunge.mp4",
+      "posterUrl": "/media/exercises/barbell-walking-lunge.webp",
+      "source": "free-exercise-3d",
+      "note": "Shown with a barbell."
+    },
+    {
+      "exerciseId": "WALKING_LUNGE",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/dumbbell-forward-lunge",
+      "source": "MuscleWiki",
+      "note": "Shows a similar movement."
+    },
+    {
+      "exerciseId": "MACHINE_SHOULDER_PRESS",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/lever-shoulder-press.mp4",
+      "posterUrl": "/media/exercises/lever-shoulder-press.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "MACHINE_SHOULDER_PRESS",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/machine-overhand-overhead-press",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "SEATED_DB_SHOULDER_PRESS",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/seated-dumbbell-shoulder-press.mp4",
+      "posterUrl": "/media/exercises/seated-dumbbell-shoulder-press.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "SEATED_DB_SHOULDER_PRESS",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/dumbbell-seated-overhead-press",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "DB_LATERAL_RAISE",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/dumbbell-lateral-raise.mp4",
+      "posterUrl": "/media/exercises/dumbbell-lateral-raise.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "DB_LATERAL_RAISE",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/dumbbell-lateral-raise",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "CABLE_LATERAL_RAISE",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/cable-lateral-raise.mp4",
+      "posterUrl": "/media/exercises/cable-lateral-raise.webp",
+      "source": "free-exercise-3d",
+      "note": "Shown with both arms, cables in front."
+    },
+    {
+      "exerciseId": "CABLE_LATERAL_RAISE",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/cable-low-single-arm-lateral-raise",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "REVERSE_PEC_DECK",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/reverse-machine-fly.mp4",
+      "posterUrl": "/media/exercises/reverse-machine-fly.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "REVERSE_PEC_DECK",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/machine-reverse-fly",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "REVERSE_CABLE_FLY",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/cable-rear-delt-fly.mp4",
+      "posterUrl": "/media/exercises/cable-rear-delt-fly.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "REVERSE_CABLE_FLY",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/cable-high-reverse-fly",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "DB_CURL",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/dumbbell-biceps-curl.mp4",
+      "posterUrl": "/media/exercises/dumbbell-biceps-curl.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "DB_CURL",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/dumbbell-twisting-curl",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "LYING_INCLINE_DB_CURL",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/incline-dumbbell-curl.mp4",
+      "posterUrl": "/media/exercises/incline-dumbbell-curl.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "LYING_INCLINE_DB_CURL",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/dumbbell-incline-curl",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "BEHIND_BODY_CABLE_CURL",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/cable-single-arm-bayesian-curl",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "REVERSE_PREACHER_CURL",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/ez-bar-reverse-preacher-curl",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "HAMMER_CURL",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/hammer-curl.mp4",
+      "posterUrl": "/media/exercises/hammer-curl.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "HAMMER_CURL",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/dumbbell-hammer-curl",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "CABLE_PUSHDOWN",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/triceps-pushdown.mp4",
+      "posterUrl": "/media/exercises/triceps-pushdown.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "CABLE_PUSHDOWN",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/cable-bar-pushdown",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "OVERHEAD_DB_EXTENSION",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/standing-dumbbell-triceps-extension.mp4",
+      "posterUrl": "/media/exercises/standing-dumbbell-triceps-extension.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "OVERHEAD_DB_EXTENSION",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/dumbbell-overhead-tricep-extension",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "OVERHEAD_CABLE_EXTENSION",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/cable-rope-overhead-triceps-extension.mp4",
+      "posterUrl": "/media/exercises/cable-rope-overhead-triceps-extension.webp",
+      "source": "free-exercise-3d",
+      "note": "Shown with a higher pulley."
+    },
+    {
+      "exerciseId": "OVERHEAD_CABLE_EXTENSION",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/cable-rope-overhead-tricep-extension",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "CRUNCH",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/crunch.mp4",
+      "posterUrl": "/media/exercises/crunch.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "CRUNCH",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/crunches",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "ROPE_CABLE_CRUNCH",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/kneeling-cable-crunch.mp4",
+      "posterUrl": "/media/exercises/kneeling-cable-crunch.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "ROPE_CABLE_CRUNCH",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/cable-rope-kneeling-crunch",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "REVERSE_CRUNCH",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/reverse-crunch.mp4",
+      "posterUrl": "/media/exercises/reverse-crunch.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "BAND_PULL_APARTS",
+      "purpose": "MOVEMENT",
+      "format": "VIDEO",
+      "url": "/media/exercises/band-pull-apart.mp4",
+      "posterUrl": "/media/exercises/band-pull-apart.webp",
+      "source": "free-exercise-3d"
+    },
+    {
+      "exerciseId": "BAND_PULL_APARTS",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/band-pull-apart",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "CAT_COW",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/cat-pose?model=m",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "EASY_CYCLING",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/stationary-bike",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "BIRD_DOG",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/bird-dog",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "COBRA",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/cobra-stretch-2",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "CHILDS_POSE",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/child-pose-arms-extended",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "DOWNWARD_DOG",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/downward-dog",
+      "source": "MuscleWiki"
+    },
+    {
+      "exerciseId": "WRIST_EXTENSIONS",
+      "purpose": "GUIDE",
+      "format": "LINK",
+      "url": "https://musclewiki.com/exercise/dumbbell-wrist-extension",
+      "source": "MuscleWiki"
+    }
+  ]
+}

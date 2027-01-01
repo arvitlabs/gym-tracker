@@ -8,6 +8,19 @@ import { DatabaseService } from '../../../infrastructure/database/database.modul
 
 const exercise = {
   select: {
+    media: {
+      orderBy: [{ purpose: 'asc' }, { position: 'asc' }],
+      select: {
+        purpose: true,
+        format: true,
+        url: true,
+        posterUrl: true,
+        source: true,
+        credit: true,
+        creditUrl: true,
+        note: true,
+      },
+    },
     id: true,
     name: true,
     instructions: true,
@@ -22,7 +35,7 @@ const exercise = {
       },
     },
   },
-};
+} satisfies Prisma.ExerciseDefaultArgs;
 
 @Injectable()
 export class ActivePlanRepository {

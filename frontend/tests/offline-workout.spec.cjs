@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { randomBytes, randomUUID, scryptSync } = require('node:crypto');
 const { Client } = require('pg');
-/* global document, indexedDB */
+/* global caches, document, Image, indexedDB */
 
 // Runs the production build against the real API and the disposable database.
 test.use({ baseURL: 'http://127.0.0.1:4175', timezoneId: 'Asia/Kolkata' });
@@ -699,4 +699,73 @@ test('changing workout offline saves the first one and swaps the days once', asy
     MONDAY: before.TUESDAY,
     TUESDAY: before.MONDAY,
   });
+});
+
+test('the plan’s clips are on the phone before anyone watches them', async ({
+  page,
+  context,
+  request,
+}) => {
+  const account = await createAccount(request);
+  await page.goto('/plan');
+  await signIn(page, account);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  const week = () =>
+    page.evaluate(async () => {
+      const open = indexedDB.open('gym-tracker');
+      await new Promise((done) => (open.onsuccess = done));
+      const rows = open.result
+        .transaction('weeks')
+        .objectStore('weeks')
+        .getAll();
+      await new Promise((done) => (rows.onsuccess = done));
+      open.result.close();
+      return rows.result[0]?.week;
+    });
+  await expect.poll(async () => Boolean(await week())).toBe(true);
+  const urls = [
+    ...new Set(
+      (await week()).days
+        .flatMap((day) => day.sections)
+        .flatMap((section) => section.items)
+        .flatMap((item) => item.exercise?.media ?? [])
+        .filter((media) => media.purpose === 'MOVEMENT')
+        .flatMap((media) => [media.url, media.posterUrl]),
+    ),
+  ];
+  expect(urls.length).toBeGreaterThan(20);
+  const saved = () =>
+    page.evaluate(async () => {
+      const cache = await caches.open('exercise-media');
+      return (await cache.keys()).map((entry) => new URL(entry.url).pathname);
+    });
+  await expect
+    .poll(async () => (await saved()).sort(), { timeout: 20000 })
+    .toEqual(urls.sort());
+
+  // The service worker controls the page after a reload.
+  await page.reload();
+  await context.setOffline(true);
+  // A player asks for a part of the file, and a poster is an image request.
+  const part = page.waitForResponse((response) =>
+    response.url().endsWith('.mp4'),
+  );
+  const poster = urls.find((url) => url.endsWith('.webp'));
+  const size = await page.evaluate(
+    async ([video, image]) => {
+      const player = document.createElement('video');
+      player.preload = 'auto';
+      player.src = video;
+      document.body.append(player);
+      const picture = new Image();
+      picture.src = image;
+      await picture.decode();
+      return picture.naturalWidth;
+    },
+    [urls.find((url) => url.endsWith('.mp4')), poster],
+  );
+  expect(size).toBeGreaterThan(0);
+  const response = await part;
+  expect(response.status()).toBe(206);
+  expect(response.fromServiceWorker()).toBe(true);
 });

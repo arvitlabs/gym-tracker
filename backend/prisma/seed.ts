@@ -3,6 +3,8 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import {
   Equipment,
   ExerciseKind,
+  MediaFormat,
+  MediaPurpose,
   PlanItemType,
   Prisma,
   PrismaClient,
@@ -10,6 +12,7 @@ import {
   Weekday,
 } from '../src/generated/prisma/client';
 import library from '../../docs/app-plan/epic-3/data/seeds/v1-r2-2026-12-25/gym-library/gym-library-seed-v1.json';
+import { media } from '../../docs/app-plan/epic-3/data/seeds/exercise-media/exercise-media-v1.json';
 import plan from '../../docs/app-plan/epic-3/data/seeds/v1-r2-2026-12-25/plan-5day/plan-5day-seed-v1.json';
 
 const template = plan.planTemplates.find((t) => t.id === 'PLAN_5DAY')!;
@@ -79,10 +82,8 @@ async function seedLibrary(tx: Prisma.TransactionClient) {
       locations: ['GYM'],
       instructions: e.howTo,
       commonMistakes: e.mistakes,
-      mediaUrl: e.mediaUrl,
       source: e.source,
-      muscleWikiUrl: e.muscleWikiUrl,
-      muscleWikiReview: {
+      mediaReview: {
         name: e.muscleWikiName,
         status: e.muscleWikiMatchStatus,
         notes: e.muscleWikiMatchNotes,
@@ -119,6 +120,32 @@ async function seedLibrary(tx: Prisma.TransactionClient) {
       });
     }
   }
+}
+
+// The file owns this table, so entries removed from it disappear.
+async function seedMedia(tx: Prisma.TransactionClient) {
+  const ids = new Map(
+    (await tx.exercise.findMany({ select: { id: true, slug: true } })).map(
+      (exercise) => [exercise.slug, exercise.id],
+    ),
+  );
+  const positions = new Map<string, number>();
+  const rows = media.map(({ exerciseId: slug, purpose, format, ...entry }) => {
+    const exerciseId = ids.get(slug);
+    assert(exerciseId, `Unknown exercise ${slug}`);
+    const key = slug + purpose;
+    const position = (positions.get(key) ?? 0) + 1;
+    positions.set(key, position);
+    return {
+      ...entry,
+      exerciseId,
+      position,
+      purpose: MediaPurpose[purpose as MediaPurpose],
+      format: MediaFormat[format as MediaFormat],
+    };
+  });
+  await tx.exerciseMedia.deleteMany();
+  await tx.exerciseMedia.createMany({ data: rows });
 }
 
 async function seedTracks(tx: Prisma.TransactionClient) {
@@ -318,8 +345,12 @@ async function main() {
     const status = await db.$transaction(
       async (tx) => {
         const existing = await tx.planTemplate.findUnique({ where });
-        if (existing?.isPublished) return 'already published';
+        if (existing?.isPublished) {
+          await seedMedia(tx);
+          return 'already published, media updated';
+        }
         await seedLibrary(tx);
+        await seedMedia(tx);
         await seedTracks(tx);
         await seedDraft(tx);
         if (!publish) return 'seeded as draft';
