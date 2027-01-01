@@ -14,6 +14,7 @@ Before changing code, use the central AI rules in `/Users/alluririshivarma/Docum
 - **Workout and session contract:** `docs/app-plan/epic-3/workout-session-contract.md`.
 - **Choices made against the shared AI rules:** `docs/ai-rule-decisions.md`. Record new ones there.
 - **Spec and data model:** `docs/app-plan/epic-1/Gym-Tracker-Spec-v3.md` and `docs/app-plan/epic-3/data/model/v1-2026-12-07/`. The decision log wins where they differ.
+- **Exercise clips and videos:** `docs/app-plan/epic-3/data/seeds/exercise-media/`. Its README explains how to add or change a source. Screens use the purpose and format, never the source name.
 - **Tasks:** `docs/app-plan/epic-4/planning/l3/<epic>/`, one `l3-` overview and one `l4-` file per task.
 - **Known gaps:** `docs/app-plan/epic-4/planning/follow-ups.md` lists open decisions and work left out so far.
 - **Prototype:** `docs/app-plan/epic-2/prototype/phase1-prototype.html`, with `v3-update-checklist.md` listing where it is out of date. Its streaks, sample exercises and summary values are placeholders.
@@ -46,7 +47,7 @@ Before changing code, use the central AI rules in `/Users/alluririshivarma/Docum
 - JSON responses use `{ success, data, error }`, applied globally. Feature errors go in `features/<feature>/errors/`, shared ones in `shared/errors/`.
 - Browser storage uses Dexie, keyed by `userId`. Service worker caching covers the UI only, never authenticated API responses.
 - Read the connection from `frontend/src/lib/connection.ts` or `useConnection`, never from `navigator.onLine`. `onReconnect` runs work after the server answers again.
-- Ship each schema change with its migration. Existing migration folders run up to `20270101130000`, so check that a new folder sorts after the latest one; Prisma's generated timestamp may not.
+- Ship each schema change with its migration. Existing migration folders run up to `20270101140000`, so check that a new folder sorts after the latest one; Prisma's generated timestamp may not.
 
 ## Checks
 

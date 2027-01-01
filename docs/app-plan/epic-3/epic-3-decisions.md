@@ -41,7 +41,7 @@ Keep existing infrastructure and account-isolation practices under review alongs
 
 ## Exercise demonstration links — December 25, 2026
 
-Each seed exercise retains an optional MuscleWiki page URL and separate matching notes. The user accepted keeping 43 unresolved references pending for now. Store null for a pending URL and display “Link pending” when the UI is implemented. Candidate references remain available for later review.
+Each seed exercise retains an optional MuscleWiki page URL and separate matching notes. The user accepted keeping 43 unresolved references pending for now. Store null for a pending URL and display “Link pending” when the UI is implemented. GT-11.01 replaces the separate URL field. Candidate references remain available for later review.
 
 ## GT-06.01 — Workout session contract review
 
@@ -129,3 +129,16 @@ Agreed with the user. The Start sheet follows the prototype.
 | Wednesday, start Monday's finished Chest | Two workouts this week use Chest. No day moves. |
 | One exercise logged, Save it and change | It is in history. One exercise is usually too little for a workout day, and the next workout can still count. |
 | Offline on a rest day, start Thursday's workout | It runs today and stays planned for Thursday. |
+
+## GT-11.01 — Exercise clips and videos — January 1, 2027
+
+Decided by the user. Media must not depend on one site.
+
+- **One list per exercise.** Each entry has a purpose, a format, an address and the name of its source. Screens choose the display from the purpose and format. Changing or adding a source changes data only. This replaces the separate MuscleWiki link field.
+- **Purpose.** `MOVEMENT` is a short, silent form reminder, shown in the workout and the guide. `GUIDE` is the full video, shown in the guide. The first entry of each purpose is used.
+- **Format.** `VIDEO` and `IMAGE` play in the app. `LINK` opens the source's page outside the app.
+- **Videos for now.** The saved MuscleWiki pages, as links. Their videos are not copied or embedded. An exercise without a link shows “Video link pending”.
+- **Clips for now.** The public-domain free-exercise-3d files, hosted with the app. Each was compared with the written steps. One that differs in equipment or setup has a note, and one that does not match is left out.
+- **Credit.** Needed credit is stored with the entry and shown with the media.
+- **Offline.** The clips of the downloaded plan are saved with it, about 2 MB. Links need a connection.
+- **Running workout.** It keeps the clip it started with. Clips are not uploaded or stored in history.
