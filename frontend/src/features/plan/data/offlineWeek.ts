@@ -1,6 +1,7 @@
 import { isOnline } from '@/lib/connection';
 import Dexie, { type EntityTable } from 'dexie';
 import { AccountApiError } from '../../account/data/session';
+import { saveClips } from './exerciseMedia';
 import { loadWeek, swapDays, type SwapRequest, type Week } from './week';
 
 type LocalWeek = { userId: string; week: Week; outbox: SwapRequest[] };
@@ -112,6 +113,7 @@ async function fetchSchedule(
         return;
       await db.weeks.put({ userId, week, outbox: [] });
     });
+    saveClips(week);
     return { week, queued: 0, offline: false, conflict };
   } catch (err) {
     if (err instanceof AccountApiError && err.status === 404)

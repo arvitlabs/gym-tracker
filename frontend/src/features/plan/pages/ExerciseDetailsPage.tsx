@@ -6,17 +6,19 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router';
-import { Video, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   loadExerciseDetails,
   type ExerciseDetails,
 } from '../data/exerciseDetails';
+import { preferredMedia } from '../data/exerciseMedia';
 import { hasProgression, sectionInfo, target } from '../data/week';
 import {
   applyNewStage,
   workoutExercise,
 } from '../../workout/data/activeWorkout';
+import ExerciseMediaView from '../components/ExerciseMediaView';
 import ExerciseStages from '../components/ExerciseStages';
 
 export default function ExerciseDetailsPage() {
@@ -98,11 +100,25 @@ export default function ExerciseDetailsPage() {
       </main>
     );
   const { exercise } = data;
+  const clip = preferredMedia(exercise.media, 'MOVEMENT');
+  const guide = preferredMedia(exercise.media, 'GUIDE');
   return (
     <main className="mx-auto grid w-full max-w-lg gap-5 p-5 pb-10 text-body">
-      <div className="grid aspect-video place-content-center gap-2 rounded-2xl border border-workout-border bg-panel-workout px-5 text-center text-workout-muted">
-        <Video aria-hidden className="mx-auto size-8" />
-        <p>Exercise video coming later</p>
+      <div className="grid gap-3">
+        {clip && (
+          <ExerciseMediaView key={clip.url} media={clip} name={exercise.name} />
+        )}
+        {guide ? (
+          <ExerciseMediaView
+            key={guide.url}
+            media={guide}
+            name={exercise.name}
+          />
+        ) : (
+          <p className="rounded-xl border border-workout-border bg-panel-workout p-4 text-workout-muted">
+            Video link pending
+          </p>
+        )}
       </div>
       {!online && (
         <p

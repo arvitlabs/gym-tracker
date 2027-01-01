@@ -12,12 +12,14 @@ import {
   ChevronLeft,
   ChevronRight,
   List,
-  RotateCcw,
   Trash2,
   X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Account } from '../../account/data/session';
+import ExerciseMediaView, {
+  MediaMessage,
+} from '../../plan/components/ExerciseMediaView';
 import { sectionInfo, target } from '../../plan/data/week';
 import { useStartWorkout } from '../../start/startWorkoutContext';
 import {
@@ -399,21 +401,19 @@ function ActiveWorkout() {
         <div className="mx-auto max-w-lg space-y-4 px-5 pt-1 pb-5">
           {current ? (
             <section aria-label="Current exercise" className="space-y-3.5">
-              <div
-                role="img"
-                aria-label={
-                  'Movement demonstration pending for ' +
-                  current.item.nameSnapshot
-                }
-                className={`relative grid place-items-center overflow-hidden rounded-[20px] border border-workout-border bg-[repeating-linear-gradient(45deg,var(--color-panel-workout)_0_14px,#1A1B17_14px_28px)] text-body text-workout-muted ${current.item.loggingMethod === 'DONE_ONLY' ? 'min-h-[18rem]' : 'min-h-[13rem]'}`}
-              >
-                <span className="flex flex-col items-center gap-2 text-center">
-                  <RotateCcw className="size-8" aria-hidden />
-                  <span className="font-semibold">Movement GIF</span>
-                  <span className="text-label">
-                    Quick form reminder · placeholder
-                  </span>
-                </span>
+              <div className="relative">
+                {current.item.clip ? (
+                  <ExerciseMediaView
+                    key={current.item.id + current.item.clip.url}
+                    media={current.item.clip}
+                    name={current.item.nameSnapshot}
+                  />
+                ) : (
+                  <MediaMessage
+                    title="No movement clip yet"
+                    detail="The written steps are in the guide."
+                  />
+                )}
                 {sectionPosition === 1 && (
                   <span
                     className="absolute top-3 left-3 rounded-full px-3 py-1 text-label font-bold uppercase text-workout"

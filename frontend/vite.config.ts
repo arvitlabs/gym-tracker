@@ -22,6 +22,21 @@ export default defineConfig({
         // Only precache the UI. Authenticated API responses belong in account-scoped storage.
         globPatterns: ['**/*.{js,css,html,woff2,svg}'],
         navigateFallbackDenylist: [/^\/api(?:\/|$)/],
+        runtimeCaching: [
+          {
+            // Exercise clips from any source. The plan saves them in this cache.
+            urlPattern: ({ request }) =>
+              ['video', 'image'].includes(request.destination),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'exercise-media',
+              cacheableResponse: { statuses: [200] },
+              matchOptions: { ignoreVary: true },
+              // Players ask for parts of a file.
+              rangeRequests: true,
+            },
+          },
+        ],
       },
     }),
   ],
