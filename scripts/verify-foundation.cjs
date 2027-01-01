@@ -54,6 +54,7 @@ async function main() {
         'backend/test/workout-history.test.cjs',
         'backend/test/workout-progress.test.cjs',
         'backend/test/profile.test.cjs',
+        'backend/test/exercise-media.test.cjs',
         'backend/test/session-refresh.test.cjs',
       ],
       { env },

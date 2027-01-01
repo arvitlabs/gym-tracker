@@ -120,6 +120,7 @@ export class ActivePlanService {
               targetType: exercise.targetType,
               instructions: exercise.instructions,
               commonMistakes: exercise.commonMistakes,
+              media: exercise.media,
               targets: exercise.muscleParts.map((target) => ({
                 role: target.role,
                 muscle: target.musclePart.muscle.name,
